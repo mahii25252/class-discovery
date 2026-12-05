@@ -1,0 +1,152 @@
+name: Update catalog and publish Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/collect-school-events.yml'
+      - 'collector/**'
+      - 'tests/**'
+      - 'scripts/build_pages.py'
+      - 'site/**'
+      - 'school-*.json'
+  schedule:
+    - cron: '17 0 * * *'
+    - cron: '17 2 * * *'
+    - cron: '17 4 * * *'
+    - cron: '17 6 * * *'
+    - cron: '17 8 * * *'
+    - cron: '17 10 * * *'
+    - cron: '17 12 * * *'
+    - cron: '17 14 * * *'
+    - cron: '17 16 * * *'
+    - cron: '17 18 * * *'
+    - cron: '17 20 * * *'
+    - cron: '17 22 * * *'
+  workflow_dispatch:
+    inputs:
+      shard:
+        description: Group number from 0 to 11
+        default: '0'
+        type: string
+      refresh_roster:
+        description: Download the national school registry again
+        default: false
+        type: boolean
+      retry_failed:
+        description: Recheck only failed schools in the selected group
+        default: false
+        type: boolean
+      only_roster:
+        description: Update the directory and feeds without requesting Sarashina
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: school-catalog-data
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 118
+    permissions:
+      contents: write
+      pages: read
+    env:
+      CATALOG_BRANCH: catalog-data
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Run collector tests
+        run: python3 -m unittest discover -s tests -q
+      - name: Load the previous catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          CATALOG_DIR="$RUNNER_TEMP/school-catalog"
+          printf 'CATALOG_DIR=%s\n' "$CATALOG_DIR" >> "$GITHUB_ENV"
+          reference="refs/heads/$CATALOG_BRANCH"
+          if git ls-remote --exit-code --heads origin "$reference" > /dev/null; then
+            git fetch --depth=1 origin "$reference"
+            git worktree add --detach "$CATALOG_DIR" FETCH_HEAD
+          else
+            status=$?
+            if [[ "$status" != 2 ]]; then exit "$status"; fi
+            git worktree add --detach "$CATALOG_DIR" HEAD
+            git -C "$CATALOG_DIR" switch --orphan "$CATALOG_BRANCH"
+          fi
+
+      - name: Update catalog and publish Pages and generate feeds
+        shell: bash
+        env:
+          SARASHINA_API_KEY: ${{ secrets.SARASHINA_API_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_CRON: ${{ github.event.schedule }}
+          INPUT_SHARD: ${{ inputs.shard }}
+          INPUT_REFRESH: ${{ inputs.refresh_roster }}
+          INPUT_ONLY_ROSTER: ${{ inputs.only_roster }}
+          INPUT_RETRY_FAILED: ${{ inputs.retry_failed }}
+        run: |
+          set -euo pipefail
+          arguments=(--data-dir "$CATALOG_DIR" --budget-seconds 6450)
+          shard="${INPUT_SHARD:-0}"
+          if [[ -n "$EVENT_CRON" ]]; then
+            read -r minute hour _ _ _ <<< "$EVENT_CRON"
+            shard="$((10#$hour / 2))"
+          fi
+          arguments+=(--shard "$shard")
+          if [[ "$INPUT_REFRESH" == true ]]; then arguments+=(--refresh-roster); fi
+          if [[ "$EVENT_NAME" == push || "$INPUT_ONLY_ROSTER" == true ]]; then
+            arguments+=(--roster-only)
+          elif [[ -z "$SARASHINA_API_KEY" ]]; then
+            echo '::warning::SARASHINA_API_KEY is missing. Keeping previously verified events and refreshing the public catalog.'
+            arguments+=(--roster-only)
+          fi
+          if [[ "$INPUT_RETRY_FAILED" == true ]]; then arguments+=(--retry-failed); fi
+          python3 -m collector "${arguments[@]}"
+
+      - name: Publish updated catalog data
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C "$CATALOG_DIR" config user.name 'github-actions[bot]'
+          git -C "$CATALOG_DIR" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$CATALOG_DIR" add .nojekyll registry.json index.json schools.json events.json
+          if [[ -d "$CATALOG_DIR/state" ]]; then git -C "$CATALOG_DIR" add state; fi
+          if git -C "$CATALOG_DIR" diff --cached --quiet; then exit 0; fi
+          git -C "$CATALOG_DIR" commit -m 'Update school event catalog'
+          git -C "$CATALOG_DIR" push origin "HEAD:refs/heads/$CATALOG_BRANCH"
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build the site with the latest verified data
+        shell: bash
+        run: |
+          python3 scripts/build_pages.py \
+            --catalog "$CATALOG_DIR" \
+            --output "$RUNNER_TEMP/pages-site" \
+            --repository "$GITHUB_REPOSITORY"
+
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/pages-site
+
+  deploy:
+    needs: collect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
