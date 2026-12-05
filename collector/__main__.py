@@ -7,6 +7,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import time
@@ -14,7 +15,7 @@ from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 
 from .registry import load_sources, read_json, refresh_roster, write_json
-from .sources import collect_page, read_html
+from .sources import EVENT, UNRELATED, collect_page, read_html
 from .transport import Sarashina, SourceError
 
 JAPAN = ZoneInfo("Asia/Tokyo")
@@ -22,6 +23,8 @@ SHARDS = 12
 EXTRACTOR_REVISION = 3
 FRESH_FOR_HOURS = 36
 DEFAULT_TITLE = {"high_school": "オープンスクール", "secondary_school": "オープンスクール"}
+EVENT_DATE_LABEL = re.compile(r"開催(?:日|日時)|実施(?:日|日時)")
+DEFAULT_EVENT_CONTEXT = "公式のオープンキャンパス・学校見学案内"
 DEFAULT_SOURCE_FILE = Path(__file__).parents[1] / "school-sources.json"
 
 
@@ -84,6 +87,27 @@ def model_selection(school, candidates, model):
                 "title": title if 0 < len(title) <= 90 and title in original["evidence"] else "",
                 "windows": [original["deadline_options"][i] for i in dict.fromkeys(indexes)],
             }
+    return decisions
+
+
+def official_text_selection(candidates):
+    decisions = {}
+    for item in candidates:
+        evidence = item["evidence"]
+        direct_label = EVENT.search(evidence)
+        context = item["context"]
+        named_section = context != DEFAULT_EVENT_CONTEXT and EVENT.search(context)
+        evident_date = EVENT_DATE_LABEL.search(evidence) or item["time"]
+        if not item["form"] and (
+            UNRELATED.search(evidence) or not (direct_label or (named_section and evident_date))
+        ):
+            continue
+        windows = [
+            option for option in item["deadline_options"]
+            if evidence.startswith(option["evidence"])
+        ]
+        title = direct_label.group() if direct_label else ""
+        decisions[item["id"]] = {"title": title, "windows": windows}
     return decisions
 
 
@@ -172,20 +196,38 @@ def collect_school(school, sources, previous, model, today, now):
     try:
         candidates = gather(sources, today)
         signature = short_hash([EXTRACTOR_REVISION, candidates])
-        if previous.get("fingerprint") == signature:
+        if previous.get("fingerprint") == signature and (
+            model is None or previous.get("extraction_method") != "official_text"
+        ):
             return {**previous, "checked_at": checked_at, "attempted_at": checked_at, "error": None}, "unchanged"
         relevant = [item for day, items in candidates.items() if day >= today.isoformat() for item in items]
-        decisions = model_selection(school, relevant, model) if relevant else {}
+        method = "sarashina" if model is not None else "official_text"
+        model_error = None
+        try:
+            decisions = model_selection(school, relevant, model) if relevant and model is not None else {}
+        except SourceError as error:
+            if str(error) != "sarashina_http_403":
+                raise
+            method = "official_text"
+            model_error = str(error)
+        if method == "official_text":
+            decisions = official_text_selection(relevant)
         require_form = any(source["kind"] == "form" for source in sources)
         records = event_records(school, candidates, decisions, today, require_form)
         ambiguous = bool(relevant and not records)
         if ambiguous:
-            raise SourceError("review_no_accepted_events")
+            raise SourceError(model_error or "review_no_accepted_events")
+        if method == "official_text":
+            for record in records:
+                if not record["registration_url"] and record["status"] == "open":
+                    record["status"] = "needs_review"
         return {
             "fingerprint": signature,
             "checked_at": checked_at,
             "attempted_at": checked_at,
             "error": None,
+            "extraction_method": method,
+            "model_error": model_error,
             "events": records,
         }, "updated"
     except (URLError, TimeoutError, ValueError, TypeError, KeyError, IndexError) as error:
@@ -285,9 +327,9 @@ def execute(args, now):
     counts = Counter()
     if not args.roster_only and selected:
         key = os.environ.get("SARASHINA_API_KEY")
-        if not key:
+        if not key and not args.source_only:
             raise ValueError("SARASHINA_API_KEY を設定してください")
-        model = Sarashina(key)
+        model = Sarashina(key) if key and not args.source_only else None
         selected.sort(key=lambda school: states.get(school["code"], {}).get("attempted_at", ""))
         cutoff = time.monotonic() + args.budget_seconds
         touched = set()
@@ -304,7 +346,8 @@ def execute(args, now):
             counts[kind] += 1
             print(json.dumps({
                 "school_code": code, "result": kind, "events": len(result.get("events", [])),
-                "reason": result.get("error"), "seconds": round(time.monotonic() - started, 2),
+                "reason": result.get("error"), "method": result.get("extraction_method"),
+                "model_error": result.get("model_error"), "seconds": round(time.monotonic() - started, 2),
             }), flush=True)
         for shard in touched:
             write_json(paths[shard], state_by_shard[shard])
@@ -324,6 +367,7 @@ def main():
     parser.add_argument("--roster-file", action="append", type=Path, default=[])
     parser.add_argument("--refresh-roster", action="store_true")
     parser.add_argument("--roster-only", action="store_true")
+    parser.add_argument("--source-only", action="store_true", help="read clear official notices without a model")
     parser.add_argument("--retry-failed", action="store_true")
     parser.add_argument("--budget-seconds", type=int, default=6_500)
     args = parser.parse_args()

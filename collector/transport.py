@@ -61,6 +61,7 @@ class Sarashina:
         self.key = key
         self.opener = build_opener(RestrictedRedirect(None))
         self.next_request = 0.0
+        self.extraction_forbidden = False
 
     def extract(self, school, candidates):
         details = [
@@ -84,7 +85,15 @@ class Sarashina:
                 {"role": "user", "content": json.dumps({"school": school["name"], "candidates": details}, ensure_ascii=False)},
             ],
         }
-        return self.complete(payload)["events"]
+        if self.extraction_forbidden:
+            raise SourceError("sarashina_http_403")
+        try:
+            return self.complete(payload)["events"]
+        except HTTPError as exc:
+            if exc.code != 403:
+                raise
+            self.extraction_forbidden = True
+            raise SourceError("sarashina_http_403") from exc
 
     def complete(self, payload):
         request = Request(

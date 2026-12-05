@@ -29,7 +29,7 @@ GitHub Actionsで動かすときはリポジトリの Actions secrets に `SARAS
 
 ### GitHub Pagesと掲載申請
 
-公開設定は **Settings → Pages → Source → GitHub Actions**。定期実行と手動実行は **Update catalog and publish Pages**。main への画面・収集設定の変更は、保存済みの日程と最新の学校一覧を使って再公開する。定期実行で Sarashina のキーを利用できないときは、直前までに確認した情報を保ったまま公開ファイルを生成する。
+公開設定は **Settings → Pages → Source → GitHub Actions**。定期実行と手動実行は **Update catalog and publish Pages**。main への画面・収集設定の変更は、保存済みの日程と最新の学校一覧を使って再公開する。Sarashina のキーを利用できない場合や API が 403 を返した場合は、公式案内で行事名と日付の対応を確認できる回を抽出する。申込フォームを確認できなかった回は、受付中と断定せず公式案内に誘導する。読めない資料については、直前までに確認した情報を保つ。
 
 学校検索で該当校を選択するか、掲載リクエストに学校名を入力する。フォームから公開 GitHub Issue の下書きが開き、GitHub で送信すると管理者が確認できる。学校名・都道府県・学校コードをもとに公式サイトを確認し、掲載する学校は `school-homepages.json` に登録する。開催日程の公開ページを確認できた学校は `school-sources.json` にも登録すると、定期収集の対象になる。
 

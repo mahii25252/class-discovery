@@ -2,12 +2,13 @@ import csv
 from datetime import date, datetime
 import io
 import unittest
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 from collector.__main__ import JAPAN, collect_school, event_records, model_selection, published_status, shard_for
 from collector.registry import parse_csv
 from collector.sources import PublicHTML, collect_page, date_spans
-from collector.transport import SourceError, check_destination
+from collector.transport import Sarashina, SourceError, check_destination
 
 TODAY = date(2026, 12, 5)
 SCHOOL = {"code": "H133310000168", "name": "架空専門学校", "kind": "vocational_school"}
@@ -120,6 +121,26 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(result, "unchanged")
         self.assertEqual(second["events"], first["events"])
         self.assertEqual(model.calls, 1)
+
+    def test_forbidden_model_uses_only_explicit_official_events(self):
+        rows = candidates(
+            "<h2>オープンキャンパス</h2><p>12月12日(土) 10:00 受付中</p>"
+            "<h2>学内行事</h2><p>12月13日(日) 10:00</p>"
+        )
+        both_days = {row["date"]: [row] for row in rows}
+        model = Sarashina("test-key")
+        forbidden = HTTPError("https://api.sarashina.ai/", 403, "Forbidden", {}, None)
+        now = datetime(2026, 12, 5, 12, tzinfo=JAPAN)
+        with patch("collector.__main__.gather", return_value=both_days), patch.object(
+            model, "complete", side_effect=forbidden
+        ) as complete:
+            first, result = collect_school(SCHOOL, [CALENDAR], {}, model, TODAY, now)
+            collect_school(SCHOOL, [CALENDAR], {}, model, TODAY, now)
+        self.assertEqual(result, "updated")
+        self.assertEqual(first["model_error"], "sarashina_http_403")
+        self.assertEqual([(event["date"], event["status"]) for event in first["events"]],
+                         [("2026-12-12", "needs_review")])
+        self.assertEqual(complete.call_count, 1)
 
     def test_failed_refresh_keeps_old_data_but_drops_open_status(self):
         old = {
