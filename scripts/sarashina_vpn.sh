@@ -9,7 +9,7 @@ stop() {
   fi
   sudo ip rule del pref 17600 oif sara0 lookup 176 2>/dev/null || true
   sudo ip route flush table 176 2>/dev/null || true
-  sudo rm -f -- "$directory/openvpn.pid"
+  sudo rm -f -- "$directory/openvpn.pid" "$directory/auth.txt"
 }
 
 if [[ "${1:-}" == stop ]]; then
@@ -25,11 +25,13 @@ profiles=("$directory"/*.ovpn)
 for profile in "${profiles[@]}"; do
   stop
   echo "Trying VPN Gate relay $(basename "$profile" .ovpn)"
-  if ! sudo openvpn --config "$profile" --daemon --writepid "$directory/openvpn.pid" --log "$directory/openvpn.log"; then
+  printf 'vpn\nvpn\n' > "$directory/auth.txt"
+  if ! sudo openvpn --config "$profile" --auth-user-pass "$directory/auth.txt" --auth-nocache \
+    --verify-x509-name opengw.net name --daemon --writepid "$directory/openvpn.pid" --log "$directory/openvpn.log"; then
     continue
   fi
   for _ in {1..18}; do
-    if sudo grep -q 'Initialization Sequence Completed' "$directory/openvpn.log"; then
+    if sudo grep -Eq 'Initialization Sequence Completed|AUTH_FAILED|VERIFY ERROR|Exiting due to fatal error' "$directory/openvpn.log"; then
       break
     fi
     sleep 1
