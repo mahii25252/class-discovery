@@ -59,7 +59,7 @@ jobs:
     env:
       CATALOG_BRANCH: catalog-data
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Run collector tests
         run: python3 -m unittest discover -s tests -q
       - name: Load the previous catalog
@@ -102,8 +102,8 @@ jobs:
           if [[ "$EVENT_NAME" == push || "$INPUT_ONLY_ROSTER" == true ]]; then
             arguments+=(--roster-only)
           elif [[ -z "$SARASHINA_API_KEY" ]]; then
-            echo '::warning::SARASHINA_API_KEY is missing. Keeping previously verified events and refreshing the public catalog.'
-            arguments+=(--roster-only)
+            echo '::warning::SARASHINA_API_KEY is missing. Collecting clear dates from the registered official sources.'
+            arguments+=(--source-only)
           fi
           if [[ "$INPUT_RETRY_FAILED" == true ]]; then arguments+=(--retry-failed); fi
           python3 -m collector "${arguments[@]}"
@@ -121,7 +121,7 @@ jobs:
           git -C "$CATALOG_DIR" push origin "HEAD:refs/heads/$CATALOG_BRANCH"
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Build the site with the latest verified data
         shell: bash
@@ -132,7 +132,7 @@ jobs:
             --repository "$GITHUB_REPOSITORY"
 
       - name: Upload the Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/pages-site
 
@@ -149,4 +149,4 @@ jobs:
     steps:
       - name: Deploy GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
