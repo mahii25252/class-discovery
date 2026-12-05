@@ -2,12 +2,36 @@ const catalogPageSize = 24;
 const catalogElements = {
   query: document.querySelector('#catalog-query'),
   region: document.querySelector('#catalog-region'),
+  kind: document.querySelector('#catalog-kind'),
+  field: document.querySelector('#catalog-field'),
   status: document.querySelector('#catalog-status'),
   updated: document.querySelector('#catalog-updated'),
   results: document.querySelector('#catalog-results'),
   more: document.querySelector('#catalog-more'),
   attribution: document.querySelector('#catalog-attribution'),
 };
+const exploreFilters = {
+  kind: document.querySelector('#explore-kind'),
+  field: document.querySelector('#explore-field'),
+  benefit: document.querySelector('#explore-benefit'),
+  content: document.querySelector('#explore-content'),
+};
+const schoolKinds = {
+  vocational_school: '専門学校・専修学校', university: '大学', junior_college: '短期大学',
+  technical_college: '高等専門学校', high_school: '高等学校', secondary_school: '中等教育学校',
+};
+const eventFields = {
+  it: '情報・IT・ゲーム', design: 'デザイン・美術・映像', medical: '医療・看護・リハビリ',
+  care: '福祉・保育・心理', beauty: '美容・ファッション', food: '調理・製菓・栄養',
+  engineering: '工学・ものづくり', business: 'ビジネス・観光・公務員', humanities: '人文・語学・教育',
+  sports: 'スポーツ', nature: '動物・農業・環境', music: '音楽・舞台・声優',
+};
+const benefitKinds = { transport: '交通費補助・無料送迎', gift: 'ギフト券等', other: 'その他の参加特典' };
+
+function addFilterOptions(control, options) {
+  for (const [value, label] of Object.entries(options)) control.append(element('option', { value }, [label]));
+}
+
 const eventStatuses = {
   open: '受付中',
   scheduled: '開催予定',
@@ -41,6 +65,14 @@ async function catalogJson(name) {
 async function loadSchoolCatalog() {
   if (loadedSchoolCatalog) return renderSchoolCatalog();
   if (catalogFetch) return;
+
+  if (catalogElements.kind.options.length === 1) {
+    addFilterOptions(catalogElements.kind, schoolKinds);
+    addFilterOptions(catalogElements.field, eventFields);
+    addFilterOptions(exploreFilters.kind, schoolKinds);
+    addFilterOptions(exploreFilters.field, eventFields);
+    addFilterOptions(exploreFilters.benefit, { any: '特典あり', ...benefitKinds });
+  }
 
   catalogElements.status.textContent = '学校情報を読み込んでいます。';
   catalogElements.results.replaceChildren();
@@ -101,6 +133,15 @@ function eventStatus(event, now) {
   return 'open';
 }
 
+function evidenceItems(entries, className) {
+  return element('ul', { class: className }, entries.map((item) =>
+    element('li', {}, [
+      ...(item.kind ? [element('strong', {}, [benefitKinds[item.kind] + '　'])] : []),
+      item.text,
+      ...linkForSchedule('出典', item.url),
+    ])));
+}
+
 function scheduleEventRow(event, now) {
   const school = loadedSchoolCatalog.byCode.get(event.school_code);
   const status = eventStatus(event, now);
@@ -121,6 +162,14 @@ function scheduleEventRow(event, now) {
       element('p', { class: 'muted' }, [school?.name || event.school_code]),
       element('p', {}, details),
       ...deadlines.map((due) => element('p', { class: 'quiet' }, ['申込期限　' + due])),
+      ...(event.activities?.length ? [
+        element('h3', { class: 'evidence-heading' }, ['体験内容']),
+        evidenceItems(event.activities, 'event-evidence'),
+      ] : []),
+      ...(event.benefits?.length ? [
+        element('h3', { class: 'evidence-heading' }, ['参加特典・対象条件']),
+        evidenceItems(event.benefits, 'event-evidence'),
+      ] : []),
     ]),
     element('div', { class: 'schedule-actions' }, [
       ...linkForSchedule('公式案内', event.official_url),
@@ -151,14 +200,23 @@ function renderSchoolCatalog() {
   const prefecture = catalogElements.region.value;
   const now = new Date();
   const today = japanDate(now);
+  const field = catalogElements.field.value;
   const matches = (school, title = '') => school &&
+    (!catalogElements.kind.value || school.kind === catalogElements.kind.value) &&
     (!prefecture || school.prefecture_code === prefecture) &&
     (!query || compactSchoolQuery([school.name, school.address, title].join(' ')).includes(query));
   const showingEvents = catalogMode === 'events';
+  const schoolsForField = field && !showingEvents
+    ? new Set(loadedSchoolCatalog.events.filter((event) =>
+      event.date >= today && event.fields?.includes(field)).map((event) => event.school_code))
+    : null;
   const rows = showingEvents
     ? loadedSchoolCatalog.events.filter((event) =>
-      event.date >= today && matches(loadedSchoolCatalog.byCode.get(event.school_code), event.title))
-    : loadedSchoolCatalog.schools.filter((school) => matches(school));
+      event.date >= today && (!field || event.fields?.includes(field)) &&
+      matches(loadedSchoolCatalog.byCode.get(event.school_code),
+        [event.title, ...(event.activities || []).map((item) => item.text)].join(' ')))
+    : loadedSchoolCatalog.schools.filter((school) =>
+      matches(school) && (!schoolsForField || schoolsForField.has(school.code)));
   catalogElements.status.textContent = rows.length
     ? `${rows.length.toLocaleString('ja-JP')}${showingEvents ? '件の開催日程' : '校'}`
     : showingEvents ? '条件に合う開催日程はありません。' : '条件に合う学校はありません。';
@@ -178,7 +236,7 @@ for (const control of document.querySelectorAll('[data-catalog-mode]')) {
     renderSchoolCatalog();
   });
 }
-for (const control of [catalogElements.query, catalogElements.region]) {
+for (const control of [catalogElements.query, catalogElements.region, catalogElements.kind, catalogElements.field]) {
   control.addEventListener('input', () => {
     catalogLimit = catalogPageSize;
     renderSchoolCatalog();
@@ -193,20 +251,33 @@ function renderExploreEvents() {
   if (!loadedSchoolCatalog) return;
   const now = new Date();
   const today = japanDate(now);
+  const kind = exploreFilters.kind.value;
+  const field = exploreFilters.field.value;
+  const benefit = exploreFilters.benefit.value;
   const upcoming = loadedSchoolCatalog.events.filter((event) =>
-    event.date >= today && event.status !== 'cancelled');
+    event.date >= today && event.status !== 'cancelled' &&
+    (!kind || loadedSchoolCatalog.byCode.get(event.school_code)?.kind === kind) &&
+    (!field || event.fields?.includes(field)) &&
+    (!benefit || event.benefits?.some((item) => benefit === 'any' || item.kind === benefit)) &&
+    (!exploreFilters.content.checked || event.activities?.length));
+  const detailed = upcoming.filter((event) => event.activities?.length).length;
   document.querySelector('#explore-events-status').textContent = upcoming.length
-    ? `${upcoming.length.toLocaleString('ja-JP')}件の開催日程`
-    : '現在、公開中の日程はありません。';
+    ? `${upcoming.length.toLocaleString('ja-JP')}件の開催日程（体験内容あり ${detailed.toLocaleString('ja-JP')}件）`
+    : '条件に合う開催日程はありません。';
   document.querySelector('#explore-events').replaceChildren(...upcoming.slice(0, exploreEventLimit).map((event) => {
     const school = loadedSchoolCatalog.byCode.get(event.school_code);
     const title = (school ? event.title.replaceAll(school.name, '').trim() : event.title) || 'オープンキャンパス';
     const status = eventStatuses[eventStatus(event, now)] || '公式案内で要確認';
+    const previews = event.activities?.slice(0, 2).map((item) =>
+      school ? item.text.replaceAll(school.name, '').trim() : item.text) || [];
+    const benefits = [...new Set(event.benefits?.map((item) => benefitKinds[item.kind]) || [])];
     return element('details', { class: 'explore-event panel' }, [
       element('summary', {}, [
         element('span', { class: 'category-tag' }, [status]),
         element('strong', {}, [title]),
         element('time', { datetime: event.date }, [formatDate(event.date)]),
+        ...previews.filter(Boolean).map((text) => element('span', { class: 'event-preview' }, [text])),
+        ...(benefits.length ? [element('span', { class: 'event-benefit-preview' }, [benefits.join('・')])] : []),
         element('span', { class: 'quiet' }, ['学校名と申込情報を開く']),
       ]),
       scheduleEventRow(event, now),
@@ -219,3 +290,10 @@ document.querySelector('#explore-events-more').addEventListener('click', () => {
   exploreEventLimit += catalogPageSize;
   renderExploreEvents();
 });
+
+for (const control of Object.values(exploreFilters)) {
+  control.addEventListener('change', () => {
+    exploreEventLimit = catalogPageSize;
+    renderExploreEvents();
+  });
+}

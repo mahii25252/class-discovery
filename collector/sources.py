@@ -6,6 +6,7 @@ import re
 import unicodedata
 from urllib.parse import urlsplit
 
+from .event_details import ACTIVITY_HEADING, CONDITION, SERIES, metadata
 from .transport import SourceError, read_public
 
 BLOCKS = {"article", "section", "div", "p", "h1", "h2", "h3", "h4", "h5", "li", "tr", "dt", "dd", "br"}
@@ -259,10 +260,47 @@ def is_event_line(line):
     return bool(EVENT.search(line) or re.search(r"開催(?:日|日時)|実施(?:日|日時)|体験", line) or WEEKDAY.search(line) or CLOCK.search(line))
 
 
+def event_detail_lines(parser, index, today, year_hint, source):
+    lines = parser.blocks
+    headings = parser.block_headings
+    base = headings[index]
+
+    def heading_for(row):
+        return any(ACTIVITY_HEADING.fullmatch(text) for text in headings[row])
+
+    def boundary(row):
+        text = lines[row]
+        if headings[row][:len(base)] != base and headings[row] != base[:len(headings[row])]:
+            return True
+        if UNRELATED.search(text) or DEADLINE.search(text):
+            return True
+        return bool(date_spans(text, today, year_hint, source.get("weekday_year", False)))
+
+    before = []
+    dated_heading = any(date_spans(text, today, year_hint, source.get("weekday_year", False)) for text in base)
+    for row in range(index - 1, max(-1, index - 6), -1) if dated_heading else ():
+        if boundary(row):
+            break
+        before.append((lines[row], heading_for(row)))
+    after = []
+    for row in range(index + 1, min(len(lines), index + 10)):
+        if boundary(row):
+            break
+        after.append((lines[row], heading_for(row)))
+    return [*reversed(before), (lines[index], heading_for(index)), *after]
+
+
 def collect_page(parser, source, url, today):
     form = source["kind"] == "form"
     lines = parser.options if form else parser.blocks
     raw_candidates = []
+    series_benefits = []
+    if not form:
+        for index, line in enumerate(lines):
+            near = lines[max(0, index - 1):index + 3]
+            if SERIES.search(line) and not any(date_spans(other, today) for other in near):
+                eligibility = [other for other in lines[index + 1:index + 3] if CONDITION.search(other)]
+                series_benefits.extend(metadata([(part, False) for part in [line, *eligibility]], url)["benefits"])
     shared_rules = [
         line for line in lines if re.match(r"^※?\s*(?:各日|全日程|各回).{0,28}(?:前日|当日)まで", line)
     ] if source.get("common_deadlines") else []
@@ -283,6 +321,13 @@ def collect_page(parser, source, url, today):
         if form and (UNRELATED.search(line) or not EVENT.search(line)):
             continue
         spans = date_spans(line, today, year_hint, source.get("weekday_year", False))
+        detail = {}
+        # Shared date rows and form options can combine distinct sessions.
+        if not form and len(spans) == 1 and not UNRELATED.search(line):
+            evidence = event_detail_lines(parser, index, today, year_hint, source)
+            detail = metadata(evidence, url)
+        if not form and series_benefits and (scope or EVENT.search(line)):
+            detail["benefits"] = [*detail.get("benefits", []), *series_benefits]
         # A registration-period row can have several dates. Treat it as evidence only.
         if DEADLINE.search(line) and not re.search(r"開催(?:日|日時)|実施(?:日|日時)", line):
             continue
@@ -314,6 +359,7 @@ def collect_page(parser, source, url, today):
                 "evidence": line[:260],
                 "context": scope[:100] or "公式のオープンキャンパス・学校見学案内",
                 "deadline_options": deadline_options(neighbors, event_date, today, url),
+                **({"details": detail} if any(detail.values()) else {}),
                 "url": url,
             })
     if not raw_candidates:

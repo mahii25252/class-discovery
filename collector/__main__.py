@@ -15,6 +15,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+from .event_details import event_metadata
 from .registry import load_sources, read_json, refresh_roster, write_json
 from .sources import EVENT, UNRELATED, collect_page, read_html
 from .transport import Sarashina, SourceError
@@ -57,7 +58,10 @@ def gather(sources, today):
     if not all_candidates:
         raise SourceError("no_readable_events")
     by_day = defaultdict(list)
-    candidates_by_hash = {short_hash(item): item for item in all_candidates}
+    candidates_by_hash = {
+        short_hash({key: value for key, value in item.items() if key != "details"}): item
+        for item in all_candidates
+    }
     for signature, item in sorted(candidates_by_hash.items()):
         by_day[item["date"]].append({**item, "id": signature[:20]})
     if len(candidates_by_hash) > 350:
@@ -171,6 +175,7 @@ def event_records(school, by_day, decisions, today, require_form):
                 "time": max((item["time"] for item in items if item["time"]), key=len, default=None),
                 "venue": venue,
                 "title": title or DEFAULT_TITLE.get(school["kind"], "オープンキャンパス"),
+                **event_metadata(accepted, title),
                 "status": status,
                 "official_url": (links or forms)[0],
                 "registration_url": forms[0] if forms else None,
@@ -178,6 +183,26 @@ def event_records(school, by_day, decisions, today, require_form):
                 "application_windows": sorted(windows, key=lambda item: item["deadline"] or ""),
             })
     return records
+
+
+def add_display_details(events, candidates, fetched_urls=None):
+    enriched = []
+    for event in events:
+        urls = set(event.get("source_urls") or [event.get("official_url")])
+        if fetched_urls is not None and not urls.intersection(fetched_urls):
+            enriched.append(event)
+            continue
+        rows = [row for row in candidates.get(event["date"], []) if row["url"] in urls]
+        start = (event.get("time") or "").split("〜", 1)[0]
+        starts = {row["start"] for row in rows if row["start"]}
+        matched = [row for row in rows if row["start"] == start] if start else []
+        if start in starts and len(starts) == 1:
+            matched.extend(row for row in rows if not row["start"])
+        if not matched and (not start and len(starts) <= 1 or start and not starts):
+            matched = rows
+        result = {key: value for key, value in event.items() if key not in {"activities", "benefits", "fields"}}
+        enriched.append({**result, **event_metadata(matched, event["title"])})
+    return enriched
 
 
 def error_code(error):
@@ -196,11 +221,15 @@ def collect_school(school, sources, previous, model, today, now):
     checked_at = timestamp(now)
     try:
         candidates = gather(sources, today)
-        signature = short_hash([EXTRACTOR_REVISION, candidates])
+        fingerprint_candidates = {day: [{key: value for key, value in item.items() if key != "details"}
+                                       for item in items] for day, items in candidates.items()}
+        signature = short_hash([EXTRACTOR_REVISION, fingerprint_candidates])
         if previous.get("fingerprint") == signature and (
             model is None or previous.get("extraction_method") != "official_text"
         ):
-            return {**previous, "checked_at": checked_at, "attempted_at": checked_at, "error": None}, "unchanged"
+            events = add_display_details(previous.get("events", []), candidates)
+            return {**previous, "checked_at": checked_at, "attempted_at": checked_at,
+                    "error": None, "events": events}, "unchanged"
         relevant = [item for day, items in candidates.items() if day >= today.isoformat() for item in items]
         method = "sarashina" if model is not None else "official_text"
         model_error = None

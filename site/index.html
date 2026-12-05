@@ -68,6 +68,20 @@
           </div>
           <a class="text-link" href="#schedule">学校名・都道府県で絞る</a>
         </div>
+        <div class="schedule-filters event-filters" aria-label="体験・見学の絞り込み">
+          <label for="explore-kind">学校種
+            <select id="explore-kind"><option value="">すべて</option></select>
+          </label>
+          <label for="explore-field">分野
+            <select id="explore-field"><option value="">すべて</option></select>
+          </label>
+          <label for="explore-benefit">参加特典
+            <select id="explore-benefit"><option value="">指定なし</option></select>
+          </label>
+          <label class="filter-check" for="explore-content">
+            <input id="explore-content" type="checkbox">体験内容が分かる回のみ
+          </label>
+        </div>
         <div class="card-grid explore-events" id="explore-events"></div>
         <button class="button secondary" id="explore-events-more" type="button" hidden>もっと見る</button>
       </section>
@@ -89,6 +103,12 @@
           </label>
           <label for="catalog-region">都道府県
             <select id="catalog-region"><option value="">すべて</option></select>
+          </label>
+          <label for="catalog-kind">学校種
+            <select id="catalog-kind"><option value="">すべて</option></select>
+          </label>
+          <label for="catalog-field">分野
+            <select id="catalog-field"><option value="">すべて</option></select>
           </label>
         </div>
         <p class="quiet" id="catalog-updated"></p>

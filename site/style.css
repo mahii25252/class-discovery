@@ -355,3 +355,16 @@ dialog::backdrop { background: #1e163767; backdrop-filter: blur(3px); }
 .explore-event summary { cursor: pointer; overflow-wrap: anywhere; }
 .explore-event summary strong, .explore-event summary time, .explore-event summary .quiet { display: block; margin-top: 6px; }
 .explore-event .schedule-row { margin-top: 10px; padding-bottom: 0; }
+
+.event-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.event-filters .filter-check { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.event-filters .filter-check input { width: auto; margin: 0; }
+.event-preview, .event-benefit-preview { display: block; margin-top: 8px; line-height: 1.5; font-size: .9rem; }
+.event-benefit-preview { color: var(--accent-deep); font-weight: 700; }
+.evidence-heading { font-size: .95rem; margin-block: 12px 4px; }
+.event-evidence { padding-inline-start: 1.2em; margin: 4px 0; overflow-wrap: anywhere; }
+.event-evidence li { margin-bottom: 6px; }
+.event-evidence .text-link { display: inline; margin-left: .4em; }
+@media (max-width: 590px) {
+  .event-filters { grid-template-columns: 1fr; }
+}
