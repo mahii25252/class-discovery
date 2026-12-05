@@ -85,6 +85,8 @@ jobs:
 
       - name: Connect the Sarashina-only VPN
         if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (!inputs.only_roster || inputs.vpn_probe)) }}
+        env:
+          VPN_GATE_PROFILE: ${{ secrets.VPN_GATE_PROFILE }}
         shell: bash
         run: |
           set -euo pipefail
