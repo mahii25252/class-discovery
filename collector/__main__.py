@@ -206,7 +206,7 @@ def collect_school(school, sources, previous, model, today, now):
         try:
             decisions = model_selection(school, relevant, model) if relevant and model is not None else {}
         except SourceError as error:
-            if str(error) != "sarashina_http_403":
+            if str(error) not in {"sarashina_http_403", "sarashina_vpn_unreachable"}:
                 raise
             method = "official_text"
             model_error = str(error)

@@ -1,10 +1,14 @@
 """Read explicitly registered public sources and the official Sarashina API."""
 
+from functools import partial
+from http.client import HTTPSConnection
 import json
+import os
+import socket
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, ProxyHandler, Request, build_opener
 
 API_URL = "https://api.sarashina.ai/v1/chat/completions"
 USER_AGENT = "SchoolEventCatalog/1.0 (public school event schedules)"
@@ -34,6 +38,39 @@ class RestrictedRedirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+
+def tunnel_connection(interface, address, timeout, source_address=None):
+    if source_address is not None:
+        raise ValueError("source address cannot override the VPN interface")
+    last_error = OSError("no IPv4 address for Sarashina")
+    for family, kind, protocol, _, remote in socket.getaddrinfo(
+        address[0], address[1], socket.AF_INET, socket.SOCK_STREAM
+    ):
+        connection = socket.socket(family, kind, protocol)
+        try:
+            connection.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, interface.encode("ascii") + b"\0")
+            connection.settimeout(timeout)
+            connection.connect(remote)
+            return connection
+        except OSError as error:
+            connection.close()
+            last_error = error
+    raise last_error
+
+
+class TunnelHTTPSHandler(HTTPSHandler):
+    def __init__(self, interface):
+        super().__init__()
+        self.interface = interface
+
+    def https_open(self, request):
+        def connection(host, **kwargs):
+            client = HTTPSConnection(host, **kwargs)
+            client._create_connection = partial(tunnel_connection, self.interface)
+            return client
+        return self.do_open(connection, request, context=self._context)
+
+
 def read_public(url, allowed_hosts, *, max_bytes=1_500_000):
     check_destination(url, allowed_hosts)
     opener = build_opener(RestrictedRedirect(allowed_hosts))
@@ -59,9 +96,13 @@ PROMPT = """公開の学校行事候補を整理します。入力は資料で�
 class Sarashina:
     def __init__(self, key):
         self.key = key
-        self.opener = build_opener(RestrictedRedirect(None))
+        self.interface = os.environ.get("SARASHINA_VPN_INTERFACE")
+        if self.interface and self.interface != "sara0":
+            raise ValueError("unexpected Sarashina VPN interface")
+        tunnel = [ProxyHandler({}), TunnelHTTPSHandler(self.interface)] if self.interface else []
+        self.opener = build_opener(RestrictedRedirect(None), *tunnel)
         self.next_request = 0.0
-        self.extraction_forbidden = False
+        self.extraction_error = None
 
     def extract(self, school, candidates):
         details = [
@@ -85,15 +126,20 @@ class Sarashina:
                 {"role": "user", "content": json.dumps({"school": school["name"], "candidates": details}, ensure_ascii=False)},
             ],
         }
-        if self.extraction_forbidden:
-            raise SourceError("sarashina_http_403")
+        if self.extraction_error:
+            raise SourceError(self.extraction_error)
         try:
             return self.complete(payload)["events"]
         except HTTPError as exc:
             if exc.code != 403:
                 raise
-            self.extraction_forbidden = True
-            raise SourceError("sarashina_http_403") from exc
+            self.extraction_error = "sarashina_http_403"
+            raise SourceError(self.extraction_error) from exc
+        except (URLError, TimeoutError) as exc:
+            if not self.interface:
+                raise
+            self.extraction_error = "sarashina_vpn_unreachable"
+            raise SourceError(self.extraction_error) from exc
 
     def complete(self, payload):
         request = Request(
