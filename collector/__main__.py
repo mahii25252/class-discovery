@@ -12,6 +12,7 @@ from pathlib import Path
 import sys
 import time
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from .registry import load_sources, read_json, refresh_roster, write_json
@@ -251,6 +252,7 @@ def published_status(event, record, now):
 
 
 def publish(root, roster, source_map, states, now, homepages):
+    research = read_json(root / "school-research.json", {})
     current_day = now.date().isoformat()
     schools = []
     events = []
@@ -269,6 +271,7 @@ def publish(root, roster, source_map, states, now, homepages):
                 homepage_fields["homepage_license"] = homepage["license"]
         schools.append({
             **school, **homepage_fields, "sources_registered": bool(registered),
+            **({"research_status": research[code]["result"]} if code in research else {}),
             "last_checked_at": checked, "last_attempted_at": record.get("attempted_at"),
             "collection_status": "review" if record.get("error") else "checked" if checked else "pending" if registered else "source_needed",
             "source_urls": [source["url"] for source in registered or []],
@@ -298,6 +301,8 @@ def publish(root, roster, source_map, states, now, homepages):
         "event_count": len(events), "coverage": dict(stats),
         "roster_source_as_of": roster["source_as_of"], "roster_source_urls": roster["source_urls"],
     }
+    if research:
+        manifest["research"] = dict(Counter(row["result"] for row in research.values()))
     write_json(root / "index.json", manifest)
     (root / ".nojekyll").touch()
     return manifest
@@ -312,7 +317,17 @@ def execute(args, now):
         roster = refresh_roster(today, args.roster_file)
         write_json(roster_path, roster)
     schools = roster["schools"]
-    source_map = load_sources(args.sources, schools)
+    registered = load_sources(args.sources, schools)
+    source_map = dict(registered)
+    known_codes = {school["code"] for school in schools}
+    for code, result in read_json(root / "school-research.json", {}).items():
+        if code in known_codes and code not in source_map and result.get("source"):
+            source = result["source"]
+            parsed = urlsplit(source["url"])
+            if source["kind"] == "calendar" and parsed.scheme == "https" and parsed.hostname and not (
+                parsed.username or parsed.password or parsed.fragment or parsed.port not in (None, 443)
+            ):
+                source_map[code] = [source]
     selected = [school for school in schools if school["code"] in source_map and (
         school["code"] in args.school if args.school else shard_for(school["code"]) == args.shard
     )]
@@ -340,7 +355,10 @@ def execute(args, now):
             code = school["code"]
             shard = shard_for(code)
             started = time.monotonic()
-            result, kind = collect_school(school, source_map[code], states.get(code, {}), model, today, japanese_now())
+            extractor = model if code in registered else None
+            result, kind = collect_school(
+                school, source_map[code], states.get(code, {}), extractor, today, japanese_now(),
+            )
             states[code] = state_by_shard[shard][code] = result
             touched.add(shard)
             counts[kind] += 1

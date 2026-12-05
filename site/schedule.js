@@ -19,6 +19,7 @@ let loadedSchoolCatalog;
 let catalogFetch;
 let catalogMode = 'events';
 let catalogLimit = catalogPageSize;
+let exploreEventLimit = catalogPageSize;
 
 function compactSchoolQuery(value) {
   return value.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
@@ -68,8 +69,10 @@ async function loadSchoolCatalog() {
       }
     }
     renderSchoolCatalog();
+    renderExploreEvents();
   } catch {
     catalogElements.status.textContent = '学校情報を読み込めませんでした。';
+    document.querySelector('#explore-events-status').textContent = '日程を読み込めませんでした。';
     catalogElements.results.replaceChildren(button('もう一度読み込む', 'secondary', loadSchoolCatalog));
     loadedSchoolCatalog = undefined;
   } finally {
@@ -184,4 +187,35 @@ for (const control of [catalogElements.query, catalogElements.region]) {
 catalogElements.more.addEventListener('click', () => {
   catalogLimit += catalogPageSize;
   renderSchoolCatalog();
+});
+
+function renderExploreEvents() {
+  if (!loadedSchoolCatalog) return;
+  const now = new Date();
+  const today = japanDate(now);
+  const upcoming = loadedSchoolCatalog.events.filter((event) =>
+    event.date >= today && event.status !== 'cancelled');
+  document.querySelector('#explore-events-status').textContent = upcoming.length
+    ? `${upcoming.length.toLocaleString('ja-JP')}件の開催日程`
+    : '現在、公開中の日程はありません。';
+  document.querySelector('#explore-events').replaceChildren(...upcoming.slice(0, exploreEventLimit).map((event) => {
+    const school = loadedSchoolCatalog.byCode.get(event.school_code);
+    const title = (school ? event.title.replaceAll(school.name, '').trim() : event.title) || 'オープンキャンパス';
+    const status = eventStatuses[eventStatus(event, now)] || '公式案内で要確認';
+    return element('details', { class: 'explore-event panel' }, [
+      element('summary', {}, [
+        element('span', { class: 'category-tag' }, [status]),
+        element('strong', {}, [title]),
+        element('time', { datetime: event.date }, [formatDate(event.date)]),
+        element('span', { class: 'quiet' }, ['学校名と申込情報を開く']),
+      ]),
+      scheduleEventRow(event, now),
+    ]);
+  }));
+  document.querySelector('#explore-events-more').hidden = upcoming.length <= exploreEventLimit;
+}
+
+document.querySelector('#explore-events-more').addEventListener('click', () => {
+  exploreEventLimit += catalogPageSize;
+  renderExploreEvents();
 });

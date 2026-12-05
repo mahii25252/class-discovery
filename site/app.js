@@ -262,7 +262,7 @@ function route(event) {
   for (const name of pages) document.querySelector('#' + name + '-view').hidden = name !== page;
   renderNav(page);
   if (page === 'notes') renderNotes();
-  if (page === 'schedule') loadSchoolCatalog();
+  if (page === 'schedule' || page === 'explore') loadSchoolCatalog();
   if (page === 'request') renderRequests();
   if (event) document.querySelector('#main-content').focus({ preventScroll: true });
   window.scrollTo({ top: 0 });
