@@ -7,7 +7,7 @@ on:
       - '.github/workflows/collect-school-events.yml'
       - 'collector/**'
       - 'tests/**'
-      - 'scripts/build_pages.py'
+      - 'scripts/**'
       - 'site/**'
       - 'school-*.json'
   schedule:
@@ -35,6 +35,10 @@ on:
         type: boolean
       retry_failed:
         description: Recheck only failed schools in the selected group
+        default: false
+        type: boolean
+      vpn_probe:
+        description: Test one authenticated Sarashina request through the VPN
         default: false
         type: boolean
       only_roster:
@@ -79,6 +83,25 @@ jobs:
             git -C "$CATALOG_DIR" switch --orphan "$CATALOG_BRANCH"
           fi
 
+      - name: Connect the Sarashina-only VPN
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (!inputs.only_roster || inputs.vpn_probe)) }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v openvpn >/dev/null; then
+            sudo apt-get -q update
+            sudo apt-get install -qy openvpn
+          fi
+          bash scripts/sarashina_vpn.sh start
+        continue-on-error: true
+
+      - name: Verify authenticated Sarashina VPN
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.vpn_probe }}
+        env:
+          SARASHINA_API_KEY: ${{ secrets.SARASHINA_API_KEY }}
+        run: python3 -m scripts.probe_sarashina
+        continue-on-error: true
+
       - name: Update catalog and publish Pages and generate feeds
         shell: bash
         env:
@@ -101,12 +124,16 @@ jobs:
           if [[ "$INPUT_REFRESH" == true ]]; then arguments+=(--refresh-roster); fi
           if [[ "$EVENT_NAME" == push || "$INPUT_ONLY_ROSTER" == true ]]; then
             arguments+=(--roster-only)
-          elif [[ -z "$SARASHINA_API_KEY" ]]; then
-            echo '::warning::SARASHINA_API_KEY is missing. Collecting clear dates from the registered official sources.'
+          elif [[ -z "$SARASHINA_API_KEY" || -z "${SARASHINA_VPN_INTERFACE:-}" ]]; then
+            echo '::warning::Sarashina VPN or API key is unavailable. Collecting clear dates from the registered official sources.'
             arguments+=(--source-only)
           fi
           if [[ "$INPUT_RETRY_FAILED" == true ]]; then arguments+=(--retry-failed); fi
           python3 -m collector "${arguments[@]}"
+
+      - name: Disconnect the Sarashina VPN
+        if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (!inputs.only_roster || inputs.vpn_probe))) }}
+        run: bash scripts/sarashina_vpn.sh stop
 
       - name: Publish updated catalog data
         shell: bash
