@@ -1,0 +1,96 @@
+# 授業からえらぶ
+
+体験授業から学校を探し、全国のオープンキャンパスの開催日・申込期限・公式案内を確認するサイトです。掲載申請は公開 GitHub Issue で受け付けます。
+
+## オープンキャンパスの日次収集
+
+文科省の学校コードCSVから、高校・中等教育学校・大学・短大・高専・専修学校の学校名簿を取り込む。専修学校の分類には専門課程以外も含まれる。行事の収集先は `school-sources.json` の学校コードに対応させる。URLが未登録の学校も名簿に載り、収集状況は `source_needed` になる。文科省が新版を公表したら `collector/registry.py` のCSV URLと基準日を更新する。
+
+[文部科学省の学校コード一覧](https://www.mext.go.jp/b_menu/toukei/mext_01087.html)
+
+### 確認・実行
+
+Python 3.10以降で動作する。収集処理の追加ライブラリは不要。
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 -m collector --data-dir /tmp/school-catalog --roster-only
+```
+
+実際に収集するときは実行環境の `SARASHINA_API_KEY` にキーを設定する。学校を指定すると、その学校のデータを更新できる。
+
+```sh
+python3 -m collector --data-dir /tmp/school-catalog --school H133310000168
+```
+
+GitHub Actionsで動かすときはリポジトリの Actions secrets に `SARASHINA_API_KEY` を登録する。`Update catalog and publish Pages` の定期実行は2時間ごとに12組のうち1組を確認する。各校の組番号は学校コードで決まる。手動実行では組の指定、名簿のみ更新、名簿の再取得、失敗校のみ再試行を選べる。途中で時間上限に近づいた場合は処理済みの結果を保存し、次の同じ組で未処理の学校から確認する。
+
+結果は `catalog-data` ブランチに保存する。GitHub Actions は同じ実行で `site/` の画面と `schools.json`（学校と確認状況）、`events.json`（開催回）、`index.json`（件数と出典）をまとめて GitHub Pages に公開する。`registry.json` と `state/` は次回更新に使う。
+
+### GitHub Pagesと掲載申請
+
+公開設定は **Settings → Pages → Source → GitHub Actions**。定期実行と手動実行は **Update catalog and publish Pages**。main への画面・収集設定の変更は、保存済みの日程と最新の学校一覧を使って再公開する。定期実行で Sarashina のキーを利用できないときは、直前までに確認した情報を保ったまま公開ファイルを生成する。
+
+学校検索で該当校を選択するか、掲載リクエストに学校名を入力する。フォームから公開 GitHub Issue の下書きが開き、GitHub で送信すると管理者が確認できる。学校名・都道府県・学校コードをもとに公式サイトを確認し、掲載する学校は `school-homepages.json` に登録する。開催日程の公開ページを確認できた学校は `school-sources.json` にも登録すると、定期収集の対象になる。
+
+ローカル用の公開ファイルは、収集後に次のコマンドで生成できる。
+
+```sh
+python3 scripts/build_pages.py --catalog /tmp/school-catalog --output /tmp/class-discovery-pages --repository mahii25252/class-discovery
+```
+
+### 情報の扱い
+
+- 公式のHTML案内と、日付をドロップダウンで選ぶ公開フォームに対応する。フォームの送信は行わない。学校別に `calendar` と `form` を登録し、都度変わる関連記事は補助資料として `optional` を指定できる。読み取りに失敗した必須資料は、前回データを確認待ちにする。
+- 日付・時刻・会場を根拠と照合し、受付可能なフォームの選択肢や公式の受付表記を反映する。開催日とは別に申込枠ごとの期限を保存する。フォームと案内が食い違う回は `needs_review`。日付または受付状況を特定できない資料や、一般的な申込リンクだけが載るページは、それを根拠に受付中とはしない。
+- 取得内容の差分がある学校の開催候補をSarashinaで整理する。モデルへ送るのは公開行事の短い根拠と日付・時刻・受付情報。HTML全文、入力された個人情報、検索結果のセッション付きURLは保存・送信しない。
+- 収集に失敗した学校は直近の確認済みデータと確認日時を維持する。失敗または確認から36時間超の開催回を `stale` として表示できる。公開ファイルからは過去の開催回が外れる。
+- PDFや画像のみで告知された日程、ログインが必要な申込先は、日次収集の範囲外。開催案内URLを登録した学校から日次収集に加わる。
+
+### 公式サイトと開催案内URLを探す
+
+公的機関・学校団体が公開するリンク集から、学校名を文科省の名簿と照合して公式サイトを探す。学校公式サイトのリンクをたどり、日付を読み取れる開催案内を候補にする。告知の単発記事や申込専用ページは確認用に残る場合がある。候補を見直してから `school-sources.json` に登録する。
+
+```sh
+python3 -m collector.discovery \
+  --roster /tmp/school-catalog/registry.json \
+  --homepages school-homepages.json \
+  --prefecture 33 --max-pages 6 \
+  --exclude-registered school-sources.json \
+  --report /tmp/school-url-discovery.json
+```
+
+`school-homepages.json` には学校コード、学校サイトURL、照合元を保存する。`--reuse-homepages` を指定すると、保存した公式サイト一覧を使って案内だけを探す。`--prefecture` は複数回指定できる。レポートの `verified` は案内ページを取得し日付を読めたことを示す。現在受付中かは、日次収集側で確認する。
+
+### 全国の公式ホームページを補完する
+
+`collector.homepage_registry` は全国名簿にある現行の学校だけを対象にする。既存の対応関係を優先し、同名の学校が複数ある場合は都道府県と所在地も確認する。 `.ed.jp`、`.ac.jp`、行政ドメイン、その他を記録する。専修学校が独自ドメインや設置法人のサイトを使う場合もある。
+
+Sarashinaに外部検索をつなぎ、都道府県ごとの学校リンク集を探す。検索結果を都道府県コード・ページ名・公開URLから成るJSONとして渡すと、文科省や都道府県・教育委員会・学校団体の一覧を読み、未確認の学校を次の検索対象として書き出す。学校名が一致する公式リンクだけを記録する。
+
+```sh
+python3 -m collector.homepage_registry \
+  --roster /tmp/school-catalog/registry.json \
+  --homepages school-homepages.json \
+  --manabi-homepages school-homepages-manabi.json \
+  --queue /tmp/school-homepage-pending.json
+```
+
+`--directory-hits` に Sarashina が検索したリンク集の候補を渡せる。`--manabi-input` は Manabi Map の公開 API の学校一覧を取り込むオプション。候補サイトには公開一覧から得たURLを記録する。学校本体の最新案内や開催日程は別工程で確認する。
+
+`school-homepages-manabi.json` は公開データをもとに、都道府県・学校名・所在地を照合して作成したURL一覧。既存の `school-homepages.json` とは別ファイルで管理し、サイト向けJSONを生成するときに合わせて参照する。
+
+出典: Manabi Map（まなびマップ） https://high-school.manabi-map.app （CC BY-SA 4.0）
+
+[公開データの収録条件](https://high-school.manabi-map.app/data/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+公開検索の結果が手元にある場合は `collector.homepage_selection` が候補の選択をSarashinaに依頼する。入力は `[{"code":"学校コード","hits":[{"title":"公開ページ名","url":"https://example.ac.jp/"}]}]` の形。現在のSarashina APIは検索結果を外から受け取るため、検索を接続せずに使うときは学校団体などの公開リンク集を入力にする。このコマンド自体はWeb検索を実行しない。
+
+```sh
+python3 -m collector.homepage_selection \
+  --roster /tmp/school-catalog/registry.json \
+  --searched /tmp/school-search-results.json \
+  --homepages school-homepages.json \
+  --manabi-homepages school-homepages-manabi.json \
+  --queue /tmp/school-homepage-pending.json
+```

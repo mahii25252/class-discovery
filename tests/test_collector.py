@@ -1,0 +1,154 @@
+import csv
+from datetime import date, datetime
+import io
+import unittest
+from unittest.mock import patch
+
+from collector.__main__ import JAPAN, collect_school, event_records, model_selection, published_status, shard_for
+from collector.registry import parse_csv
+from collector.sources import PublicHTML, collect_page, date_spans
+from collector.transport import SourceError, check_destination
+
+TODAY = date(2026, 12, 5)
+SCHOOL = {"code": "H133310000168", "name": "架空専門学校", "kind": "vocational_school"}
+CALENDAR = {"kind": "calendar", "url": "https://school.example/oc", "weekday_year": True}
+FORM = {"kind": "form", "url": "https://school.example/form", "weekday_year": True}
+
+
+def candidates(html, source=CALENDAR):
+    parser = PublicHTML()
+    parser.feed(html)
+    parser.close()
+    parser.flush()
+    return [{**row, "id": str(i)} for i, row in enumerate(collect_page(parser, source, source["url"], TODAY))]
+
+
+class FakeModel:
+    calls = 0
+
+    def extract(self, school, items):
+        self.calls += 1
+        return [{
+            "id": item["id"],
+            "title": "根拠にないイベント名",
+            "deadline_indexes": list(range(len(item["deadline_options"]))),
+        } for item in items]
+
+
+class CollectorTests(unittest.TestCase):
+    def test_roster_excludes_closed_and_unrelated_schools(self):
+        text = io.StringIO()
+        wr = csv.writer(text)
+        wr.writerow(["文部科学省　学校コード一覧"])
+        wr.writerow(["学校コード", "学校種", "都道府県番号", "学校名", "学校所在地", "属性情報\n廃止年月日"])
+        wr.writerow(["H133310000168", "H1(専修)", "33(岡山)", "架空専門学校", "岡山市", ""])
+        wr.writerow(["H133310000169", "H1(専修)", "33(岡山)", "廃止済み", "岡山市", "2026-04-01"])
+        wr.writerow(["B133310000000", "B1(小学校)", "33(岡山)", "小学校", "岡山市", ""])
+        records = list(parse_csv(text.getvalue().encode("utf-8-sig")))
+        self.assertEqual([(e["code"], e["kind"]) for e in records], [(SCHOOL["code"], "vocational_school")])
+        self.assertIn(shard_for(records[0]["code"]), range(12))
+
+    def test_form_uses_active_event_options_and_rolls_over_year(self):
+        rows = candidates('''
+        <select><option value="">選択</option>
+          <option value="open">12月12日(土) 10:00 オープンキャンパス</option>
+          <option disabled value="closed">1月16日(土) 10:00 オープンキャンパス</option>
+          <option value="next">1月23日(土) 10:00 オープンキャンパス</option>
+          <option value="other">2月6日(土) 10:00 個別相談会</option>
+        </select>
+        <select><option value="not_event">3月13日(土) オープンキャンパス</option></select>
+        ''', FORM)
+        self.assertEqual([row["date"] for row in rows], ["2026-12-12", "2027-01-23"])
+        self.assertEqual({row["status"] for row in rows}, {"open"})
+        self.assertEqual(date_spans("1月23日 10:00", TODAY, weekday_inference=True), [])
+
+    def test_deadlines_stay_with_their_events(self):
+        rows = candidates("""
+        <p>開催日 2027年1月16日(土) 10:00〜12:00 体験授業</p>
+        <p>一次募集 締切 1月5日18:00</p>
+        <p>二次募集 締切 1月13日24:00</p>
+        <p>開催日 2027年1月23日(土) 14:00〜16:00 体験授業</p>
+        <p>入学願書の締切 1月21日</p>
+        <p>申込期限 前日まで</p>
+        """)
+        self.assertEqual(
+            [[opt["deadline"] for opt in row["deadline_options"]] for row in rows],
+            [["2027-01-05 18:00", "2027-01-13 24:00"], ["2027-01-22"]],
+        )
+        self.assertEqual([d["label"] for d in rows[0]["deadline_options"]], ["一次募集", "二次募集"])
+
+    def test_admissions_dates_do_not_enter_the_catalog(self):
+        rows = candidates("""
+        <h1>2026年度オープンキャンパス</h1>
+        <p>※各日、前日までにご予約下さい。</p>
+        <p>2026年12月19日(土) 10:00〜12:30</p>
+        <h3>一般入試日</h3>
+        <p>第1回 2026年12月12日(土)</p>
+        <h4>第2回</h4>
+        <p>2027年2月20日(土)</p>
+        <h3>次回オープンキャンパス</h3>
+        <p>2027年3月13日(土) 10:00〜12:30</p>
+        """, {**CALENDAR, "common_deadlines": True})
+        self.assertEqual([item["date"] for item in rows], ["2026-12-19", "2027-03-13"])
+        self.assertEqual([item["deadline_options"][0]["deadline"] for item in rows], ["2026-12-18", "2027-03-12"])
+
+    def test_same_day_sessions_and_form_disagreement(self):
+        rows = candidates("""
+        <p>開催日 2026/12/12(土) 10:00〜12:30</p>
+        <p>開催日 2026/12/12(土) 14:00〜16:30</p>
+        <p>開催日 2027/3/9(火) 10:00〜12:30</p>
+        """)
+        form = candidates('<select><option>12月12日(土) 10:00 オープンキャンパス</option></select>', FORM)[0]
+        rows.append({**form, "id": "form"})
+        by_day = {day: [item for item in rows if item["date"] == day] for day in {row["date"] for row in rows}}
+        selected = model_selection(SCHOOL, rows, FakeModel())
+        events = event_records(SCHOOL, by_day, selected, TODAY, True)
+        self.assertEqual([(event["time"], event["status"]) for event in events], [
+            ("10:00〜12:30", "open"), ("14:00〜16:30", "needs_review"), ("10:00〜12:30", "needs_review"),
+        ])
+        self.assertEqual(events[0]["registration_url"], FORM["url"])
+        self.assertEqual(events[0]["title"], "オープンキャンパス")
+
+    def test_api_is_skipped_without_a_source_change(self):
+        fresh = candidates('<select><option>12月12日(土) 10:00 オープンキャンパス</option></select>', FORM)
+        model = FakeModel()
+        now = datetime(2026, 12, 5, 12, tzinfo=JAPAN)
+        with patch("collector.__main__.gather", return_value={"2026-12-12": fresh}):
+            first, result = collect_school(SCHOOL, [FORM], {}, model, TODAY, now)
+            self.assertEqual(result, "updated")
+            second, result = collect_school(SCHOOL, [FORM], first, model, TODAY, now)
+        self.assertEqual(result, "unchanged")
+        self.assertEqual(second["events"], first["events"])
+        self.assertEqual(model.calls, 1)
+
+    def test_failed_refresh_keeps_old_data_but_drops_open_status(self):
+        old = {
+            "checked_at": "2026-12-04T16:00:00+09:00",
+            "events": [{"status": "open", "application_windows": []}],
+        }
+        now = datetime(2026, 12, 5, 12, tzinfo=JAPAN)
+        with patch("collector.__main__.gather", side_effect=SourceError("unexpected_redirect")):
+            updated, result = collect_school(SCHOOL, [FORM], old, FakeModel(), TODAY, now)
+        self.assertEqual(result, "failed")
+        self.assertEqual(updated["checked_at"], old["checked_at"])
+        self.assertEqual(published_status(updated["events"][0], updated, now)["status"], "needs_review")
+
+    def test_date_only_deadline_last_through_that_day(self):
+        now = datetime(2026, 12, 5, 19, tzinfo=JAPAN)
+        record = {"checked_at": "2026-12-05T11:00:00+09:00"}
+        event = {"status": "open", "application_windows": [
+            {"deadline": "2026-12-05 18:00"},
+            {"deadline": "2026-12-05"},
+        ]}
+        self.assertEqual(published_status(event, record, now)["status"], "open")
+        self.assertEqual(published_status(event, record, now.replace(day=6, hour=1))["status"], "closed")
+
+    def test_redirect_policy(self):
+        check_destination("https://school.example/calendar", {"school.example"})
+        for url in ("http://school.example/calendar", "https://other.example/", "https://me@school.example/calendar"):
+            with self.assertRaises(SourceError):
+                check_destination(url, {"school.example"})
+
+
+if __name__ == "__main__":
+    unittest.main()

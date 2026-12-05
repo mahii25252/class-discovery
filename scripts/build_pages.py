@@ -1,0 +1,44 @@
+"""Assemble the static site and public catalog feeds for GitHub Pages."""
+
+import argparse
+import json
+from pathlib import Path
+import re
+from shutil import copyfile, copytree
+
+ROOT = Path(__file__).resolve().parents[1]
+PUBLIC_FEEDS = ("index.json", "schools.json", "events.json")
+SITE_FILES = ("index.html", "style.css", "cards.js", "app.js", "schedule.js")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--repository", required=True)
+    args = parser.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", args.repository):
+        parser.error("--repository には owner/repository を指定してください")
+    if args.output.exists() and any(args.output.iterdir()):
+        parser.error("--output には空のディレクトリを指定してください")
+
+    for filename in PUBLIC_FEEDS:
+        with (args.catalog / filename).open(encoding="utf-8") as source:
+            json.load(source)
+
+    data = args.output / "data"
+    data.mkdir(parents=True)
+    for filename in SITE_FILES:
+        copyfile(ROOT / "site" / filename, args.output / filename)
+    copytree(ROOT / "site" / "assets", args.output / "assets")
+    for filename in PUBLIC_FEEDS:
+        copyfile(args.catalog / filename, data / filename)
+    deployment = json.dumps({"repository": args.repository})
+    (args.output / "deployment.js").write_text(
+        f"window.schoolSiteConfig = Object.freeze({deployment});\n", encoding="utf-8",
+    )
+    (args.output / ".nojekyll").touch()
+
+
+if __name__ == "__main__":
+    main()

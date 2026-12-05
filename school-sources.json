@@ -1,0 +1,378 @@
+{
+  "D133210000016": [
+    {
+      "kind": "calendar",
+      "url": "https://www.asahi.okayama-c.ed.jp/junior-high-school/",
+      "weekday_year": true
+    }
+  ],
+  "D133210000034": [
+    {
+      "kind": "calendar",
+      "url": "https://www.okako.okayama-c.ed.jp/junior_setumei.html",
+      "weekday_year": true
+    }
+  ],
+  "D133210000070": [
+    {
+      "kind": "calendar",
+      "url": "https://www.seiryo.okayama-c.ed.jp/wp/category/for-junior-highschool/school-tour/",
+      "weekday_year": true
+    }
+  ],
+  "D133210000089": [
+    {
+      "kind": "calendar",
+      "url": "https://www.amaki.okayama-c.ed.jp/wordpress/?page_id=20172",
+      "weekday_year": true
+    }
+  ],
+  "D133210000105": [
+    {
+      "kind": "calendar",
+      "url": "https://www.kurako.okayama-c.ed.jp/chuugakusei/openschool/openschool.html",
+      "weekday_year": true
+    }
+  ],
+  "D133210000114": [
+    {
+      "kind": "calendar",
+      "url": "https://www.mizuko.okayama-c.ed.jp/wordpress/?page_id=44887",
+      "weekday_year": true
+    }
+  ],
+  "D133210000221": [
+    {
+      "kind": "calendar",
+      "url": "https://www.kasasho.okayama-c.ed.jp/junior_high_school/open_school/",
+      "weekday_year": true
+    }
+  ],
+  "D133210000329": [
+    {
+      "kind": "calendar",
+      "url": "https://www.koyohigh.okayama-c.ed.jp/?page_id=16669",
+      "weekday_year": true
+    }
+  ],
+  "D133210000356": [
+    {
+      "kind": "calendar",
+      "url": "https://www.takano.okayama-c.ed.jp/new2023/06junior-high-school/junior-high-school.php",
+      "weekday_year": true
+    }
+  ],
+  "D133210000374": [
+    {
+      "kind": "calendar",
+      "url": "https://www.katumada.okayama-c.ed.jp/admission/openschool/",
+      "weekday_year": true
+    }
+  ],
+  "D133210000409": [
+    {
+      "kind": "calendar",
+      "url": "https://www.kuramina.okayama-c.ed.jp/for_prospective.html",
+      "weekday_year": true
+    }
+  ],
+  "D133210000454": [
+    {
+      "kind": "calendar",
+      "url": "https://www.joto.okayama-c.ed.jp/wordpress/?page_id=29002",
+      "weekday_year": true
+    }
+  ],
+  "D133210000463": [
+    {
+      "kind": "calendar",
+      "url": "https://www.ryokuyou.okayama-c.ed.jp/%e4%b8%ad%e5%ad%a6%e7%94%9f%e3%81%ae%e6%96%b9%e3%81%b8/%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%b9%e3%82%af%e3%83%bc%e3%83%ab/",
+      "weekday_year": true
+    }
+  ],
+  "D133210000472": [
+    {
+      "kind": "calendar",
+      "url": "https://www.jonan.okayama-c.ed.jp/wordpress/?page_id=1999",
+      "weekday_year": true
+    }
+  ],
+  "D133210000506": [
+    {
+      "kind": "calendar",
+      "url": "https://www.mitsu.okayama-c.ed.jp/wordpress/os_information_session/",
+      "weekday_year": true
+    }
+  ],
+  "D133210000524": [
+    {
+      "kind": "calendar",
+      "url": "https://www.ujo.okayama-c.ed.jp/prospective-students/",
+      "weekday_year": true
+    }
+  ],
+  "F133210109510": [
+    {
+      "kind": "calendar",
+      "url": "https://www.oka-pu.ac.jp/exam/page-16205/page-562/",
+      "weekday_year": true
+    }
+  ],
+  "F133210109529": [
+    {
+      "kind": "calendar",
+      "url": "https://www.niimi-u.ac.jp/index.cfm/15,15036,104,html",
+      "weekday_year": true
+    }
+  ],
+  "F133310109545": [
+    {
+      "kind": "calendar",
+      "url": "https://www.osu.ac.jp/admissions/event/open-campus/",
+      "weekday_year": true
+    }
+  ],
+  "F133310109554": [
+    {
+      "kind": "calendar",
+      "url": "https://www.ous.ac.jp/admission/opencampus/",
+      "weekday_year": true
+    }
+  ],
+  "F133310109563": [
+    {
+      "kind": "calendar",
+      "url": "https://www.ksu.ac.jp/admissions/opencampus",
+      "weekday_year": true
+    }
+  ],
+  "F133310109572": [
+    {
+      "kind": "calendar",
+      "url": "https://www.ndsu.ac.jp/admission/university/open_campus/",
+      "weekday_year": true
+    },
+    {
+      "kind": "calendar",
+      "optional": true,
+      "url": "https://www.ndsu.ac.jp/news/index.php?c=topics_view&category=&pk=1793584245c53ee21045baa31ffaa87eb3f6ba461c&return_category="
+    }
+  ],
+  "F133310109581": [
+    {
+      "kind": "calendar",
+      "url": "https://m.kawasaki-m.ac.jp/examination/opencampus.php",
+      "weekday_year": true
+    }
+  ],
+  "F133310109607": [
+    {
+      "kind": "calendar",
+      "url": "https://w.kawasaki-m.ac.jp/exam/opencampus/index.html",
+      "weekday_year": true
+    }
+  ],
+  "F133310109616": [
+    {
+      "kind": "calendar",
+      "url": "https://www.sguc.ac.jp/opencampus/",
+      "weekday_year": true
+    }
+  ],
+  "F133310109634": [
+    {
+      "kind": "calendar",
+      "url": "https://owc.ac.jp/opencampus/",
+      "weekday_year": true
+    }
+  ],
+  "F133310109661": [
+    {
+      "kind": "calendar",
+      "url": "https://opu.ac.jp/opencampus/",
+      "weekday_year": true
+    }
+  ],
+  "F134310109839": [
+    {
+      "kind": "calendar",
+      "url": "https://www.eum.ac.jp/entrance_examination/open_campus/",
+      "weekday_year": true
+    }
+  ],
+  "F134310109857": [
+    {
+      "kind": "calendar",
+      "url": "https://www.it-hiroshima.ac.jp/admission/event/",
+      "weekday_year": true
+    }
+  ],
+  "F134310109866": [
+    {
+      "kind": "calendar",
+      "url": "https://www.shudo-u.ac.jp/admissions/event/setsumeioc.html",
+      "weekday_year": true
+    }
+  ],
+  "F134310109919": [
+    {
+      "kind": "calendar",
+      "url": "https://www.fukuyama-u.ac.jp/entrance/open-campus/",
+      "weekday_year": true
+    }
+  ],
+  "F134310109928": [
+    {
+      "kind": "calendar",
+      "url": "https://www.hijiyama-u.ac.jp/candidate/",
+      "weekday_year": true
+    }
+  ],
+  "F134310109937": [
+    {
+      "kind": "calendar",
+      "url": "https://www.heisei-u.ac.jp/entrance/event/setsumei/",
+      "weekday_year": true
+    }
+  ],
+  "F134310109946": [
+    {
+      "kind": "calendar",
+      "url": "https://www.hbg.ac.jp/admissions/open.html",
+      "weekday_year": true
+    }
+  ],
+  "F134310109955": [
+    {
+      "kind": "calendar",
+      "url": "https://www.hirokoku-u.ac.jp/admission/event/opencampus/",
+      "weekday_year": true
+    }
+  ],
+  "F233210109680": [
+    {
+      "kind": "calendar",
+      "url": "https://www.kurashiki-cu.ac.jp/nyusi/index.php/opencampus/",
+      "weekday_year": true
+    }
+  ],
+  "F233310109759": [
+    {
+      "kind": "calendar",
+      "url": "https://www.sguc.ac.jp/opencampus/",
+      "weekday_year": true
+    }
+  ],
+  "G133110109770": [
+    {
+      "kind": "calendar",
+      "url": "https://www.tsuyama-ct.ac.jp/opencampus/opencampus.html",
+      "weekday_year": true
+    }
+  ],
+  "H133310000015": [
+    {
+      "kind": "calendar",
+      "url": "https://www.fashionschool.ac/form",
+      "weekday_year": true
+    }
+  ],
+  "H133310000033": [
+    {
+      "kind": "calendar",
+      "url": "https://www.risen.ac.jp/opencampus/",
+      "weekday_year": true
+    }
+  ],
+  "H133310000088": [
+    {
+      "kind": "calendar",
+      "url": "https://cdc-de.ac.jp/open-campus/",
+      "weekday_year": true
+    }
+  ],
+  "H133310000104": [
+    {
+      "kind": "calendar",
+      "url": "https://ifukusen.ac.jp/admission/campus-event/",
+      "weekday_year": true
+    }
+  ],
+  "H133310000113": [
+    {
+      "kind": "calendar",
+      "url": "https://www.oka-kenribi.ac.jp/opencampus/",
+      "weekday_year": true
+    }
+  ],
+  "H133310000131": [
+    {
+      "kind": "calendar",
+      "url": "https://www.be-max.ac.jp/open-campus/",
+      "weekday_year": true
+    }
+  ],
+  "H133310000159": [
+    {
+      "kind": "calendar",
+      "url": "https://www.obcnet.ac.jp/open_campus/",
+      "weekday_year": true
+    }
+  ],
+  "H133310000168": [
+    {
+      "kind": "calendar",
+      "url": "https://oic-ok.ac.jp/open_campus",
+      "weekday_year": true
+    },
+    {
+      "kind": "form",
+      "select_name": "data[6][18]",
+      "url": "https://www.school-go.info/31gq3b/oicok/form.php?fno=16&fsno=1&nnso=97",
+      "weekday_year": true
+    }
+  ],
+  "H133310000257": [
+    {
+      "kind": "calendar",
+      "url": "https://www.obmnet.ac.jp/open_campus/",
+      "weekday_year": true
+    }
+  ],
+  "H133310000300": [
+    {
+      "kind": "calendar",
+      "url": "https://www.fashion.ac.jp/open_campus/",
+      "weekday_year": true
+    }
+  ],
+  "H133310000373": [
+    {
+      "common_deadlines": true,
+      "kind": "calendar",
+      "url": "https://www.kurashikibc.ac.jp/open_campus/oc-2026/",
+      "weekday_year": true
+    }
+  ],
+  "H133310000417": [
+    {
+      "kind": "calendar",
+      "url": "https://www.tamasen.ac.jp/opencampus/",
+      "weekday_year": true
+    }
+  ],
+  "H133310000444": [
+    {
+      "kind": "calendar",
+      "url": "https://www.okajidai.com/03entranceexam/experience.php",
+      "weekday_year": true
+    }
+  ],
+  "H133310000514": [
+    {
+      "kind": "calendar",
+      "url": "https://www.msmn.ac.jp/archives/16332",
+      "weekday_year": true
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7fc">
+  <meta name="description" content="岡山の体験授業を見比べて、やってみたいことから学校を見つける。">
+  <title>授業からえらぶ</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./cards.js" defer></script>
+  <script src="./deployment.js" defer></script>
+  <script src="./schedule.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">本文へ</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#explore">
+        <span class="brand-symbol" aria-hidden="true"></span>
+        <span>授業からえらぶ</span>
+      </a>
+      <nav class="site-nav" aria-label="メインメニュー">
+        <a href="#explore" data-page="explore" aria-current="page">授業を探す</a>
+        <a href="#schedule" data-page="schedule">開催日程</a>
+        <a href="#notes" data-page="notes">見学メモ<span class="nav-count" id="nav-count" hidden></span></a>
+        <a href="#request" data-page="request">掲載リクエスト</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="main-content" tabindex="-1">
+    <div id="explore-view" class="view">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="hero-label"><span aria-hidden="true"></span>岡山の体験授業</p>
+          <h1 id="hero-title">やってみたい授業から、<br>学校を見つける<span>。</span></h1>
+          <p class="hero-description">気になるカードを選ぶと、学校名が開きます。<br class="desktop-break">公式の体験内容や、見学した人の声をのぞいてみよう。</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="hero-orbit"></span>
+          <span class="poster-card poster-card-back"></span>
+          <span class="poster-card poster-card-middle"></span>
+          <span class="poster-card poster-card-front"><span></span><span></span><span></span></span>
+          <span class="hero-glint hero-glint-large">✦</span>
+          <span class="hero-glint hero-glint-small">✧</span>
+        </div>
+      </section>
+
+      <section class="catalog" aria-labelledby="catalog-title">
+        <div class="section-top">
+          <div>
+            <h2 id="catalog-title">どの授業をやってみたい？</h2>
+            <p>授業名や学校名より先に、体験の中身を見比べられます。</p>
+          </div>
+        </div>
+        <div class="catalog-toolbar">
+          <div class="filters" id="filters" role="group" aria-label="分野で絞る"></div>
+          <p id="result-count" class="result-count" aria-live="polite"></p>
+        </div>
+        <div class="card-grid" id="card-grid"></div>
+      </section>
+    </div>
+
+    <section class="view inner-view" id="schedule-view" aria-labelledby="schedule-title" hidden>
+      <header class="view-heading">
+        <h1 id="schedule-title">全国の開催日程</h1>
+        <p>開催日、申込期限、学校の公式案内を確認できます。</p>
+      </header>
+      <section class="panel schedule-panel" aria-label="開催日程と学校の検索">
+        <div class="filters" role="group" aria-label="表示内容">
+          <button type="button" class="filter" data-catalog-mode="events" aria-pressed="true">開催日程</button>
+          <button type="button" class="filter" data-catalog-mode="schools" aria-pressed="false">学校一覧</button>
+        </div>
+        <div class="schedule-filters">
+          <label for="catalog-query">学校名・キーワード
+            <input id="catalog-query" type="search" placeholder="例　岡山県立大学">
+          </label>
+          <label for="catalog-region">都道府県
+            <select id="catalog-region"><option value="">すべて</option></select>
+          </label>
+        </div>
+        <p class="quiet" id="catalog-updated"></p>
+        <p class="quiet" id="catalog-status" aria-live="polite"></p>
+        <div class="schedule-results" id="catalog-results"></div>
+        <button class="button secondary" id="catalog-more" type="button" hidden>もっと見る</button>
+        <p class="quiet catalog-attribution" id="catalog-attribution"></p>
+      </section>
+    </section>
+
+    <section class="view inner-view" id="notes-view" aria-labelledby="notes-title" hidden>
+      <header class="view-heading">
+        <p class="eyebrow">見学した学校を比べる</p>
+        <h1 id="notes-title">見学メモ</h1>
+        <p>行く前の予想と、実際に見たことを並べて残せます。メモはこのブラウザに保存されます。</p>
+      </header>
+      <div class="notes-layout" id="notes-layout"></div>
+    </section>
+
+    <section class="view inner-view" id="request-view" aria-labelledby="request-title" hidden>
+      <header class="view-heading">
+        <p class="eyebrow">気になる学校を伝える</p>
+        <h1 id="request-title">掲載リクエスト</h1>
+        <p>探している学校や体験授業が見つからないときは、掲載を申請できます。</p>
+      </header>
+      <div class="request-layout">
+        <form class="panel request-form" id="request-form">
+          <label for="request-school">学校名 <span>必須</span></label>
+          <input id="request-school" name="school" required maxlength="80" placeholder="例　岡山県立大学">
+          <label for="request-prefecture">都道府県 <span>任意</span></label>
+          <input id="request-prefecture" name="prefecture" maxlength="12" placeholder="例　岡山県">
+          <label for="request-field">気になる学科・分野 <span>任意</span></label>
+          <input id="request-field" name="field" maxlength="100" placeholder="例　デザイン系の体験授業">
+          <label for="request-url">公式ページのURL <span>任意</span></label>
+          <input id="request-url" name="url" type="url" maxlength="500" placeholder="https://…">
+          <p class="form-note">GitHubで申請内容を確認して送信します。申請は公開されます。連絡先や個人情報は入力しないでください。</p>
+          <button class="button primary" type="submit">GitHubで申請を開く</button>
+        </form>
+        <section class="panel request-saved" aria-labelledby="saved-requests-title">
+          <div class="request-saved-head">
+            <h2 id="saved-requests-title">保存した申請の下書き</h2>
+            <button class="button secondary compact" id="download-requests" type="button" disabled>書き出す</button>
+          </div>
+          <div id="request-list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>授業からえらぶ</span>
+      <span>画像は体験内容のイメージです。</span>
+    </div>
+  </footer>
+
+  <dialog id="card-dialog" aria-labelledby="dialog-title">
+    <button class="icon-button dialog-close" type="button" id="close-dialog" aria-label="閉じる">×</button>
+    <div id="card-detail"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
