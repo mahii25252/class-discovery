@@ -1,0 +1,41 @@
+name: Research school listing request
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: school-request-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  research:
+    if: startsWith(github.event.issue.title, '掲載リクエスト ')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: catalog-data
+          path: catalog-input
+          persist-credentials: false
+      - name: Find public school sources
+        run: python3 -m scripts.research_issue "$GITHUB_EVENT_PATH" catalog-input "$RUNNER_TEMP/school-research.md"
+      - name: Reply with findings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/school-research.md"
