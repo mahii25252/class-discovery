@@ -31,7 +31,7 @@ GitHub Actionsで動かすときはリポジトリの Actions secrets に `SARAS
 
 公開設定は **Settings → Pages → Source → GitHub Actions**。定期実行と手動実行は **Update catalog and publish Pages**。main への画面・収集設定の変更は、保存済みの日程と最新の学校一覧を使って再公開する。Sarashina のキーを利用できない場合や API が 403 を返した場合は、公式案内で行事名と日付の対応を確認できる回を抽出する。申込フォームを確認できなかった回は、受付中と断定せず公式案内に誘導する。読めない資料については、直前までに確認した情報を保つ。
 
-GitHub Actions での Sarashina API 呼び出しは承認済みの VPN Gate 中継 `public-vpn-102.opengw.net` を使う。VPN の経路は専用インターフェースに束縛した API の HTTPS ソケットに限る。学校サイト、Git 操作、Pages 配信は通常の通信経路を使う。利用できる中継がない場合は公式案内からの抽出を使う。手動実行の `vpn_probe` で、認証付き API 呼び出しを一度確認できる。
+GitHub Actions での Sarashina API 呼び出しはVPN Gate の `public-vpn-102.opengw.net` を優先し、中継接続に失敗した場合は公開一覧とDNSが一致する同系列の日本の中継を使う。Sarashina が 403 を返した場合は中継を切り替えず、公式資料から取得する。VPN の経路は専用インターフェースに束縛した API の HTTPS ソケットに限る。学校サイト、Git 操作、Pages 配信は通常の通信経路を使う。利用できる中継がない場合は公式案内からの抽出を使う。手動実行の `vpn_probe` で、認証付き API 呼び出しを一度確認できる。
 
 学校検索で該当校を選択するか、掲載リクエストに学校名を入力する。フォームから公開 GitHub Issue の下書きが開き、GitHub で送信すると管理者が確認できる。学校名・都道府県・学校コードをもとに公式サイトを確認し、掲載する学校は `school-homepages.json` に登録する。開催日程の公開ページを確認できた学校は `school-sources.json` にも登録すると、定期収集の対象になる。
 

@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import sys
 import socket
+from urllib.error import URLError
 from urllib.request import ProxyHandler, build_opener
 
 CSV_URL = "https://www.vpngate.net/api/iphone/"
@@ -16,11 +17,13 @@ CSV_URL = "https://www.vpngate.net/api/iphone/"
 
 RELAY_NAME = "public-vpn-102"
 RELAY_HOST = RELAY_NAME + ".opengw.net"
+PUBLIC_NAME = re.compile(r"public-vpn-[0-9]+")
+PUBLIC_OPERATOR = "Daiyuu Nobori"
 
 
 def profile(row):
     name = row["HostName"]
-    if row["CountryShort"] != "JP" or name != RELAY_NAME:
+    if row["CountryShort"] != "JP" or not PUBLIC_NAME.fullmatch(name):
         raise ValueError("relay is outside the selected pool")
     host = ipaddress.IPv4Address(row["IP"])
     if not host.is_global:
@@ -63,40 +66,62 @@ verb 3
     return options + "".join(authentication)
 
 
-def main(directory):
+def make_cached_profile(directory):
     cached = os.environ.get("VPN_GATE_PROFILE")
-    if cached:
-        # The cache came from the official list. Require the exact relay's current
-        # DNS address to agree with the cached endpoint before starting OpenVPN.
-        for endpoint in socket.gethostbyname_ex(RELAY_HOST)[2]:
-            try:
-                options = profile({
-                    "HostName": RELAY_NAME,
-                    "CountryShort": "JP",
-                    "IP": endpoint,
-                    "OpenVPN_ConfigData_Base64": cached.strip(),
-                })
-            except (ValueError, binascii.Error):
-                continue
-            (directory / f"{RELAY_NAME}.ovpn").write_text(options, encoding="ascii")
-            return
-    with build_opener(ProxyHandler({})).open(CSV_URL, timeout=15) as response:
-        body = response.read(12_000_001)
+    if not cached:
+        return
+    try:
+        addresses = socket.gethostbyname_ex(RELAY_HOST)[2]
+    except OSError:
+        return
+    for endpoint in addresses:
+        try:
+            options = profile({
+                "HostName": RELAY_NAME,
+                "CountryShort": "JP",
+                "IP": endpoint,
+                "OpenVPN_ConfigData_Base64": cached.strip(),
+            })
+        except (ValueError, binascii.Error):
+            continue
+        (directory / f"00-{RELAY_NAME}.ovpn").write_text(options, encoding="ascii")
+        return RELAY_NAME
+
+
+def main(directory):
+    cached_name = make_cached_profile(directory)
+    try:
+        with build_opener(ProxyHandler({})).open(CSV_URL, timeout=12) as response:
+            body = response.read(12_000_001)
+    except (OSError, URLError):
+        return
     if len(body) > 12_000_000:
-        raise ValueError("relay list is too large")
+        return
     lines = body.decode("utf-8-sig", errors="replace").splitlines()
-    header = next(line[1:] for line in lines if line.startswith("#HostName,"))
+    header = next((line[1:] for line in lines if line.startswith("#HostName,")), None)
+    if not header:
+        return
     rows = csv.DictReader([header, *(line for line in lines if line and line[0] not in "#*")])
+    candidates = []
     for row in rows:
-        if row.get("HostName") != RELAY_NAME:
+        name = row.get("HostName")
+        if name == cached_name or not str(row.get("Operator", "")).startswith(PUBLIC_OPERATOR):
             continue
         try:
             options = profile(row)
-        except (KeyError, ValueError, binascii.Error):
+            candidates.append((name == RELAY_NAME, int(row["Uptime"]), int(row["Score"]), name, options))
+        except (KeyError, ValueError, binascii.Error, TypeError):
             continue
-        (directory / f"{RELAY_NAME}.ovpn").write_text(options, encoding="ascii")
-        return
-    print(f"Approved VPN Gate relay {RELAY_NAME}.opengw.net is unavailable in the public list.")
+    for index, (_, _, _, name, options) in enumerate(sorted(candidates, reverse=True)[:3], 1):
+        try:
+            addresses = socket.gethostbyname_ex(name + ".opengw.net")[2]
+        except OSError:
+            continue
+        remote = re.search(r"(?m)^remote (\S+) 443$", options)
+        if not remote or remote[1] not in addresses:
+            continue
+        (directory / f"{index:02}-{name}.ovpn").write_text(options, encoding="ascii")
+
 
 
 if __name__ == "__main__":
