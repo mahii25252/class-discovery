@@ -4,15 +4,18 @@ import base64
 import binascii
 import csv
 import ipaddress
+import os
 from pathlib import Path
 import re
 import sys
+import socket
 from urllib.request import ProxyHandler, build_opener
 
 CSV_URL = "https://www.vpngate.net/api/iphone/"
 
 
 RELAY_NAME = "public-vpn-102"
+RELAY_HOST = RELAY_NAME + ".opengw.net"
 
 
 def profile(row):
@@ -61,6 +64,22 @@ verb 3
 
 
 def main(directory):
+    cached = os.environ.get("VPN_GATE_PROFILE")
+    if cached:
+        # The cache came from the official list. Require the exact relay's current
+        # DNS address to agree with the cached endpoint before starting OpenVPN.
+        for endpoint in socket.gethostbyname_ex(RELAY_HOST)[2]:
+            try:
+                options = profile({
+                    "HostName": RELAY_NAME,
+                    "CountryShort": "JP",
+                    "IP": endpoint,
+                    "OpenVPN_ConfigData_Base64": cached.strip(),
+                })
+            except (ValueError, binascii.Error):
+                continue
+            (directory / f"{RELAY_NAME}.ovpn").write_text(options, encoding="ascii")
+            return
     with build_opener(ProxyHandler({})).open(CSV_URL, timeout=15) as response:
         body = response.read(12_000_001)
     if len(body) > 12_000_000:
