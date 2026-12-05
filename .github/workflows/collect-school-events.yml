@@ -29,6 +29,10 @@ on:
         description: Group number from 0 to 11
         default: '0'
         type: string
+      all_shards:
+        description: Refresh every group in one run
+        default: false
+        type: boolean
       refresh_roster:
         description: Download the national school registry again
         default: false
@@ -110,20 +114,21 @@ jobs:
           SARASHINA_API_KEY: ${{ secrets.SARASHINA_API_KEY }}
           EVENT_NAME: ${{ github.event_name }}
           EVENT_CRON: ${{ github.event.schedule }}
+          INPUT_ALL_SHARDS: ${{ inputs.all_shards }}
           INPUT_SHARD: ${{ inputs.shard }}
           INPUT_REFRESH: ${{ inputs.refresh_roster }}
           INPUT_ONLY_ROSTER: ${{ inputs.only_roster }}
           INPUT_RETRY_FAILED: ${{ inputs.retry_failed }}
         run: |
           set -euo pipefail
-          arguments=(--data-dir "$CATALOG_DIR" --budget-seconds 6450)
+          arguments=(--data-dir "$CATALOG_DIR")
+          refresh=()
+          if [[ "$INPUT_REFRESH" == true ]]; then refresh+=(--refresh-roster); fi
           shard="${INPUT_SHARD:-0}"
           if [[ -n "$EVENT_CRON" ]]; then
             read -r minute hour _ _ _ <<< "$EVENT_CRON"
             shard="$((10#$hour / 2))"
           fi
-          arguments+=(--shard "$shard")
-          if [[ "$INPUT_REFRESH" == true ]]; then arguments+=(--refresh-roster); fi
           if [[ "$EVENT_NAME" == push || "$INPUT_ONLY_ROSTER" == true ]]; then
             arguments+=(--roster-only)
           elif [[ -z "$SARASHINA_API_KEY" || -z "${SARASHINA_VPN_INTERFACE:-}" ]]; then
@@ -131,7 +136,14 @@ jobs:
             arguments+=(--source-only)
           fi
           if [[ "$INPUT_RETRY_FAILED" == true ]]; then arguments+=(--retry-failed); fi
-          python3 -m collector "${arguments[@]}"
+          if [[ "$EVENT_NAME" == workflow_dispatch && "$INPUT_ALL_SHARDS" == true && "$INPUT_ONLY_ROSTER" != true ]]; then
+            for group in {0..11}; do
+              python3 -m collector "${arguments[@]}" "${refresh[@]}" --shard "$group" --budget-seconds 500
+              refresh=()
+            done
+          else
+            python3 -m collector "${arguments[@]}" "${refresh[@]}" --shard "$shard" --budget-seconds 6450
+          fi
 
       - name: Disconnect the Sarashina VPN
         if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (!inputs.only_roster || inputs.vpn_probe))) }}
