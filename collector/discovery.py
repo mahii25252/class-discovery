@@ -153,10 +153,16 @@ def anchored_school_site(homepage, candidate):
     home, dest = domain(homepage), domain(candidate)
     if dest != home and not dest.endswith("." + home):
         return False
-    prefix = urlsplit(homepage).path.strip("/").split("/", 1)[0]
+    home_path = urlsplit(homepage).path.strip("/").split("/")
+    candidate_path = urlsplit(candidate).path.strip("/").split("/")
+    prefix = home_path[0]
+    if home == "sites.google.com":
+        return len(home_path) >= 2 and dest == home and candidate_path[:2] == home_path[:2]
+    if prefix in {"site", "school", "schools", "hp"} and len(home_path) >= 2:
+        return candidate_path[:2] == home_path[:2]
     if not prefix or "." in prefix or prefix in {"index", "top", "home", "ja", "pc"}:
         return True
-    return urlsplit(candidate).path.strip("/").split("/", 1)[0] == prefix
+    return candidate_path[0] == prefix
 
 
 def read_page(url, hosts):
@@ -284,7 +290,9 @@ def monitorable(url, html, page, today):
 
 
 def discover_school(home, today, max_pages):
-    homepage = home["url"]
+    homepage = clean_url(home["url"], home["url"])
+    if homepage is None:
+        return {"result": "fetch_failed", "url": None, "pages_checked": 0}
     frontier = {homepage: 0}
     visited = set()
     alternative = None
