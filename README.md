@@ -111,3 +111,9 @@ python3 -m collector.homepage_selection \
 4. 管理者の Google アカウントでサイトにログインしたあと、Firebase Authentication で UID を確認します。Firestore に `tagModerators/<UID>` ドキュメントを作成します。フィールドは任意です。再度ログインするとランキングページで審査できます。
 
 Firebase 未設定の間は既存の分野フィルターが使えます。設定後は、採用されたボランティアのタグを分野フィルターに使用します。
+
+### 公式の体験内容と一致する提案を自動承認する
+
+`Auto-approve volunteer field tags` は、公開カタログにある開催回ごとの公式引用を確認し、提案の分野と一致した場合に採用します。中止・終了済み・情報が古い回や、学校名・イベント名にしか分野の手がかりがない提案は審査待ちに残ります。集計とタグ掲載は手動承認と同じデータにまとめて書き込みます。
+
+GitHub Actions からは Google Cloud の Workload Identity Federation を使います。Firestore 用のサービスアカウントに `roles/datastore.user`、GitHub のフェデレーション主体にそのアカウントの `roles/iam.workloadIdentityUser` を付与し、OIDC プロバイダー条件は当リポジトリの数値 ID・main・`.github/workflows/approve-event-tags.yml` に限定します。リポジトリ変数 `TAG_REVIEW_WIF_PROVIDER`、`TAG_REVIEW_SERVICE_ACCOUNT`、`TAG_REVIEW_FIREBASE_PROJECT` を設定すると、毎時と手動実行で審査します。
