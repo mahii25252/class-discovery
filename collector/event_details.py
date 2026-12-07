@@ -17,9 +17,19 @@ FIELD_TERMS = {
     "music": r"音楽|声優|演劇|ダンス|舞台|ボーカル|楽器|音響",
 }
 FIELD_RULES = {key: re.compile(pattern, re.I) for key, pattern in FIELD_TERMS.items()}
-ACTIVITY = re.compile(r"体験授業|体験実習|模擬授業|実習体験|実験体験|ミニ講義|ワークショップ|制作体験|試乗体験|を(?:作る|つくる|作り|つくり|作って|つくって|(?:制作|製作|調理|組み立て|操作|実践|体験)(?:し|する|でき))|に(?:挑戦|触れる|触れて)")
-ACTIVITY_HEADING = re.compile(r"^(?:体験授業|実習|模擬授業|体験メニュー|体験内容|体験プログラム|当日の内容|授業内容|体験実習|学科別プログラム)(?:\s*[:：])?$")
+ACTIVITY = re.compile(r"体験授業|授業体験|体験実習|模擬授業|模擬講義|模擬実習|体験講座|体験レッスン|実技体験|実習体験|実験体験|ミニ講義|ミニ授業|ワークショップ|制作体験|試乗体験|を(?:作る|つくる|作り|つくり|作って|つくって|(?:制作|製作|調理|組み立て|操作|実践|体験)(?:し|する|でき))|に(?:挑戦|触れる|触れて)")
+ACTIVITY_HEADING = re.compile(r"^(?:体験授業|実習|模擬授業|体験メニュー|体験内容|体験プログラム|体験授業メニュー|体験講座|体験レッスン|授業内容|体験実習|学科別プログラム|模擬講義|模擬実習|ミニ講義|ミニ授業)(?:\s*[:：])?$")
 GENERIC = re.compile(r"^(?:\d{1,2}:\d{2}\s*)?(?:(?:学科別|当日|入学|特別|ミニ|授業|学科|参加|コース別|選べる)\s*)?(?:オープンキャンパス|体験授業|模擬授業|ミニ講義|体験実習|ワークショップ)(?:\s*(?:・|、|/|／|&|＆|＋|と|や|および)?\s*(?:説明会|学校説明会?|学科説明会?|入試説明会?|施設見学|個別相談|見学|質疑応答|学校紹介|体験授業|模擬授業|体験実習|学科見学))*[。！!\s:：]*$")
+PROGRAM_LABEL = re.compile(r"^(?:体験(?:授業|実習|講座|メニュー|内容|プログラム)|模擬(?:授業|講義|実習)|授業テーマ|テーマ|授業内容)\s*[:：|]\s*")
+NO_PROGRAM_CONTENT = re.compile(r"^(?:(?:[\d:〜～~\s]+)?[・|：: ]*)?(?:時間|日程|会場|受付|集合|挨拶|オリエンテーション|キャンパスツアー|個別相談|入試説明|持ち物|体験授業詳細|詳細はこちら|coming\s*soon)|^(?:模擬(?:講義|実習)|ミニ授業|授業体験|体験(?:講座|レッスン)|実技体験)(?:[・、 /|＋&]*(?:学校説明会|個別相談|キャンパスツアー|学科紹介))*[。！!\s]*$", re.I)
+PROGRAM_BOILERPLATE = re.compile(
+    r"相談会|特典付与|日程変更|内容が変更|要事前予約|詳細は(?:下記|こちら)|"
+    r"体験授業(?:のあとは|は当日下記|内容が|へのご参加)|"
+    r"(?:ご|の)参加(?:が必要|は同じ|いただけます)|"
+    r"(?:学科別|学科ごと|各学科).{0,20}(?:体験授業|コース).{0,12}(?:学科説明|体験授業$)|"
+    r"実際の授業がわかる|好きなことを仕事にする|魅力を体験できることを楽しみ|"
+    r"学校・学科説明を通じて|体験授業(?:・|&|と)説明会$"
+)
 ADMIN = re.compile(r"開始まで|申し込|申込|お問い合わせ|要予約|受付|定員|高校生限定|持参|アクセス|駐車場|持ち物|開催時|参加するには|交付|プレゼント|補助|支給")
 TRANSPORT = re.compile(r"交通費.{0,12}(?:補助|支給|援助|サポート|一部負担|負担|助成)|(?:無料|0円).{0,6}(?:送迎|シャトルバス)|(?:送迎|シャトルバス).{0,8}無料")
 GIFT = re.compile(r"ギフト券|ギフトカード|QUO\s*カード|クオカード|図書カード|商品券|電子マネー|Amazonギフト|PayPayポイント", re.I)
@@ -63,11 +73,18 @@ def metadata(lines, url):
             if len(text) <= 460 and record not in benefits:
                 benefits.append(record)
             continue
-        detail = DATE_PREFIX.sub("", line).strip(" :：・")
-        if (10 <= len(detail) <= 160 and not GENERIC.fullmatch(detail) and not NO_ACTIVITY.search(detail)
-            and not ACTIVITY_HEADING.fullmatch(detail) and (
-                ACTIVITY.search(detail) or under_activity and not ADMIN.search(detail)
-            ) and (not PROMOTIONAL.search(detail) or any(rule.search(detail) for rule in FIELD_RULES.values()))
+        detail = DATE_PREFIX.sub("", line).strip(" :：・●■◆▶")
+        explicit_label = PROGRAM_LABEL.match(detail)
+        if explicit_label:
+            detail = detail[explicit_label.end():].strip()
+        scoped = under_activity or bool(explicit_label)
+        if ((6 if scoped else 10) <= len(detail) <= 160
+            and not GENERIC.fullmatch(detail) and not NO_ACTIVITY.search(line)
+            and not NO_PROGRAM_CONTENT.search(detail) and not PROGRAM_BOILERPLATE.search(detail)
+            and not ACTIVITY_HEADING.fullmatch(detail)
+            and re.search(r"[ぁ-んァ-ヶ一-龯A-Za-z]", detail)
+            and (ACTIVITY.search(detail) or scoped and not ADMIN.search(detail))
+            and (not PROMOTIONAL.search(detail) or fields_for(detail))
         ):
             record = {"text": detail, "url": url}
             if record not in descriptions:

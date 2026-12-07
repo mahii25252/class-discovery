@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from .event_details import event_metadata
+from .programs import attach_linked_programs
 from .registry import load_sources, read_json, refresh_roster, write_json
 from .sources import EVENT, UNRELATED, collect_page, read_html
 from .transport import Sarashina, SourceError
@@ -47,17 +48,21 @@ def shard_for(code):
     return int(short_hash(code)[:8], 16) % SHARDS
 
 
-def gather(sources, today):
+def gather(sources, today, homepage=None):
     all_candidates = []
+    pages = []
     for source in sources:
         try:
-            page, _ = read_html(source)
+            page, final = read_html(source)
+            if source["kind"] == "calendar":
+                pages.append((final, page))
             all_candidates.extend(collect_page(page, source, source["url"], today))
         except (URLError, TimeoutError, SourceError):
             if not source.get("optional"):
                 raise
     if not all_candidates:
         raise SourceError("no_readable_events")
+    attach_linked_programs(pages, all_candidates, today, homepage)
     by_day = defaultdict(list)
     candidates_by_hash = {
         short_hash({key: value for key, value in item.items() if key != "details"}): item
@@ -218,10 +223,10 @@ def error_code(error):
     return "invalid_response"
 
 
-def collect_school(school, sources, previous, model, today, now):
+def collect_school(school, sources, previous, model, today, now, homepage=None):
     checked_at = timestamp(now)
     try:
-        candidates = gather(sources, today)
+        candidates = gather(sources, today, homepage)
         fingerprint_candidates = {day: [{key: value for key, value in item.items() if key != "details"}
                                        for item in items] for day, items in candidates.items()}
         signature = short_hash([EXTRACTOR_REVISION, fingerprint_candidates])
@@ -388,6 +393,7 @@ def execute(args, now):
     if args.retry_failed:
         selected = [school for school in selected if states.get(school["code"], {}).get("error")]
     counts = Counter()
+    homepages = {**read_json(args.manabi_homepages, {}), **read_json(args.homepages, {})}
     if not args.roster_only and selected:
         key = os.environ.get("SARASHINA_API_KEY")
         if not key and not args.source_only:
@@ -406,6 +412,7 @@ def execute(args, now):
             extractor = model if code in registered else None
             result, kind = collect_school(
                 school, source_map[code], states.get(code, {}), extractor, today, japanese_now(),
+                homepages.get(code, {}).get("url"),
             )
             states[code] = state_by_shard[shard][code] = result
             touched.add(shard)
@@ -417,7 +424,6 @@ def execute(args, now):
             }), flush=True)
         for shard in touched:
             write_json(paths[shard], state_by_shard[shard])
-    homepages = {**read_json(args.manabi_homepages, {}), **read_json(args.homepages, {})}
     manifest = publish(root, roster, source_map, states, japanese_now(), homepages)
     print(json.dumps({"shard": args.shard, "results": counts, **manifest}, ensure_ascii=False), flush=True)
 

@@ -19,6 +19,8 @@ def run(catalog, output):
     events_by_school = defaultdict(list)
     for event in manifest["events"]:
         events_by_school[event["school_code"]].append(event)
+    directory = read_json(catalog / "schools.json", {})
+    homepages = {school["code"]: school.get("official_homepage") for school in directory.get("schools", [])}
     registered = read_json(Path("school-sources.json"), {})
     researched = read_json(catalog / "school-research.json", {})
     today = japanese_now().date()
@@ -44,7 +46,7 @@ def run(catalog, output):
                 gate = gates[host.removeprefix("www.")]
             try:
                 with gate:
-                    for day, rows in gather([source], today).items():
+                    for day, rows in gather([source], today, homepages.get(code)).items():
                         candidates[day].extend(rows)
                 fetched.add(url)
             except (URLError, OSError, SourceError):

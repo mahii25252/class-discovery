@@ -42,6 +42,8 @@ class PublicHTML(HTMLParser):
         self.block_headings = []
         self.headings = {}
         self.options = []
+        self.links = []
+        self.anchor = None
         self.parts = []
         self.skip = []
         self.in_row = False
@@ -67,6 +69,10 @@ class PublicHTML(HTMLParser):
             return
         if tag in BLOCKS and not self.in_row:
             self.flush()
+        if tag == "a" and attrs.get("href"):
+            self.anchor = (attrs["href"], [attrs.get("aria-label") or attrs.get("title") or ""])
+        if tag == "img" and self.anchor and attrs.get("alt"):
+            self.anchor[1].append(attrs["alt"])
         if tag == "tr":
             self.in_row = True
         if tag == "select":
@@ -94,6 +100,10 @@ class PublicHTML(HTMLParser):
             if tag == self.skip[-1]:
                 self.skip.pop()
             return
+        if tag == "a" and self.anchor:
+            href, parts = self.anchor
+            self.links.append((href, clean(" ".join(parts))))
+            self.anchor = None
         if tag in {"option", "select"}:
             self.finish_option()
         if tag == "select":
@@ -116,6 +126,8 @@ class PublicHTML(HTMLParser):
             return
         if self.option is not None:
             self.option.append(value)
+        if self.anchor:
+            self.anchor[1].append(value)
         self.parts.append(value)
 
 
@@ -272,8 +284,10 @@ def event_detail_lines(parser, index, today, year_hint, source):
         text = lines[row]
         if headings[row][:len(base)] != base and headings[row] != base[:len(headings[row])]:
             return True
-        if UNRELATED.search(text) or DEADLINE.search(text):
+        if UNRELATED.search(text):
             return True
+        if DEADLINE.search(text):
+            return False
         return bool(date_spans(text, today, year_hint, source.get("weekday_year", False)))
 
     before = []
@@ -281,12 +295,14 @@ def event_detail_lines(parser, index, today, year_hint, source):
     for row in range(index - 1, max(-1, index - 6), -1) if dated_heading else ():
         if boundary(row):
             break
-        before.append((lines[row], heading_for(row)))
+        if not DEADLINE.search(lines[row]):
+            before.append((lines[row], heading_for(row)))
     after = []
-    for row in range(index + 1, min(len(lines), index + 10)):
+    for row in range(index + 1, min(len(lines), index + 17)):
         if boundary(row):
             break
-        after.append((lines[row], heading_for(row)))
+        if not DEADLINE.search(lines[row]):
+            after.append((lines[row], heading_for(row)))
     return [*reversed(before), (lines[index], heading_for(index)), *after]
 
 

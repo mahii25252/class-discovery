@@ -42,3 +42,69 @@ class EventDetailsTests(TestCase):
         self.assertNotIn("benefits", add_display_details([e], {e["date"]: [
             {**row, "start": "10:00"}, {**row, "start": "15:00"},
         ]})[0])
+
+
+class LinkedProgramsTests(TestCase):
+    @staticmethod
+    def page(content):
+        page = PublicHTML()
+        page.feed(content)
+        page.close()
+        page.flush()
+        return page
+
+    def test_only_linked_session_gets_the_program(self):
+        from unittest.mock import patch
+        from collector.programs import attach_linked_programs
+
+        listing = self.page("""
+            <h1>オープンキャンパス</h1>
+            <a href="/events/day">12月12日(土) オープンキャンパス</a>
+            <a href="https://other.example/events/program">体験内容</a>
+        """)
+        detail = self.page("""
+            <h1>オープンキャンパス</h1>
+            <p>開催日：2026年12月12日(土) 10:00</p>
+            <h2>体験プログラム</h2><p>犬のお手入れ実習</p>
+        """)
+        rows = [
+            {"date": "2026-12-12", "form": False, "start": "10:00"},
+            {"date": "2026-12-12", "form": False, "start": "15:00"},
+            {"date": "2026-12-19", "form": False, "start": "10:00"},
+        ]
+        child = URL + "/day"
+        with patch("collector.programs.read_html", return_value=(detail, child)) as fetched:
+            attach_linked_programs([(URL, listing)], rows, DAY, "https://school.example/")
+        self.assertEqual(fetched.call_count, 1)
+        self.assertEqual(fetched.call_args.args[0]["url"], child)
+        self.assertEqual(event_metadata(rows[:1], "")["activities"], [
+            {"text": "犬のお手入れ実習", "url": child},
+        ])
+        self.assertNotIn("details", rows[1])
+        self.assertNotIn("details", rows[2])
+
+    def test_same_day_with_two_linked_sessions_does_not_enrich_unknown_time(self):
+        from unittest.mock import patch
+        from collector.programs import attach_linked_programs
+
+        listing = self.page('<a href="/events/day">体験メニュー</a>')
+        detail = self.page("""
+            <h1>オープンキャンパス</h1>
+            <p>開催日：2026年12月12日(土) 10:00</p><p>プログラミングの体験授業</p>
+            <p>開催日：2026年12月12日(土) 15:00</p><p>音楽制作の模擬講義</p>
+        """)
+        rows = [{"date": "2026-12-12", "form": False, "start": None}]
+        with patch("collector.programs.read_html", return_value=(detail, URL + "/day")):
+            attach_linked_programs([(URL, listing)], rows, DAY, "https://school.example/")
+        self.assertNotIn("details", rows[0])
+
+    def test_scope_and_label_admit_short_concrete_text_and_reject_schedule_placeholders(self):
+        result = metadata([
+            ("体験メニュー：ロボット操作", False),
+            ("受付 10:00", True),
+            ("模擬講義", True),
+            ("当日の時間", True),
+        ], URL)
+        self.assertEqual(result["activities"], [
+            {"text": "ロボット操作", "url": URL},
+        ])
