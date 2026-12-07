@@ -135,6 +135,11 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(result, "unchanged")
         self.assertEqual(second["events"], first["events"])
         self.assertEqual(model.calls, 1)
+        with patch("collector.__main__.gather", return_value={"2026-12-12": fresh}):
+            refreshed, result = collect_school(SCHOOL, [FORM], second, model, TODAY, now, force_model=True)
+        self.assertEqual(result, "updated")
+        self.assertTrue(refreshed["model_checked_now"])
+        self.assertEqual(model.calls, 2)
 
     def test_forbidden_model_uses_only_explicit_official_events(self):
         rows = candidates(

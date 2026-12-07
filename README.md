@@ -25,6 +25,8 @@ python3 -m collector --data-dir /tmp/school-catalog --school H133310000168
 
 GitHub Actionsで動かすときはリポジトリの Actions secrets に `SARASHINA_API_KEY` を登録する。`Update catalog and publish Pages` の定期実行は2時間ごとに12組のうち1組を確認する。各校の組番号は学校コードで決まる。手動実行では組の指定、名簿のみ更新、名簿の再取得、失敗校のみ再試行を選べる。途中で時間上限に近づいた場合は処理済みの結果を保存し、次の同じ組で未処理の学校から確認する。
 
+手動で `all_shards` と `sarashina_recheck` を指定すると、登録済みの開催案内と過去に確認した同一校公式サイトの開催案内を再照合する。開催候補のある学校は以前の抽出結果を使い回さず Sarashina で選別する。同じ再調査IDを指定すると未処理の学校から続けられ、疎通や API 制限で中断した場合も完了済みの学校は保存する。
+
 結果は `catalog-data` ブランチに保存する。GitHub Actions は同じ実行で `site/` の画面と `schools.json`（学校と確認状況）、`events.json`（開催回）、`index.json`（件数と出典）をまとめて GitHub Pages に公開する。`registry.json` と `state/` は次回更新に使う。
 
 ### GitHub Pagesと掲載申請

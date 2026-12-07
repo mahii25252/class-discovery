@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from .community_review import assess_pending
+from .discovery import anchored_school_site, clean_url
 from .event_details import event_metadata
 from .programs import attach_linked_programs
 from .registry import load_sources, read_json, refresh_roster, write_json
@@ -30,6 +31,7 @@ ARCHIVE_DAYS = 365
 DEFAULT_TITLE = {"high_school": "オープンスクール", "secondary_school": "オープンスクール"}
 EVENT_DATE_LABEL = re.compile(r"開催(?:日|日時)|実施(?:日|日時)")
 DEFAULT_EVENT_CONTEXT = "公式のオープンキャンパス・学校見学案内"
+RECHECK_BLOCKERS = {"http_401", "http_403", "http_429", "sarashina_http_403", "sarashina_vpn_unreachable"}
 DEFAULT_SOURCE_FILE = Path(__file__).parents[1] / "school-sources.json"
 
 
@@ -270,24 +272,27 @@ def error_code(error):
     return "invalid_response"
 
 
-def collect_school(school, sources, previous, model, today, now, homepage=None):
+def collect_school(school, sources, previous, model, today, now, homepage=None, force_model=False):
     checked_at = timestamp(now)
+    model_checked = False
+    retained_recheck = {key: previous[key] for key in ("sarashina_recheck",) if key in previous}
     try:
         candidates = gather(sources, today, homepage)
         fingerprint_candidates = {day: [{key: value for key, value in item.items() if key != "details"}
                                        for item in items] for day, items in candidates.items()}
         signature = short_hash([EXTRACTOR_REVISION, fingerprint_candidates])
-        if previous.get("fingerprint") == signature and (
+        if not force_model and previous.get("fingerprint") == signature and (
             model is None or previous.get("extraction_method") != "official_text"
         ):
             events = add_display_details(previous.get("events", []), candidates)
             return {**previous, "checked_at": checked_at, "attempted_at": checked_at,
                     "error": None, "events": events}, "unchanged"
         relevant = [item for day, items in candidates.items() if day >= today.isoformat() for item in items]
-        method = "sarashina" if model is not None else "official_text"
+        method = "sarashina" if model is not None and relevant else "official_text"
         model_error = None
         try:
-            decisions = model_selection(school, relevant, model) if relevant and model is not None else {}
+            decisions = model_selection(school, relevant, model) if method == "sarashina" else {}
+            model_checked = method == "sarashina"
         except SourceError as error:
             if str(error) not in {"sarashina_http_403", "sarashina_vpn_unreachable"}:
                 raise
@@ -310,11 +315,14 @@ def collect_school(school, sources, previous, model, today, now, homepage=None):
             "attempted_at": checked_at,
             "error": None,
             "extraction_method": method,
+            **retained_recheck,
+            **({"model_checked_now": model_checked} if force_model else {}),
             "model_error": model_error,
             "events": records,
         }, "updated"
     except (URLError, TimeoutError, ValueError, TypeError, KeyError, IndexError) as error:
-        return {**previous, "attempted_at": checked_at, "error": error_code(error)}, "failed"
+        return {**previous, "attempted_at": checked_at, "error": error_code(error),
+                **({"model_checked_now": model_checked} if force_model else {})}, "failed"
 
 
 def published_status(event, record, now):
@@ -417,6 +425,20 @@ def publish(root, roster, source_map, states, now, homepages, review_model=None)
     return manifest
 
 
+def verified_recheck_sources(research, homepages):
+    candidates = {}
+    for code, result in research.items():
+        home = homepages.get(code, {}).get("url")
+        url = result.get("url")
+        if result.get("result") != "verified" or not home or not url:
+            continue
+        official_home = clean_url(home, home)
+        official_candidate = clean_url(home, url)
+        if official_home and official_candidate and anchored_school_site(official_home, official_candidate):
+            candidates[code] = [{"kind": "calendar", "url": official_candidate, "weekday_year": True}]
+    return candidates
+
+
 def execute(args, now):
     root = args.data_dir
     today = now.date()
@@ -428,8 +450,10 @@ def execute(args, now):
     schools = roster["schools"]
     registered = load_sources(args.sources, schools)
     source_map = dict(registered)
+    homepages = {**read_json(args.manabi_homepages, {}), **read_json(args.homepages, {})}
+    research = read_json(root / "school-research.json", {})
     known_codes = {school["code"] for school in schools}
-    for code, result in read_json(root / "school-research.json", {}).items():
+    for code, result in research.items():
         if code in known_codes and code not in source_map and result.get("source"):
             source = result["source"]
             parsed = urlsplit(source["url"])
@@ -437,7 +461,9 @@ def execute(args, now):
                 parsed.username or parsed.password or parsed.fragment or parsed.port not in (None, 443)
             ):
                 source_map[code] = [source]
-    selected = [school for school in schools if school["code"] in source_map and (
+    recheck = args.sarashina_recheck
+    scan_sources = {**verified_recheck_sources(research, homepages), **source_map} if recheck else source_map
+    selected = [school for school in schools if school["code"] in scan_sources and (
         school["code"] in args.school if args.school else shard_for(school["code"]) == args.shard
     )]
     if args.school and set(args.school) != {school["code"] for school in selected}:
@@ -448,15 +474,22 @@ def execute(args, now):
     states = {code: result for shard in state_by_shard for code, result in shard.items()}
     if args.retry_failed:
         selected = [school for school in selected if states.get(school["code"], {}).get("error")]
+    targets = selected
+    if recheck:
+        selected = [school for school in targets
+                    if states.get(school["code"], {}).get("sarashina_recheck", {}).get("id") != recheck]
     counts = Counter()
-    homepages = {**read_json(args.manabi_homepages, {}), **read_json(args.homepages, {})}
     model = None
+    research_changed = False
+    blocker = None
     if not args.roster_only and selected:
         key = os.environ.get("SARASHINA_API_KEY")
         if not key and not args.source_only:
             raise ValueError("SARASHINA_API_KEY を設定してください")
         model = Sarashina(key) if key and not args.source_only else None
-        selected.sort(key=lambda school: states.get(school["code"], {}).get("attempted_at", ""))
+        selected.sort(key=lambda school: (
+            school["code"] not in source_map, states.get(school["code"], {}).get("attempted_at", ""),
+        ))
         cutoff = time.monotonic() + args.budget_seconds
         touched = set()
         for school in selected:
@@ -466,11 +499,24 @@ def execute(args, now):
             code = school["code"]
             shard = shard_for(code)
             started = time.monotonic()
-            extractor = model if code in registered else None
+            extractor = model if recheck or code in registered else None
             result, kind = collect_school(
-                school, source_map[code], states.get(code, {}), extractor, today, japanese_now(),
-                homepages.get(code, {}).get("url"),
+                school, scan_sources[code], states.get(code, {}), extractor, today, japanese_now(),
+                homepages.get(code, {}).get("url"), force_model=bool(recheck),
             )
+            if recheck:
+                problem = result.get("error") or result.get("model_error")
+                if problem in RECHECK_BLOCKERS:
+                    blocker = problem
+                    break
+                result["sarashina_recheck"] = {
+                    "id": recheck, "used_model": result.pop("model_checked_now", False),
+                    "result": problem or ("no_candidates" if not result.get("events") else kind),
+                }
+                if code not in source_map and kind == "updated" and result["sarashina_recheck"]["used_model"]:
+                    source_map[code] = scan_sources[code]
+                    research[code] = {**research[code], "source": scan_sources[code][0], "collection": kind}
+                    research_changed = True
             states[code] = state_by_shard[shard][code] = result
             touched.add(shard)
             counts[kind] += 1
@@ -481,8 +527,22 @@ def execute(args, now):
             }), flush=True)
         for shard in touched:
             write_json(paths[shard], state_by_shard[shard])
-    manifest = publish(root, roster, source_map, states, japanese_now(), homepages, review_model=model)
+    if research_changed:
+        write_json(root / "school-research.json", research)
+    manifest = publish(root, roster, source_map, states, japanese_now(), homepages, review_model=None if recheck else model)
+    if recheck:
+        attempts = [states.get(school["code"], {}).get("sarashina_recheck", {}) for school in targets]
+        batch = [a for a in attempts if a.get("id") == recheck]
+        print(json.dumps({
+            "sarashina_recheck": recheck, "shard": args.shard, "eligible": len(targets),
+            "attempted": len(batch), "used_model": sum(a["used_model"] for a in batch),
+            "pending": len(targets) - len(batch), "blocker": blocker,
+            "results": Counter(a["result"] for a in batch),
+        }, ensure_ascii=False), flush=True)
+        if blocker:
+            return False
     print(json.dumps({"shard": args.shard, "results": counts, **manifest}, ensure_ascii=False), flush=True)
+    return True
 
 
 def main():
@@ -498,8 +558,14 @@ def main():
     parser.add_argument("--roster-only", action="store_true")
     parser.add_argument("--source-only", action="store_true", help="read clear official notices without a model")
     parser.add_argument("--retry-failed", action="store_true")
+    parser.add_argument("--sarashina-recheck", help="recheck identifier shared by every continuation run")
     parser.add_argument("--budget-seconds", type=int, default=6_500)
     args = parser.parse_args()
+    if args.sarashina_recheck and (
+        not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", args.sarashina_recheck)
+        or args.roster_only or args.source_only or args.retry_failed
+    ):
+        parser.error("Sarashina 再調査は、専用の再調査IDと通常の収集設定で実行してください")
     if args.budget_seconds <= 0:
         parser.error("--budget-seconds は正の整数を指定してください")
     args.data_dir.mkdir(parents=True, exist_ok=True)
@@ -507,7 +573,8 @@ def main():
     try:
         with lock_path.open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            execute(args, japanese_now())
+            if not execute(args, japanese_now()):
+                sys.exit(75)
     except (OSError, ValueError, TypeError, KeyError) as error:
         message = str(error) if isinstance(error, ValueError) and not isinstance(error, SourceError) else error_code(error)
         sys.exit(f"収集処理を終了しました ({message})")
