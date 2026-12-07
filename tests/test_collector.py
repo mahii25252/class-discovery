@@ -219,6 +219,36 @@ class PublishedRowsTests(unittest.TestCase):
         self.assertEqual([row["deadline_options"][0]["opens_at"] for row in rows], ["2026-12-07", "2026-12-14"])
         self.assertEqual([row["deadline_options"][0]["deadline"] for row in rows], ["2026-12-10", "2026-12-17"])
 
+    def test_split_registration_dates_do_not_hide_the_actual_school_sessions(self):
+        rows = candidates("""
+          <h1>中学生の皆様へ</h1>
+          <h3>第3回学校説明会</h3>
+          <h4>日時</h4>
+          <p>12月19日(土)</p>
+          <ul>
+            <li>受付:09:00<br>開始:09:20</li>
+            <li>受付:10:20<br>開始:10:40</li>
+          </ul>
+          <h4>申込について</h4>
+          <p>受付は終了しました。</p>
+          <p>以下より12月8日(火)17:00までにお申し込みください。</p>
+          <p>12月14日(月)以降に受付確定のメールを送信します。</p>
+          <h3>学校説明会について</h3>
+          <p>12月19日(土)</p>
+          <p>申込期間:11月9日(月)17:00 ～<br>12月8日(火)17:00</p>
+        """)
+        self.assertEqual({row["date"] for row in rows}, {"2026-12-19"})
+        from collector.__main__ import official_text_selection
+        records = event_records(SCHOOL, {"2026-12-19": rows}, official_text_selection(rows), TODAY, False)
+        self.assertEqual(
+            [(event["time"], event["title"], event["status"]) for event in records],
+            [("09:20", "第3回学校説明会", "closed"), ("10:40", "第3回学校説明会", "closed")],
+        )
+        self.assertEqual(
+            [event["application_windows"][0]["deadline"] for event in records],
+            ["2026-12-08 17:00", "2026-12-08 17:00"],
+        )
+
     def test_standalone_start_does_not_become_a_deadline(self):
         rows = candidates("""
           <h1>オープンキャンパス</h1>

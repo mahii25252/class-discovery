@@ -12,11 +12,16 @@ from .transport import SourceError, read_public
 BLOCKS = {"article", "section", "div", "p", "h1", "h2", "h3", "h4", "h5", "li", "tr", "dt", "dd", "br"}
 SKIP = {"script", "style", "nav", "footer", "noscript", "template", "svg"}
 EVENT = re.compile(r"オープン[ ・]?(?:キャンパス|スクール)|オーキャン|体験入学|体験授業|学校(?:説明|見学)会|中学生向け見学|公開授業")
-UNRELATED = re.compile(r"出願|入試日程|願書|合格発表|開催報告|実施報告|個別相談|閉庁|閉校|休校|休業")
+UNRELATED = re.compile(r"出願|入試日程|願書|合格発表|開催報告|実施報告|個別相談|閉庁|閉校|休校|休業|受付確定(?:の)?メール")
 APPLICATION_START = re.compile(r"申[し]?込[み]?(?:受付)?開始(?:日(?:時)?)?|受付開始日(?:時)?|(?:予約|応募|申請)開始(?:日(?:時)?)?")
 APPLICATION_PERIOD = re.compile(r"申[し]?込[み]?(?:受付)?期間|受付期間|(?:予約|応募|申請)期間")
 DEADLINE = re.compile(r"締[め]?切|申[し]?込[み]?(?:受付)?期限|受付期限|当日まで|前日まで|定員に達し次第")
 APPLICATION = re.compile("|".join(rule.pattern for rule in (APPLICATION_START, APPLICATION_PERIOD, DEADLINE)))
+APPLICATION_RANGE_END = re.compile(r"(?:[~〜–−-]|から)\s*$")
+DATED_SECTION = re.compile(r"(?:開催|実施)?日時")
+SECTION_START = re.compile(r"^開始\s*:")
+APPLICATION_SECTION = re.compile(r"申[し]?込|受付")
+REQUEST_BY = re.compile(r"までに\s*お?申[し]?込")
 EVENT_DATE_CUE = re.compile(r"開催(?:日(?:時)?)|実施(?:日(?:時)?)")
 TABLE_DAY = re.compile(r"^(?:開催|実施)?(?:日付|日程|日時|日)$")
 TABLE_EVENT = re.compile(r"^(?:開催名|行事名|イベント名|イベント|催し名|講座名|授業名)$")
@@ -337,7 +342,7 @@ def table_event_rows(parser):
 def status_from_line(line):
     if re.search(r"開催中止|中止とな|中止しました|開催延期|延期とな", line):
         return "cancelled"
-    if re.search(r"受付(?:を)?終了|締[め]?切りました|満席|定員に達しました", line):
+    if re.search(r"受付(?:を|は)?終了|締[め]?切りました|満席|定員に達しました", line):
         return "closed"
     if re.search(r"受付中|事前申込を開始|予約受付中|申込受付中", line):
         return "open"
@@ -387,6 +392,49 @@ def event_detail_lines(parser, index, today, year_hint, source):
     return [*reversed(before), (lines[index], heading_for(index)), *after]
 
 
+def is_application_continuation(parser, index, line):
+    if index == 0 or not (FULL_DATE.match(line) or SHORT_DATE.match(line)):
+        return False
+    if EVENT.search(line) or EVENT_DATE_CUE.search(line):
+        return False
+    previous = parser.blocks[index - 1]
+    return (
+        parser.block_headings[index] == parser.block_headings[index - 1]
+        and bool(APPLICATION_PERIOD.match(previous) and APPLICATION_RANGE_END.search(previous))
+    )
+
+
+def dated_section_details(parser, index, scope, today, year_hint, weekday_inference):
+    headings = parser.block_headings[index]
+    if len(headings) < 2 or not scope or headings[-2] != scope or UNRELATED.search(scope):
+        return (), (), None
+    if not DATED_SECTION.fullmatch(headings[-1]) or not BARE_DATE.fullmatch(parser.blocks[index]):
+        return (), (), None
+    parent = headings[:-1]
+    times, deadlines = [], []
+    status = "scheduled"
+    for row in range(index + 1, min(len(parser.blocks), index + 45)):
+        next_headings = parser.block_headings[row]
+        if next_headings[:len(parent)] != parent:
+            break
+        text = parser.blocks[row]
+        if next_headings == headings:
+            if date_spans(text, today, year_hint, weekday_inference):
+                # A second date makes this section unsuitable for sharing its schedule or deadlines.
+                return (), (), None
+            if SECTION_START.match(text):
+                times.extend(clocks(text)[:1])
+        elif any(APPLICATION_SECTION.search(heading) for heading in next_headings[len(parent):]):
+            if status_from_line(text) == "closed":
+                status = "closed"
+            cue = REQUEST_BY.search(text)
+            if cue:
+                dates = date_spans(text[:cue.start()], today, year_hint, weekday_inference)
+                if len(dates) == 1:
+                    deadlines.append("申込期限: " + text[dates[0][0]:cue.start()])
+    return tuple(dict.fromkeys(times)), deadlines, status
+
+
 def collect_page(parser, source, url, today):
     form = source["kind"] == "form"
     lines = parser.options if form else parser.blocks
@@ -421,6 +469,13 @@ def collect_page(parser, source, url, today):
             bool(scope and EVENT.search(scope) and heading_context and heading_context[-1] == line
                  and BARE_DATE.fullmatch(line) and not any(APPLICATION.search(value) for value in heading_context))
         )
+        if not form and not table and is_application_continuation(parser, index, line):
+            continue
+        times, section_deadlines, section_status = ((), (), None) if form or table else dated_section_details(
+            parser, index, scope, today, year_hint, source.get("weekday_year", False),
+        )
+        if section_status:
+            explicit_heading_date = True
         if not form and not is_event_line(line) and not explicit_heading_date:
             continue
         if form and (UNRELATED.search(line) or not EVENT.search(line)):
@@ -434,7 +489,7 @@ def collect_page(parser, source, url, today):
         if not form and series_benefits and (scope or EVENT.search(line)):
             detail["benefits"] = [*detail.get("benefits", []), *series_benefits]
         # A registration-period row can have several dates. Treat it as evidence only.
-        if APPLICATION.search(line) and not EVENT_DATE_CUE.search(line):
+        if (APPLICATION.search(line) or REQUEST_BY.search(line)) and not EVENT_DATE_CUE.search(line):
             continue
         for offset, (start, end, event_date) in enumerate(spans):
             prefix = line[:start]
@@ -446,6 +501,8 @@ def collect_page(parser, source, url, today):
             local = rest[:spans[offset + 1][0] - end] if offset + 1 < len(spans) else rest
             event_clocks = clocks(APPLICATION.split(local, maxsplit=1)[0])
             row_title = table[1] if table else ""
+            if section_status:
+                row_title = scope
             if EVENT_TITLE_EXCLUSIONS.search(row_title) or any(
                 int(year) < event_date.year - bool(fiscal and event_date.month <= 3)
                 for year, fiscal in re.findall(r"(20[0-9]{2})(年度)?", row_title)
@@ -460,7 +517,9 @@ def collect_page(parser, source, url, today):
                 next_time = next((part for part in lines[index + 1:index + 4] if re.match(r"^時間\s*[:：]", part)), "")
                 event_clocks = clocks(next_time.split("受付", 1)[0])
             event_time = "〜".join(event_clocks[:2]) if event_clocks else None
-            status = "open" if form else status_from_line(lines[index]) if len(spans) == 1 else "scheduled"
+            status = section_status or (
+                "open" if form else status_from_line(lines[index]) if len(spans) == 1 else "scheduled"
+            )
             if table:
                 neighbors = [*table[3], *shared_rules] if len(spans) == 1 else shared_rules
             else:
@@ -483,7 +542,7 @@ def collect_page(parser, source, url, today):
                     if len(following) <= 250 and APPLICATION.search(following):
                         neighbors.append(following)
             venue = re.search(r"会場\s*[:：]\s*([^、。|]{2,42})", line)
-            raw_candidates.append({
+            candidate = {
                 "date": event_date.isoformat(),
                 "time": event_time,
                 "start": event_clocks[0] if event_clocks else None,
@@ -492,12 +551,16 @@ def collect_page(parser, source, url, today):
                 "form": form,
                 "evidence": line[:260],
                 "context": scope[:100] or "公式のオープンキャンパス・学校見学案内",
-                "deadline_options": deadline_options(neighbors, event_date, today, url),
+                "deadline_options": deadline_options([*neighbors, *section_deadlines], event_date, today, url),
                 **({"date_heading": True} if explicit_heading_date else {}),
                 **({"source_title": row_title} if row_title else {}),
                 **({"details": event_detail} if any(event_detail.values()) else {}),
                 "url": url,
-            })
+            }
+            if times:
+                raw_candidates.extend({**candidate, "time": start, "start": start} for start in times)
+            else:
+                raw_candidates.append(candidate)
     if not raw_candidates:
         raise SourceError("no_readable_events")
     return raw_candidates
