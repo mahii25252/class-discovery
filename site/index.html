@@ -10,6 +10,7 @@
   <script src="./cards.js" defer></script>
   <script src="./deployment.js" defer></script>
   <script src="./schedule.js" defer></script>
+  <script src="./community.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -25,6 +26,7 @@
         <a href="#schedule" data-page="schedule">開催日程</a>
         <a href="#notes" data-page="notes">見学メモ<span class="nav-count" id="nav-count" hidden></span></a>
         <a href="#request" data-page="request">掲載リクエスト</a>
+        <a href="#ranking" data-page="ranking">タグ貢献ランキング</a>
       </nav>
     </div>
   </header>
@@ -116,6 +118,30 @@
         <div class="schedule-results" id="catalog-results"></div>
         <button class="button secondary" id="catalog-more" type="button" hidden>もっと見る</button>
         <p class="quiet catalog-attribution" id="catalog-attribution"></p>
+      </section>
+    </section>
+
+    <section class="view inner-view" id="ranking-view" aria-labelledby="ranking-title" hidden>
+      <header class="view-heading">
+        <h1 id="ranking-title">タグ貢献ランキング</h1>
+        <p>オープンキャンパスの分野タグを提案し、採用されるごとに1ポイント。採用後、提案した日付のランキングに反映します。</p>
+      </header>
+      <section class="panel community-panel" aria-label="ランキング">
+        <div id="community-account" class="filters"></div>
+        <div class="filters" role="group" aria-label="集計期間">
+          <button type="button" class="filter" data-ranking-period="day" aria-pressed="true">今日</button>
+          <button type="button" class="filter" data-ranking-period="week" aria-pressed="false">今週</button>
+          <button type="button" class="filter" data-ranking-period="all" aria-pressed="false">累計</button>
+        </div>
+        <p class="quiet">日本時間で集計。今週は月曜から日曜まで。</p>
+        <p class="quiet" id="ranking-status" aria-live="polite"></p>
+        <ol id="ranking-results" class="ranking-list"></ol>
+      </section>
+      <section class="panel community-panel" id="tag-moderation" aria-labelledby="tag-moderation-title" hidden>
+        <h2 id="tag-moderation-title">タグの審査</h2>
+        <button type="button" class="button secondary compact" id="tag-review-refresh">提案を読み込む</button>
+        <p class="quiet" id="tag-review-status" aria-live="polite"></p>
+        <div id="tag-review-list"></div>
       </section>
     </section>
 

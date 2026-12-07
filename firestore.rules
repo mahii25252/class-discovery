@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function googleUser() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function moderator() {
+      return googleUser() && exists(/databases/$(database)/documents/tagModerators/$(request.auth.uid));
+    }
+
+    function fieldAllowed(field) {
+      return field in ['it', 'design', 'medical', 'care', 'beauty', 'food', 'engineering',
+                       'business', 'humanities', 'sports', 'nature', 'music'];
+    }
+
+    match /tagModerators/{uid} {
+      allow get: if googleUser() && request.auth.uid == uid;
+    }
+
+    match /tagProposals/{id} {
+      allow list: if moderator() && request.query.limit <= 30;
+      allow get: if moderator() || (googleUser() && resource.data.uid == request.auth.uid);
+      allow create: if googleUser()
+        && request.resource.data.keys().hasOnly(['uid', 'eventId', 'field', 'createdAt', 'status'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.eventId is string
+        && request.resource.data.eventId.matches('[0-9a-f]{20}')
+        && fieldAllowed(request.resource.data.field)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.status == 'pending'
+        && id == request.auth.uid + '_' + request.resource.data.eventId + '_' + request.resource.data.field;
+      allow update: if moderator()
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedAt'])
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.reviewedAt == request.time;
+    }
+
+    match /approvedEventTags/{eventId} {
+      allow read: if true;
+      allow write: if moderator();
+    }
+
+    match /tagRankings/{period}/scores/{alias} {
+      allow list: if request.query.limit <= 20;
+      allow write: if moderator();
+    }
+  }
+}

@@ -102,6 +102,7 @@ async function loadSchoolCatalog() {
     }
     renderSchoolCatalog();
     renderExploreEvents();
+    loadApprovedEventTags();
   } catch {
     catalogElements.status.textContent = '学校情報を読み込めませんでした。';
     document.querySelector('#explore-events-status').textContent = '日程を読み込めませんでした。';
@@ -161,6 +162,9 @@ function scheduleEventRow(event, now) {
       element('h2', {}, [event.title]),
       element('p', { class: 'muted' }, [school?.name || event.school_code]),
       element('p', {}, details),
+      ...(communityAvailable && communityFields(event).length ? [
+        element('p', { class: 'quiet' }, [communityFields(event).map((field) => eventFields[field]).join('・')]),
+      ] : []),
       ...deadlines.map((due) => element('p', { class: 'quiet' }, ['申込期限　' + due])),
       ...(event.activities?.length ? [
         element('h3', { class: 'evidence-heading' }, ['体験内容']),
@@ -174,6 +178,7 @@ function scheduleEventRow(event, now) {
     element('div', { class: 'schedule-actions' }, [
       ...linkForSchedule('公式案内', event.official_url),
       ...(status === 'open' ? linkForSchedule('申込ページ', event.registration_url) : []),
+      ...(status !== 'cancelled' ? tagProposalControl(event) : []),
     ]),
   ]);
 }
@@ -208,11 +213,11 @@ function renderSchoolCatalog() {
   const showingEvents = catalogMode === 'events';
   const schoolsForField = field && !showingEvents
     ? new Set(loadedSchoolCatalog.events.filter((event) =>
-      event.date >= today && event.fields?.includes(field)).map((event) => event.school_code))
+      event.date >= today && communityFields(event).includes(field)).map((event) => event.school_code))
     : null;
   const rows = showingEvents
     ? loadedSchoolCatalog.events.filter((event) =>
-      event.date >= today && (!field || event.fields?.includes(field)) &&
+      event.date >= today && (!field || communityFields(event).includes(field)) &&
       matches(loadedSchoolCatalog.byCode.get(event.school_code),
         [event.title, ...(event.activities || []).map((item) => item.text)].join(' ')))
     : loadedSchoolCatalog.schools.filter((school) =>
@@ -257,7 +262,7 @@ function renderExploreEvents() {
   const upcoming = loadedSchoolCatalog.events.filter((event) =>
     event.date >= today && event.status !== 'cancelled' &&
     (!kind || loadedSchoolCatalog.byCode.get(event.school_code)?.kind === kind) &&
-    (!field || event.fields?.includes(field)) &&
+    (!field || communityFields(event).includes(field)) &&
     (!benefit || event.benefits?.some((item) => benefit === 'any' || item.kind === benefit)) &&
     (!exploreFilters.content.checked || event.activities?.length));
   const detailed = upcoming.filter((event) => event.activities?.length).length;
@@ -271,7 +276,7 @@ function renderExploreEvents() {
     const previews = event.activities?.slice(0, 2).map((item) =>
       school ? item.text.replaceAll(school.name, '').trim() : item.text) || [];
     const benefits = [...new Set(event.benefits?.map((item) => benefitKinds[item.kind]) || [])];
-    return element('details', { class: 'explore-event panel' }, [
+    return element('details', { class: 'explore-event panel', 'data-event-id': event.id }, [
       element('summary', {}, [
         element('span', { class: 'category-tag' }, [status]),
         element('strong', {}, [title]),

@@ -1,5 +1,5 @@
 const storageKey = 'class-discovery-v1';
-const pages = ['explore', 'schedule', 'notes', 'request'];
+const pages = ['explore', 'schedule', 'notes', 'request', 'ranking'];
 const fields = [
   { key: 'before', label: '行く前の印象', placeholder: 'どんな雰囲気だと思った？ 何を確かめたい？' },
   { key: 'during', label: '当日見たこと・聞いたこと', placeholder: '体験したことや、先輩・先生から聞いたこと' },
@@ -264,6 +264,7 @@ function route(event) {
   if (page === 'notes') renderNotes();
   if (page === 'schedule' || page === 'explore') loadSchoolCatalog();
   if (page === 'request') renderRequests();
+  if (page === 'ranking') openTagRanking();
   if (event) document.querySelector('#main-content').focus({ preventScroll: true });
   window.scrollTo({ top: 0 });
 }

@@ -2,13 +2,14 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 from shutil import copyfile, copytree
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_FEEDS = ("index.json", "schools.json", "events.json")
-SITE_FILES = ("index.html", "style.css", "cards.js", "app.js", "schedule.js")
+SITE_FILES = ("index.html", "style.css", "cards.js", "app.js", "schedule.js", "community.js")
 
 
 def main():
@@ -33,7 +34,22 @@ def main():
     copytree(ROOT / "site" / "assets", args.output / "assets")
     for filename in PUBLIC_FEEDS:
         copyfile(args.catalog / filename, data / filename)
-    deployment = json.dumps({"repository": args.repository})
+    deployment_config = {"repository": args.repository}
+    config_file = ROOT / "site" / "community-config.json"
+    firebase = os.environ.get("CLASS_DISCOVERY_FIREBASE_CONFIG")
+    if firebase is None and config_file.is_file():
+        firebase = config_file.read_text(encoding="utf-8")
+    if firebase:
+        config = json.loads(firebase)
+        if not isinstance(config, dict) or not all(
+            isinstance(config.get(key), str) and config[key].strip()
+            for key in ("apiKey", "authDomain", "projectId", "appId")
+        ):
+            parser.error("Firebase ウェブアプリの公開設定が正しくありません")
+        deployment_config["firebase"] = {
+            key: config[key] for key in ("apiKey", "authDomain", "projectId", "appId")
+        }
+    deployment = json.dumps(deployment_config)
     (args.output / "deployment.js").write_text(
         f"window.schoolSiteConfig = Object.freeze({deployment});\n", encoding="utf-8",
     )

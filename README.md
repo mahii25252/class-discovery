@@ -98,3 +98,16 @@ python3 -m collector.homepage_selection \
   --manabi-homepages school-homepages-manabi.json \
   --queue /tmp/school-homepage-pending.json
 ```
+
+## ボランティアの分野タグとランキング
+
+開催回のカードから固定の分野タグを提案できます。Google ログインが必要です。管理者が公式案内を確認して採用すると、同じ開催回・同じ分野につき最初の採用に 1 ポイントが入り、分野フィルターに掲載されます。表示期間は日本時間の今日・月曜始まりの今週・累計です。採用済みのポイントは提案した日で集計されます。ランキングには自動生成の参加者名とポイントが表示されます。
+
+### GitHub Pages で有効にする
+
+1. Firebase の Spark プランでプロジェクトを用意し、ウェブアプリを登録します。Authentication の Google プロバイダーを有効にし、承認済みドメインに `mahii25252.github.io` を追加します。
+2. Cloud Firestore の既定のデータベースを作成し、`firebase deploy --only firestore:rules --project <project-id>` でルールを公開します。Firebase コンソールの Firestore ルール画面に [firestore.rules](firestore.rules) を設定しても同じです。
+3. `site/community-config.json` にウェブアプリの公開設定を登録します。必要な公開フィールドは `apiKey`、`authDomain`、`projectId`、`appId` です。main への反映後、GitHub Pages が更新されると有効になります。
+4. 管理者の Google アカウントでサイトにログインしたあと、Firebase Authentication で UID を確認します。Firestore に `tagModerators/<UID>` ドキュメントを作成します。フィールドは任意です。再度ログインするとランキングページで審査できます。
+
+Firebase 未設定の間は既存の分野フィルターが使えます。設定後は、採用されたボランティアのタグを分野フィルターに使用します。

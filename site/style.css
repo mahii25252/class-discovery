@@ -368,3 +368,50 @@ dialog::backdrop { background: #1e163767; backdrop-filter: blur(3px); }
 @media (max-width: 590px) {
   .event-filters { grid-template-columns: 1fr; }
 }
+
+.community-panel {
+  padding: clamp(1rem, 3vw, 2rem);
+  margin-bottom: 1rem;
+}
+
+.community-panel .filters {
+  margin-bottom: .75rem;
+}
+
+.ranking-list {
+  padding-inline-start: 1.8rem;
+  margin-bottom: 0;
+}
+
+.ranking-list li {
+  padding: .6rem .25rem;
+  border-bottom: 1px solid #e4e2ee;
+}
+
+.ranking-list strong {
+  margin-inline-start: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-proposal {
+  display: grid;
+  gap: .35rem;
+  align-items: start;
+}
+
+.tag-proposal select {
+  max-width: 100%;
+}
+
+.tag-proposal p {
+  margin: 0;
+}
+
+.tag-review-entry {
+  border-top: 1px solid #e4e2ee;
+  padding-block: .85rem;
+}
+
+.tag-review-entry .filters {
+  margin-top: .6rem;
+}
