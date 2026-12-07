@@ -20,6 +20,7 @@ APPLICATION = re.compile("|".join(rule.pattern for rule in (APPLICATION_START, A
 APPLICATION_RANGE_END = re.compile(r"(?:[~〜–−-]|から)\s*$")
 DATED_SECTION = re.compile(r"(?:開催|実施)?日時")
 SECTION_START = re.compile(r"^開始\s*:")
+SECTION_CLOSED = re.compile(r"(?:申[し]?込[み]?)?受付(?:を|は)?終了(?:しました)?[。.]?")
 APPLICATION_SECTION = re.compile(r"申[し]?込|受付")
 REQUEST_BY = re.compile(r"までに\s*お?申[し]?込")
 EVENT_DATE_CUE = re.compile(r"開催(?:日(?:時)?)|実施(?:日(?:時)?)")
@@ -425,7 +426,7 @@ def dated_section_details(parser, index, scope, today, year_hint, weekday_infere
             if SECTION_START.match(text):
                 times.extend(clocks(text)[:1])
         elif any(APPLICATION_SECTION.search(heading) for heading in next_headings[len(parent):]):
-            if status_from_line(text) == "closed":
+            if SECTION_CLOSED.fullmatch(text):
                 status = "closed"
             cue = REQUEST_BY.search(text)
             if cue:
