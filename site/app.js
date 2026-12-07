@@ -115,7 +115,7 @@ function renderNav(page = getPage()) {
     if (nav.dataset.page === page) nav.setAttribute('aria-current', 'page');
     else nav.removeAttribute('aria-current');
   }
-  const count = Object.keys(state.notes).filter((id) => noteCard(id)).length;
+  const count = noteKeys().length;
   const bubble = document.querySelector('#nav-count');
   bubble.hidden = !count;
   bubble.textContent = count ? String(count) : '';
@@ -233,7 +233,7 @@ function openCard(card, opener) {
         ]),
       ] : []),
       element('div', { class: 'detail-actions' }, [
-        button(state.notes[card.id] ? 'この授業のメモを開く' : '見学メモに追加する', 'primary',
+        button(hasVisitNote(card.id) ? 'この授業のメモを開く' : '見学メモに追加する', 'primary',
           () => openNote(card)),
       ]),
     ]),
@@ -252,9 +252,13 @@ function route(event) {
   const page = getPage();
   if (dialog.open) dialog.close('navigate');
   if (verificationDialog.open) verificationDialog.close();
+  if (visitPublicationDialog.open) visitPublicationDialog.close();
   for (const name of pages) document.querySelector('#' + name + '-view').hidden = name !== page;
   renderNav(page);
-  if (page === 'notes') renderNotes();
+  if (page === 'notes') {
+    renderNotes();
+    enableCloudNotes();
+  }
   if (page === 'schedule' || page === 'explore') loadSchoolCatalog();
   if (page === 'request') renderRequests();
   if (page === 'ranking') openTagRanking();
@@ -273,17 +277,18 @@ function emptyState(title, body, action) {
   return message;
 }
 
-function noteCard(id) {
-  return catalog.get(id) || state.notes[id]?.eventCard;
+function noteCard(key) {
+  const id = isCloudNote(key) ? key.slice(6) : key;
+  return catalog.get(id) || storedNote(key)?.eventCard;
 }
 
 function openNote(card, eventCard) {
-  if (!state.notes[card.id]) {
+  if (!hasVisitNote(card.id)) {
     state.notes[card.id] = { before: '', during: '', after: '',
       ...(eventCard ? { eventCard } : {}) };
     storeState('見学メモに追加しました');
   }
-  activeNote = card.id;
+  activeNote = state.notes[card.id] ? card.id : 'cloud/' + card.id;
   if (dialog.open) dialog.close('navigate');
   if (getPage() === 'notes') renderNotes();
   else location.hash = 'notes';
@@ -298,7 +303,7 @@ function openEventNote(event, school) {
 }
 
 function renderNotes() {
-  const saved = Object.keys(state.notes).filter((id) => noteCard(id));
+  const saved = noteKeys();
   if (saved.length === 0) {
     noteLayout.replaceChildren(emptyState('気になる授業を保存しよう', 'カードを開くと、見学メモに追加できます。', link('授業を探す', '#explore')));
     return;
@@ -314,6 +319,7 @@ function renderNotes() {
       element('strong', {}, [card.school]),
       element('span', {}, [card.title]),
       element('span', {}, [eventLabel(card)]),
+      element('span', { class: 'note-storage-label' }, [isCloudNote(id) ? '自分だけのクラウド' : 'この端末']),
     ]);
     item.addEventListener('click', () => {
       activeNote = id;
@@ -324,7 +330,9 @@ function renderNotes() {
   });
 
   const card = noteCard(activeNote);
-  const record = state.notes[activeNote];
+  const noteKey = activeNote;
+  const cloud = isCloudNote(noteKey);
+  const record = storedNote(noteKey);
   const editFields = fields.map(({ key, label, placeholder }) => {
     const id = 'note-' + key;
     const textarea = element('textarea', { id, name: key, maxlength: '600', rows: '3', placeholder });
@@ -332,30 +340,80 @@ function renderNotes() {
     return element('div', { class: 'note-field' }, [element('label', { for: id }, [label]), textarea]);
   });
 
+  const destination = element('select', { id: 'note-destination', name: 'destination' });
+  addFilterOptions(destination, { local: 'この端末', ...(communityAvailable ? { cloud: '自分だけのクラウド' } : {}) });
+  destination.value = cloud ? 'cloud' : 'local';
+  const saveStatus = element('p', { class: 'quiet', 'aria-live': 'polite' });
   const form = element('form', { class: 'panel note-editor' }, [
     element('p', { class: 'quiet' }, [card.school]),
     element('h2', {}, [card.title]),
     element('p', { class: 'quiet note-event' }, [eventLabel(card)]),
     ...editFields,
+    element('div', { class: 'note-field' }, [element('label', { for: 'note-destination' }, ['保存先']), destination]),
+    element('p', { class: 'quiet' }, ['保存先を変えると、入力した内容をもう一方へコピーします。']),
     element('div', { class: 'form-actions' }, [
       element('button', { class: 'button primary', type: 'submit' }, ['メモを保存']),
-      button('メモを削除', 'subtle', () => {
-        if (!window.confirm('この授業の見学メモを削除しますか？')) return;
-        delete state.notes[card.id];
-        storeState('見学メモを削除しました');
-        renderNotes();
+      button('メモを削除', 'subtle', async () => {
+        if (!window.confirm('選んだ保存先の見学メモを削除しますか？')) return;
+        try {
+          if (cloud) {
+            await removeCloudVisitNote(card, record);
+            notify('クラウドのメモを削除しました。');
+          } else {
+            delete state.notes[card.id];
+            storeState('この端末の見学メモを削除しました。');
+          }
+          renderNav();
+          if (getPage() === 'notes' && activeNote === noteKey) renderNotes();
+        } catch (error) {
+          saveStatus.textContent = error instanceof VisitNoteConflict
+            ? '別の端末で更新されています。開き直して確認してください。' : 'メモを削除できませんでした。';
+        }
       }),
     ]),
+    saveStatus,
+    ...(communityAvailable && eventIdForVisitNote(card.id) ? [
+      element('div', { class: 'note-publication-action' }, [
+        button('公開する感想を書く', 'secondary compact', () => openVisitPublication(card)),
+        element('p', { class: 'quiet' }, ['ここで編集した見学メモは非公開です。']),
+      ]),
+    ] : []),
   ]);
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('input', () => { form.dataset.dirty = ''; });
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const data = new FormData(form);
-    state.notes[card.id] = {
-      ...record, ...Object.fromEntries(fields.map(({ key }) => [key, String(data.get(key)).trim()])),
-    };
-    storeState('見学メモを保存しました');
-    renderNotes();
-    noteLayout.querySelector('[type="submit"]').focus();
+    const contents = Object.fromEntries(fields.map(({ key }) => [key, String(data.get(key)).trim()]));
+    const targetCloud = data.get('destination') === 'cloud';
+    const saveButton = form.querySelector('[type="submit"]');
+    saveButton.disabled = true;
+    saveStatus.textContent = '保存しています。';
+    try {
+      if (targetCloud) {
+        if (!await saveCloudVisitNote(card, contents, cloud ? record : undefined)) {
+          saveStatus.textContent = '接続中のアカウントが変わりました。保存先を確認してください。';
+          saveButton.disabled = false;
+          return;
+        }
+        notify('自分だけのクラウドに保存しました。');
+      } else {
+        if (cloud && state.notes[card.id]) throw new VisitNoteConflict();
+        state.notes[card.id] = { ...contents, ...(record.eventCard ? { eventCard: record.eventCard } : {}) };
+        storeState('この端末に保存しました。');
+      }
+      if (getPage() === 'notes' && activeNote === noteKey) {
+        activeNote = targetCloud ? 'cloud/' + card.id : card.id;
+        renderNotes();
+        noteLayout.querySelector('[type="submit"]').focus();
+      }
+      renderNav();
+    } catch (error) {
+      saveStatus.textContent = error instanceof VisitNoteConflict
+        ? '保存先に別の版があります。保存先のメモを開いて、内容を確認してください。'
+        : error.code === 'permission-denied' ? 'クラウド保存は準備中です。この端末には保存できます。'
+          : 'メモを保存できませんでした。入力した内容を残しています。';
+      saveButton.disabled = false;
+    }
   });
 
   noteLayout.replaceChildren(
@@ -375,10 +433,10 @@ function renderNotes() {
           return element('article', { class: 'comparison-item' }, [
             element('h3', {}, [item.school]),
             element('p', { class: 'quiet' }, [item.title]),
-            element('p', { class: 'quiet' }, [eventLabel(item)]),
+            element('p', { class: 'quiet' }, [eventLabel(item) + (isCloudNote(id) ? '　クラウド' : '　この端末')]),
             element('dl', {}, fields.flatMap(({ key, label }) => [
               element('dt', {}, [label]),
-              element('dd', {}, [state.notes[id][key] || '未記入']),
+              element('dd', {}, [storedNote(id)[key] || '未記入']),
             ])),
           ]);
         })),

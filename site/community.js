@@ -59,6 +59,7 @@ function setCommunityAccount() {
 
 async function updateCommunityUser(user, db, fs) {
   communityUser = user;
+  onNotesAccountChanged(user);
   canReviewTags = false;
   reviewRequest++;
   const moderation = document.querySelector('#tag-moderation');

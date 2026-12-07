@@ -12,6 +12,7 @@
   <script src="./schedule.js" defer></script>
   <script src="./community.js" defer></script>
   <script src="./review.js" defer></script>
+  <script src="./notes.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -182,8 +183,9 @@
       <header class="view-heading">
         <p class="eyebrow">見学した学校を比べる</p>
         <h1 id="notes-title">見学メモ</h1>
-        <p>行く前の予想と、実際に見たことを並べて残せます。メモはこのブラウザに保存されます。</p>
+        <p>保存先は「この端末」か「自分だけのクラウド」を選べます。公開用の感想は、メモと別に書いて投稿できます。</p>
       </header>
+      <div class="note-account-panel" id="notes-account"></div>
       <div class="notes-layout" id="notes-layout"></div>
     </section>
 
@@ -223,6 +225,14 @@
       <span>画像は体験内容のイメージです。</span>
     </div>
   </footer>
+
+  <dialog id="visit-publication-dialog" aria-labelledby="visit-publication-title">
+    <div class="verification-dialog-content">
+      <button type="button" id="close-visit-publication" class="button secondary compact">閉じる</button>
+      <h2 id="visit-publication-title">見学の感想を公開</h2>
+      <div id="visit-publication-content"></div>
+    </div>
+  </dialog>
 
   <dialog id="verification-dialog" aria-labelledby="verification-dialog-title">
     <div class="verification-dialog-content">

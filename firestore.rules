@@ -190,6 +190,72 @@ service cloud.firestore {
       allow delete: if moderator();
     }
 
+    function notesOwner(uid) {
+      return googleUser() && request.auth.uid == uid;
+    }
+
+    function validPrivateVisitNote(note, id) {
+      let card = note.eventCard;
+      return id.matches('[a-z0-9-]{1,64}')
+        && note.keys().hasOnly(['before', 'during', 'after', 'eventCard', 'updatedAt'])
+        && note.before is string && note.before.size() <= 600
+        && note.during is string && note.during.size() <= 600
+        && note.after is string && note.after.size() <= 600
+        && note.updatedAt == request.time
+        && card.keys().hasOnly(['id', 'school', 'title', 'event', 'eventDate'])
+        && card.id == id && card.school is string && card.school.size() <= 150
+        && card.title is string && card.title.size() <= 200
+        && card.event is string && card.event.size() <= 150
+        && card.eventDate is string && (card.eventDate == '' || card.eventDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'));
+    }
+
+    function visitPublication(eventId) {
+      return /databases/$(database)/documents/visitNotePublications/$(request.auth.uid)/notes/$(eventId);
+    }
+
+    function validPublicVisitNote(note, id) {
+      return id.matches('[A-Za-z0-9]{20}')
+        && note.keys().hasOnly(['eventId', 'excerpt', 'publishedAt', 'updatedAt'])
+        && note.eventId is string && note.eventId.matches('[0-9a-f]{20}')
+        && note.excerpt is string && note.excerpt.size() >= 8 && note.excerpt.size() <= 400
+        && !note.excerpt.matches('(?is).*(@|https?://|[0-9]{2,4}-[0-9]{2,4}-[0-9]{4}).*')
+        && note.updatedAt == request.time
+        && getAfter(visitPublication(note.eventId)).data.publicId == id;
+    }
+
+    match /visitNoteConfig/{id} {
+      allow get: if id == 'availability';
+    }
+
+    match /privateVisitNotes/{uid}/notes/{id} {
+      allow read, delete: if notesOwner(uid);
+      allow create, update: if notesOwner(uid) && validPrivateVisitNote(request.resource.data, id);
+    }
+
+    match /visitNotePublications/{uid}/notes/{eventId} {
+      allow read: if notesOwner(uid);
+      allow create: if notesOwner(uid)
+        && eventId.matches('[0-9a-f]{20}')
+        && request.resource.data.keys().hasOnly(['publicId'])
+        && request.resource.data.publicId.matches('[A-Za-z0-9]{20}')
+        && !exists(/databases/$(database)/documents/publicVisitNotes/$(request.resource.data.publicId))
+        && getAfter(/databases/$(database)/documents/publicVisitNotes/$(request.resource.data.publicId)).data.eventId == eventId;
+      allow delete: if notesOwner(uid)
+        && !existsAfter(/databases/$(database)/documents/publicVisitNotes/$(resource.data.publicId));
+    }
+
+    match /publicVisitNotes/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 20;
+      allow create: if googleUser() && validPublicVisitNote(request.resource.data, id)
+        && request.resource.data.publishedAt == request.time;
+      allow update: if googleUser() && validPublicVisitNote(request.resource.data, id)
+        && request.resource.data.eventId == resource.data.eventId
+        && request.resource.data.publishedAt == resource.data.publishedAt;
+      allow delete: if googleUser() && get(visitPublication(resource.data.eventId)).data.publicId == id
+        && !existsAfter(visitPublication(resource.data.eventId));
+    }
+
     match /approvedEventTags/{eventId} {
       allow read: if true;
       allow write: if moderator();

@@ -232,12 +232,13 @@ function scheduleEventRow(event, now, isExplore = false) {
         element('h3', { class: 'evidence-heading' }, ['参加特典・対象条件']),
         evidenceItems(event.benefits, 'event-evidence'),
       ] : []),
+      ...(communityAvailable ? [publicVisitExcerpts(event)] : []),
     ]),
     element('div', { class: 'schedule-actions' }, [
       ...linkForSchedule('公式案内', event.official_url),
       ...(status === 'open' ? linkForSchedule('申込ページ', event.registration_url) : []),
       ...(school && status !== 'cancelled' ? [button(
-        state.notes['event-' + event.id] ? '見学メモを開く' : '見学メモに追加',
+        hasVisitNote('event-' + event.id) ? '見学メモを開く' : '見学メモに追加',
         'secondary compact', () => openEventNote(event, school),
       )] : []),
       ...(!past && status !== 'cancelled' ? tagProposalControl(event) : []),

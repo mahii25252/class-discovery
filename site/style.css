@@ -519,3 +519,31 @@ dialog::backdrop { background: #1e163767; backdrop-filter: blur(3px); }
   .verification-row .button { justify-self: start; }
   .verification-preview iframe { height: 48vh; }
 }
+
+.note-account-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .85rem;
+  margin-bottom: .9rem;
+}
+.note-publication-action {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.note-publication-action p { margin: .5rem 0 0; }
+.note-field select {
+  max-width: 100%;
+  padding: .45rem .65rem;
+  font: inherit;
+}
+#visit-publication-dialog { width: min(680px, calc(100vw - 2rem)); }
+#close-visit-publication { float: right; }
+.visit-publication-form { display: grid; gap: .5rem; }
+.visit-publication-form .button { justify-self: start; }
+.visit-publication-form p { margin: 0; }
+.public-visit-notes { margin-top: .7rem; }
+.public-visit-notes summary { cursor: pointer; font-weight: 700; }
+.public-visit-results { margin-top: .5rem; }
+.public-visit-results blockquote, .visit-publication-form textarea { white-space: pre-wrap; }
