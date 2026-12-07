@@ -89,7 +89,8 @@ async function loadSchoolCatalog() {
     const [manifest, directory, calendar] = await catalogFetch;
     const schools = directory.schools;
     const byCode = new Map(schools.map((school) => [school.code, school]));
-    loadedSchoolCatalog = { schools, byCode, events: calendar.events, pastEvents: calendar.past_events || [] };
+    loadedSchoolCatalog = { schools, byCode, events: calendar.events, pastEvents: calendar.past_events || [],
+      assessments: calendar.review_assessments || {} };
     for (const [code, name] of [...new Map(schools.map((school) =>
       [school.prefecture_code, prefectureName(school.prefecture)],
     ))].sort(([left], [right]) => left.localeCompare(right))) {
@@ -229,6 +230,8 @@ function scheduleEventRow(event, now, isExplore = false) {
         'secondary compact', () => openEventNote(event, school),
       )] : []),
       ...(!past && status !== 'cancelled' ? tagProposalControl(event) : []),
+      ...(communityAvailable ? [button('正しい情報か確認', 'secondary compact',
+        () => openVerification(event, school, 'event'))] : []),
     ]),
   ]);
 }

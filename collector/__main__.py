@@ -15,6 +15,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+from .community_review import assess_pending
 from .event_details import event_metadata
 from .programs import attach_linked_programs
 from .registry import load_sources, read_json, refresh_roster, write_json
@@ -333,7 +334,7 @@ def archived_events(previous, current, today):
     return sorted(by_id.values(), key=lambda e: e["date"], reverse=True)
 
 
-def publish(root, roster, source_map, states, now, homepages):
+def publish(root, roster, source_map, states, now, homepages, review_model=None):
     research = read_json(root / "school-research.json", {})
     current_day = now.date().isoformat()
     schools = []
@@ -376,9 +377,13 @@ def publish(root, roster, source_map, states, now, homepages):
     past_events = archived_events(
         previous.get("past_events", []), previous.get("events", []) + found_past, now.date(),
     )
+    assessments = previous.get("review_assessments", {})
+    if review_model is not None:
+        assessments = assess_pending(events, assessments, review_model, now)
     write_json(root / "events.json", {
         "generated_at": timestamp(now),
         "past_events": past_events,
+        **({"review_assessments": assessments} if assessments else {}),
         "events": sorted(events, key=lambda e: (e["date"], e["school_code"], e["time"] or "", e["id"])),
     })
     stats = Counter(school["collection_status"] for school in schools)
@@ -428,6 +433,7 @@ def execute(args, now):
         selected = [school for school in selected if states.get(school["code"], {}).get("error")]
     counts = Counter()
     homepages = {**read_json(args.manabi_homepages, {}), **read_json(args.homepages, {})}
+    model = None
     if not args.roster_only and selected:
         key = os.environ.get("SARASHINA_API_KEY")
         if not key and not args.source_only:
@@ -458,7 +464,7 @@ def execute(args, now):
             }), flush=True)
         for shard in touched:
             write_json(paths[shard], state_by_shard[shard])
-    manifest = publish(root, roster, source_map, states, japanese_now(), homepages)
+    manifest = publish(root, roster, source_map, states, japanese_now(), homepages, review_model=model)
     print(json.dumps({"shard": args.shard, "results": counts, **manifest}, ensure_ascii=False), flush=True)
 
 

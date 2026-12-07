@@ -134,9 +134,19 @@ function tagProposalControl(event) {
       const user = await signInForTags();
       const { db, fs } = await connectCommunity();
       const proposal = fs.doc(db, 'tagProposals', [user.uid, event.id, field].join('_'));
-      await fs.setDoc(proposal, {
+      const data = {
         uid: user.uid, eventId: event.id, field, createdAt: fs.serverTimestamp(), status: 'pending',
-      });
+      };
+      if (await reviewVotingEnabled(db, fs)) {
+        const queue = reviewRef(db, fs, event.id, field);
+        await fs.runTransaction(db, async (tx) => {
+          const existing = await tx.get(queue);
+          tx.set(proposal, data);
+          if (!existing.exists()) tx.set(queue, newReview(fs, event.id, field));
+        });
+      } else {
+        await fs.setDoc(proposal, data);
+      }
       status.textContent = '提案を送りました。採用されると1ポイント入ります。';
       select.value = '';
     } catch (error) {
@@ -198,9 +208,12 @@ async function reviewTagProposal(entry, decision) {
   const original = entry.data();
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('class-discovery-tag:' + original.uid));
   const alias = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 24);
+  const voting = await reviewVotingEnabled(db, fs);
   const outcome = await fs.runTransaction(db, async (transaction) => {
     const proposal = await transaction.get(entry.ref);
     if (proposal.data()?.status !== 'pending') return 'reviewed';
+    const queue = reviewRef(db, fs, original.eventId, original.field);
+    const review = voting ? await transaction.get(queue) : null;
     let result = decision;
     if (result === 'approved') {
       const eventTags = fs.doc(db, 'approvedEventTags', original.eventId);
@@ -209,11 +222,15 @@ async function reviewTagProposal(entry, decision) {
         result = 'rejected';
       } else {
         transaction.set(eventTags, { fields: [...existing, original.field] });
+        if (review?.exists()) transaction.update(queue, { state: 'verified', updatedAt: fs.serverTimestamp() });
         for (const period of Object.values(tagRankingPeriods(original.createdAt.toDate()))) {
           transaction.set(fs.doc(db, 'tagRankings', period, 'scores', alias),
             { points: fs.increment(1) }, { merge: true });
         }
       }
+    }
+    if (decision === 'rejected' && review?.data()?.state === 'open') {
+      transaction.update(queue, { state: 'needs_correction', updatedAt: fs.serverTimestamp() });
     }
     transaction.update(entry.ref, { status: result, reviewedAt: fs.serverTimestamp() });
     return result;
@@ -236,7 +253,7 @@ async function loadTagReview() {
     const { db, fs } = await connectCommunity();
     const [entries, calendar, directory] = await Promise.all([
       fs.getDocs(fs.query(fs.collection(db, 'tagProposals'), fs.where('status', '==', 'pending'), fs.limit(30))),
-      loadedSchoolCatalog ? { events: loadedSchoolCatalog.events } : catalogJson('events'),
+      loadedSchoolCatalog ? { events: loadedSchoolCatalog.events, review_assessments: loadedSchoolCatalog.assessments } : catalogJson('events'),
       loadedSchoolCatalog ? { schools: loadedSchoolCatalog.schools } : catalogJson('schools'),
     ]);
     if (request !== reviewRequest) return;
@@ -271,7 +288,9 @@ async function loadTagReview() {
         element('p', {}, [event
           ? [bySchool.get(event.school_code), formatDate(event.date), event.title].filter(Boolean).join('　')
           : '現在の開催日程にないイベント']),
-        ...linkForSchedule('公式案内', event?.official_url),
+        ...(event ? [button('公式案内・投票・AI判定を見る', 'secondary compact',
+          () => openVerification(event, { name: bySchool.get(event.school_code) }, proposal.field,
+            calendar.review_assessments?.[proposal.eventId + '_' + proposal.field]))] : []),
         actions, feedback,
       );
       results.append(panel);

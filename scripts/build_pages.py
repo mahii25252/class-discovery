@@ -9,7 +9,7 @@ from shutil import copyfile, copytree
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_FEEDS = ("index.json", "schools.json", "events.json")
-SITE_FILES = ("index.html", "style.css", "cards.js", "app.js", "schedule.js", "community.js")
+SITE_FILES = ("index.html", "style.css", "cards.js", "app.js", "schedule.js", "community.js", "review.js")
 
 
 def main():

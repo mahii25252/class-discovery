@@ -11,6 +11,7 @@
   <script src="./deployment.js" defer></script>
   <script src="./schedule.js" defer></script>
   <script src="./community.js" defer></script>
+  <script src="./review.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -26,6 +27,7 @@
         <a href="#schedule" data-page="schedule">開催日程</a>
         <a href="#notes" data-page="notes">見学メモ<span class="nav-count" id="nav-count" hidden></span></a>
         <a href="#request" data-page="request">掲載リクエスト</a>
+        <a href="#review" data-page="review">情報を確認</a>
         <a href="#ranking" data-page="ranking">タグ貢献ランキング</a>
       </nav>
     </div>
@@ -131,6 +133,17 @@
       </section>
     </section>
 
+    <section class="view inner-view" id="review-view" aria-labelledby="review-title" hidden>
+      <header class="view-heading">
+        <h1 id="review-title">みんなで情報を確認</h1>
+        <p>学校の公式案内と掲載内容を見比べ、正しいか投票できます。</p>
+      </header>
+      <section class="panel community-panel" aria-label="確認待ちの情報">
+        <p class="quiet" id="verification-status" aria-live="polite"></p>
+        <div id="verification-list"></div>
+      </section>
+    </section>
+
     <section class="view inner-view" id="ranking-view" aria-labelledby="ranking-title" hidden>
       <header class="view-heading">
         <h1 id="ranking-title">タグ貢献ランキング</h1>
@@ -200,6 +213,14 @@
       <span>画像は体験内容のイメージです。</span>
     </div>
   </footer>
+
+  <dialog id="verification-dialog" aria-labelledby="verification-dialog-title">
+    <div class="verification-dialog-content">
+      <button type="button" class="button secondary compact" id="close-verification">閉じる</button>
+      <h2 id="verification-dialog-title">公式案内と見比べる</h2>
+      <div id="verification-content"></div>
+    </div>
+  </dialog>
 
   <dialog id="card-dialog" aria-labelledby="dialog-title">
     <button class="icon-button dialog-close" type="button" id="close-dialog" aria-label="閉じる">×</button>

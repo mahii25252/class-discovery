@@ -423,3 +423,31 @@ dialog::backdrop { background: #1e163767; backdrop-filter: blur(3px); }
 .example-catalog > .catalog-toolbar {
   margin-top: 1rem;
 }
+
+#verification-dialog {
+  width: min(960px, calc(100vw - 2rem));
+}
+
+.verification-dialog-content {
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.verification-preview {
+  display: grid;
+  justify-items: start;
+  gap: .55rem;
+  padding-block: 1rem;
+}
+
+.verification-preview p {
+  margin: 0;
+}
+
+.verification-preview iframe {
+  width: 100%;
+  height: min(52vh, 520px);
+  border: 1px solid #d7d4e6;
+  border-radius: 8px;
+  background: white;
+  box-sizing: border-box;
+}

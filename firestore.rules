@@ -37,6 +37,63 @@ service cloud.firestore {
         && request.resource.data.reviewedAt == request.time;
     }
 
+    function validReview(data, id) {
+      return data.keys().hasOnly(['eventId', 'field', 'state', 'correct', 'incorrect', 'createdAt', 'updatedAt'])
+        && data.eventId is string && data.eventId.matches('[0-9a-f]{20}')
+        && (data.field == 'event' || fieldAllowed(data.field))
+        && id == data.eventId + '_' + data.field
+        && data.correct is int && data.incorrect is int;
+    }
+
+    function ownProposal(data) {
+      return /databases/$(database)/documents/tagProposals/$(request.auth.uid + '_' + data.eventId + '_' + data.field);
+    }
+
+    function voteTotals(review, choice) {
+      return request.resource.data.correct == review.correct + (choice == 'correct' ? 1 : 0)
+        && request.resource.data.incorrect == review.incorrect + (choice == 'incorrect' ? 1 : 0);
+    }
+
+    function validVote(review, id) {
+      let ballot = /databases/$(database)/documents/reviewQueue/$(id)/votes/$(request.auth.uid);
+      return !exists(ballot) && existsAfter(ballot)
+        && (review.field == 'event' || !exists(ownProposal(review)))
+        && request.resource.data.diff(review).affectedKeys().hasOnly(['correct', 'incorrect', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && voteTotals(review, getAfter(ballot).data.choice);
+    }
+
+    match /reviewQueue/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 100;
+      allow create: if googleUser()
+        && validReview(request.resource.data, id)
+        && request.resource.data.state == 'open'
+        && request.resource.data.correct == 0
+        && request.resource.data.incorrect == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (request.resource.data.field == 'event'
+            || getAfter(ownProposal(request.resource.data)).data.status == 'pending');
+      allow update: if moderator()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'updatedAt'])
+        && request.resource.data.state in ['open', 'verified', 'needs_correction']
+        && request.resource.data.updatedAt == request.time;
+      allow update: if googleUser() && validReview(request.resource.data, id)
+        && resource.data.state == 'open'
+        && validVote(resource.data, id);
+
+      match /votes/{uid} {
+        allow get: if googleUser() && request.auth.uid == uid;
+        allow create: if googleUser() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['choice', 'createdAt'])
+          && request.resource.data.choice in ['correct', 'incorrect']
+          && request.resource.data.createdAt == request.time
+          && getAfter(/databases/$(database)/documents/reviewQueue/$(id)).data.updatedAt == request.time
+          && get(/databases/$(database)/documents/reviewQueue/$(id)).data.state == 'open';
+      }
+    }
+
     match /approvedEventTags/{eventId} {
       allow read: if true;
       allow write: if moderator();
