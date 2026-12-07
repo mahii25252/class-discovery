@@ -109,7 +109,9 @@ def official_text_selection(candidates):
         direct_label = EVENT.search(evidence)
         context = item["context"]
         named_section = context != DEFAULT_EVENT_CONTEXT and EVENT.search(context)
-        evident_date = EVENT_DATE_LABEL.search(evidence) or item["time"] or item.get("date_heading")
+        evident_date = (
+            EVENT_DATE_LABEL.search(evidence) or item["time"] or item.get("reception_time") or item.get("date_heading")
+        )
         if not item["form"] and (
             UNRELATED.search(evidence) or not (direct_label or (named_section and evident_date))
         ):
@@ -192,14 +194,29 @@ def event_records(school, by_day, decisions, today, require_form):
             title = unique_source_title(accepted) or next((choice["title"] for choice in selections if choice["title"]), "")
             links = [item["url"] for item in items if not item["form"]]
             forms = [item["url"] for item in items if item["form"]]
+            verified_urls = {item["url"] for item in accepted}
+            corroborating = [
+                item for item in items if item not in accepted and item.get("reception_time")
+                and item["url"] in verified_urls
+            ]
+            matching_sources = [*accepted, *corroborating]
+            time_fields = {}
+            for field in ("reception_time", "form_time"):
+                values = {item[field] for item in matching_sources if item.get(field)}
+                if len(values) == 1:
+                    time_fields[field] = values.pop()
+            confirmed_times = {item["time"] for item in accepted if item["time"]}
+            ranges = {time for time in confirmed_times if "〜" in time}
+            event_time = next(iter(ranges)) if len(ranges) == 1 else start if confirmed_times else None
             records.append({
                 "id": short_hash([school["code"], day, start, venue])[:20],
                 "school_code": school["code"],
                 "date": day,
-                "time": max((item["time"] for item in items if item["time"]), key=len, default=None),
+                "time": event_time,
+                **time_fields,
                 "venue": venue,
                 "title": title or DEFAULT_TITLE.get(school["kind"], "オープンキャンパス"),
-                **event_metadata(accepted, title),
+                **event_metadata(matching_sources, title),
                 "status": status,
                 "official_url": (links or forms)[0],
                 "registration_url": forms[0] if forms else None,
@@ -217,7 +234,7 @@ def add_display_details(events, candidates, fetched_urls=None):
             enriched.append(event)
             continue
         rows = [row for row in candidates.get(event["date"], []) if row["url"] in urls]
-        start = (event.get("time") or "").split("〜", 1)[0]
+        start = (event.get("time") or event.get("form_time") or "").split("〜", 1)[0]
         starts = {row["start"] for row in rows if row["start"]}
         matched = [row for row in rows if row["start"] == start] if start else []
         if start in starts and len(starts) == 1:

@@ -1,11 +1,15 @@
 import csv
 from datetime import date, datetime
 import io
+import json
 import unittest
 from urllib.error import HTTPError
 from unittest.mock import patch
 
-from collector.__main__ import JAPAN, archived_events, collect_school, event_records, model_selection, published_status, shard_for
+from collector.__main__ import (
+    JAPAN, archived_events, collect_school, event_records, model_selection, official_text_selection,
+    published_status, shard_for,
+)
 from collector.registry import parse_csv
 from collector.sources import PublicHTML, collect_page, date_spans
 from collector.transport import Sarashina, SourceError, check_destination
@@ -219,6 +223,56 @@ class PublishedRowsTests(unittest.TestCase):
         self.assertEqual([row["deadline_options"][0]["opens_at"] for row in rows], ["2026-12-07", "2026-12-14"])
         self.assertEqual([row["deadline_options"][0]["deadline"] for row in rows], ["2026-12-10", "2026-12-17"])
 
+    def test_embedded_signup_options_keep_date_reception_and_form_time_separate(self):
+        rows = candidates("""
+          <p>12/9(水)17時半～受付</p>
+          <p>この日はパスタを作ってみよう。</p>
+          <h2>オープンキャンパスお申込みフォーム</h2>
+          <p>お申し込みは開催前日の17：00までの受付です</p>
+          <table><tr><th>参加希望日</th><td><select>
+            <option value="">選択</option>
+            <option value="first">12/9(水)17：45～ パスタ</option>
+            <option value="second">12/19(土)デザート</option>
+            <option disabled value="full">1/13(水)17：45～ カルボナーラ</option>
+          </select></td></tr></table>
+        """)
+        options = [row for row in rows if row["form"]]
+        self.assertEqual([row["evidence"] for row in options], ["12/9(水)17:45~ パスタ", "12/19(土)デザート"])
+        records = event_records(SCHOOL, {
+            day: [row for row in rows if row["date"] == day] for day in ["2026-12-09", "2026-12-19"]
+        }, official_text_selection(rows), TODAY, False)
+        self.assertEqual([event["date"] for event in records], ["2026-12-09", "2026-12-19"])
+        self.assertIsNone(records[0]["time"])
+        self.assertEqual(records[0]["reception_time"], "17:30")
+        self.assertEqual(records[0]["form_time"], "17:45")
+        self.assertEqual(records[0]["application_windows"][0]["deadline"], "2026-12-08 17:00")
+        self.assertNotIn("reception_time", records[1])
+        self.assertNotIn("form_time", records[1])
+        self.assertEqual(records[1]["application_windows"][0]["deadline"], "2026-12-18 17:00")
+
+        model = Sarashina("test-key")
+        model_output = {"events": [{"id": options[0]["id"], "title": "", "time": "20:15", "deadline_indexes": [0]}]}
+        with patch.object(model, "complete", return_value=model_output) as complete:
+            selected = model_selection(SCHOOL, [options[0]], model)
+        payload = json.loads(complete.call_args.args[0]["messages"][1]["content"])
+        self.assertIsNone(payload["candidates"][0]["time"])
+        self.assertEqual(payload["candidates"][0]["form_time"], "17:45")
+        self.assertIn("17:45", payload["candidates"][0]["time_evidence"])
+        record, = event_records(SCHOOL, {"2026-12-09": [options[0]]}, selected, TODAY, False)
+        self.assertIsNone(record["time"])
+
+    def test_timing_cues_prevent_swapping_clocks_or_joining_an_invalid_range(self):
+        rows = candidates("""
+          <h2>学校説明会</h2>
+          <p>開催日 12/12(土) 当日受付 13:30 開始 14:00 終了 16:00</p>
+          <p>開催日 12/19(土) 13:30〜13:00</p>
+          <p>開催日 12/26(土) お申し込みは前日の17:00まで</p>
+        """)
+        self.assertEqual(rows[0]["reception_time"], "13:30")
+        self.assertEqual(rows[0]["time"], "14:00")
+        self.assertIsNone(rows[1]["time"])
+        self.assertIsNone(rows[2]["time"])
+
     def test_split_registration_dates_do_not_hide_the_actual_school_sessions(self):
         page = """
           <h1>中学生の皆様へ</h1>
@@ -239,7 +293,6 @@ class PublishedRowsTests(unittest.TestCase):
         """
         rows = candidates(page)
         self.assertEqual({row["date"] for row in rows}, {"2026-12-19"})
-        from collector.__main__ import official_text_selection
         records = event_records(SCHOOL, {"2026-12-19": rows}, official_text_selection(rows), TODAY, False)
         self.assertEqual(
             [(event["time"], event["title"], event["status"]) for event in records],
@@ -261,7 +314,6 @@ class PublishedRowsTests(unittest.TestCase):
         """)
         self.assertEqual(len(rows), 1)
         self.assertEqual([row["deadline"] for row in rows[0]["deadline_options"]], [None, "2026-12-10 18:00"])
-        from collector.__main__ import official_text_selection
         result = event_records(SCHOOL, {"2026-12-12": rows}, official_text_selection(rows), TODAY, False)
         self.assertEqual(result[0]["application_windows"], [
             {"label": None, "url": CALENDAR["url"], "deadline": "2026-12-10 18:00",

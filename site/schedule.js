@@ -197,6 +197,13 @@ function applicationDates(item) {
   return '';
 }
 
+function extraEventTimes(event) {
+  return [
+    ...(event.reception_time ? ['当日受付　' + event.reception_time] : []),
+    ...(event.form_time ? ['申込フォームの表示時刻　' + event.form_time] : []),
+  ];
+}
+
 function scheduleEventRow(event, now, isExplore = false) {
   const school = loadedSchoolCatalog.byCode.get(event.school_code);
   const status = eventStatus(event, now);
@@ -204,7 +211,7 @@ function scheduleEventRow(event, now, isExplore = false) {
   const details = [
     '開催日　',
     element('time', { datetime: event.date }, [formatDate(event.date)]),
-    ...(event.time ? ['　' + event.time] : []),
+    ...(event.time ? ['　開催時刻 ' + event.time] : []),
     ...(event.venue ? ['　' + event.venue] : []),
   ];
   const deadlines = (event.application_windows || []).map(applicationDates).filter(Boolean);
@@ -216,6 +223,7 @@ function scheduleEventRow(event, now, isExplore = false) {
       ...(!isExplore ? [element('h2', {}, [eventTitle(event, school)])] : []),
       ...(school && !isExplore ? [element('p', { class: 'muted' }, [prefectureName(school.prefecture)])] : []),
       element('p', {}, details),
+      ...extraEventTimes(event).map((time) => element('p', { class: 'quiet' }, [time])),
       ...(communityAvailable && communityFields(event).length ? [
         element('p', { class: 'quiet' }, [communityFields(event).map((field) => eventFields[field]).join('・')]),
       ] : []),
@@ -366,9 +374,10 @@ function renderExploreEvents() {
         element('span', { class: 'category-tag' }, [status]),
         element('strong', {}, [title]),
         element('time', { datetime: event.date }, [
-          '開催日　' + formatDate(event.date) + (event.time ? ' ' + event.time : ''),
+          '開催日　' + formatDate(event.date) + (event.time ? '　開催時刻 ' + event.time : ''),
           ...(school ? ['　' + prefectureName(school.prefecture)] : []),
         ]),
+        ...extraEventTimes(event).map((time) => element('span', { class: 'quiet' }, [time])),
         activityBadge(event),
         ...applications.slice(0, 2).map((text) => element('span', { class: 'quiet' }, [text])),
         ...previews.filter(Boolean).map((text) => element('span', { class: 'event-preview' }, [text])),

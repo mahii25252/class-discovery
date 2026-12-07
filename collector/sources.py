@@ -37,7 +37,20 @@ WEEKDAY = re.compile(
     r"\s*\(([月火水木金土日])(?:曜(?:日)?)?\)|\s+([月火水木金土日])(?=\s|$)|\s*(MON|TUE|WED|THU|FRI|SAT|SUN)\b",
     re.I,
 )
-CLOCK = re.compile(r"(?<!\d)([01]?\d|2[0-4])\s*:\s*([0-5]\d)(?!\d)")
+CLOCK = re.compile(
+    r"(?<!\d)(?<!\d:)(?P<hour>[01]?\d|2[0-4])(?:\s*:\s*(?P<colon>[0-5]\d)(?![\d:])"
+    r"|\s*時(?:\s*(?:(?P<half>半)|(?P<minutes>[0-5]?\d)\s*分))?(?![\d間]))"
+)
+RELATIVE_DEADLINE = re.compile(r"(前日|当日)(?:の)?\s*(" + CLOCK.pattern + r")?\s*まで")
+APPLICATION_CLOCK_CUE = re.compile(r"(?:お?申[し]?込(?:み)?|予約|応募)(?:受付|期限|締[め]?切|期間|は|:)")
+DATE_SELECT_LABEL = re.compile(r"参加(?:希望)?日(?:時|程)?|希望(?:開催)?日(?:時|程)?|参加する日(?:時|程)?")
+RECEPTION_BEFORE = re.compile(r"(?:当日)?受付(?:開始)?\s*[:：]?\s*$")
+RECEPTION_AFTER = re.compile(r"^\s*(?:[~〜～]|から)?\s*(?:当日)?受付(?!中|終了|締切)")
+START_BEFORE = re.compile(r"(?:開催|実施|開始)(?:時刻|時間)?\s*[:：]?\s*$")
+START_AFTER = re.compile(r"^\s*(?:から)?\s*開始")
+END_BEFORE = re.compile(r"(?:終了|解散)(?:予定)?\s*[:：]?\s*$")
+END_AFTER = re.compile(r"^\s*(?:に)?\s*(?:終了|解散)")
+CLOCK_RANGE = re.compile(r"\s*(?:[~〜～–−-]|から)\s*")
 YEAR_HEADER = re.compile(r"^(20\d{2})(?:\s*年(?:\s*\([^)]*\))?)?$")
 LABEL = re.compile(r"第[一二三四五1-5]次(?:募集|受付)|[一二三四五1-5]次(?:募集|受付)|追加(?:募集|受付)")
 ADMISSIONS_SECTION = re.compile(r"入試日|セミナー日|出願(?:期間|日程)|合格発表|募集要項")
@@ -63,6 +76,8 @@ class PublicHTML(HTMLParser):
         self.cell_text = None
         self.headings = {}
         self.options = []
+        self.event_options = []
+        self.event_select = None
         self.links = []
         self.anchor = None
         self.parts = []
@@ -104,12 +119,20 @@ class PublicHTML(HTMLParser):
         if tag == "select":
             self.selects += 1
             name = attrs.get("name") or ""
+            headings = tuple(self.headings[key] for key in sorted(self.headings))
+            label = clean(" ".join([*self.row_cells, *self.parts]))
+            if not self.in_row and self.blocks and self.block_headings[-1] == headings:
+                label = label or self.blocks[-1]
+            if (headings and EVENT.search(headings[-1]) and APPLICATION_SECTION.search(headings[-1])
+                    and DATE_SELECT_LABEL.search(label)):
+                self.event_select = (headings, "disabled" not in attrs)
             self.in_select = "disabled" not in attrs and (
                 self.select_name in name if self.select_name else self.selects == 1
             )
         if tag == "optgroup":
             self.disabled_group = "disabled" in attrs
-        if tag == "option" and self.in_select and not self.disabled_group and "disabled" not in attrs:
+        if (tag == "option" and (self.in_select or (self.event_select and self.event_select[1]))
+                and not self.disabled_group and "disabled" not in attrs):
             self.finish_option()
             if attrs.get("value", "default") != "":
                 self.option = []
@@ -118,7 +141,10 @@ class PublicHTML(HTMLParser):
         if self.option is not None:
             value = clean(" ".join(self.option))
             if value:
-                self.options.append(value)
+                if self.in_select:
+                    self.options.append(value)
+                if self.event_select and self.event_select[1]:
+                    self.event_options.append((value, self.event_select[0]))
             self.option = None
 
     def handle_endtag(self, tag):
@@ -134,6 +160,7 @@ class PublicHTML(HTMLParser):
             self.finish_option()
         if tag == "select":
             self.in_select = False
+            self.event_select = None
         if tag == "optgroup":
             self.disabled_group = False
         if tag in {"th", "td"} and self.cell_text is not None:
@@ -157,6 +184,8 @@ class PublicHTML(HTMLParser):
             return
         if self.option is not None:
             self.option.append(value)
+        if self.event_select:
+            return
         if self.anchor:
             self.anchor[1].append(value)
         if self.cell_text is not None:
@@ -241,12 +270,51 @@ def date_spans(text, today, year_hint=None, weekday_inference=False):
     return sorted(result)
 
 
+def clock_value(match):
+    hour = int(match["hour"])
+    minute = int(match["colon"] or match["minutes"] or (30 if match["half"] else 0))
+    return f"{hour:02}:{minute:02}" if hour < 24 or minute == 0 else None
+
+
 def clocks(text):
-    return [
-        f"{int(match[1]):02}:{match[2]}"
-        for match in CLOCK.finditer(text)
-        if match[1] != "24" or match[2] == "00"
-    ]
+    return [value for match in CLOCK.finditer(text) if (value := clock_value(match))]
+
+
+def event_timing(text, from_form=False):
+    times = {}
+    previous = None
+    text = APPLICATION_CLOCK_CUE.split(text, maxsplit=1)[0]
+    for match in CLOCK.finditer(text):
+        value = clock_value(match)
+        if not value:
+            continue
+        before, after = text[:match.start()], text[match.end():]
+        if previous and CLOCK_RANGE.fullmatch(text[previous[1]:match.start()]):
+            field, _, start = previous
+            if field in {"time", "form_time"} and times.get(field) == start:
+                if start < value:
+                    times[field] = f"{start}〜{value}"
+                else:
+                    times.pop(field)
+            previous = None
+            continue
+        if START_BEFORE.search(before):
+            field = "time"
+        elif RECEPTION_BEFORE.search(before):
+            field = "reception_time"
+        elif END_BEFORE.search(before):
+            continue
+        elif START_AFTER.match(after):
+            field = "time"
+        elif RECEPTION_AFTER.match(after):
+            field = "reception_time"
+        elif END_AFTER.match(after):
+            continue
+        else:
+            field = "form_time" if from_form else "time"
+        times.setdefault(field, value)
+        previous = (field, match.end(), value)
+    return times
 
 
 def application_date(value, text, event_date):
@@ -259,15 +327,16 @@ def deadline_options(lines, event_date, today, url):
     options = []
     for line in lines:
         cue = APPLICATION.search(line)
-        if not cue or UNRELATED.search(line):
+        relative = RELATIVE_DEADLINE.search(line)
+        if (not cue and not relative) or UNRELATED.search(line):
             continue
-        tail = line[cue.start():]
+        tail = line[min(match.start() for match in (cue, relative) if match):]
         dates = date_spans(tail, today, event_date.year)
         label = LABEL.search(line)
         start = None
         due = None
         due_time = None
-        relative_due = "当日まで" in tail or "前日まで" in tail
+        relative_due = RELATIVE_DEADLINE.search(tail)
         first_end = dates[1][0] if len(dates) > 1 else len(tail)
         open_range = bool(
             APPLICATION_PERIOD.match(tail) and len(dates) == 1
@@ -283,7 +352,8 @@ def deadline_options(lines, event_date, today, url):
                 start_time = next(iter(clocks(tail[dates[0][1]:first_end])), None)
                 start = start_day.isoformat() + (f" {start_time}" if start_time else "")
         if relative_due:
-            due = event_date - timedelta(days=int("前日まで" in tail))
+            due = event_date - timedelta(days=int(relative_due[1] == "前日"))
+            due_time = next(iter(clocks(relative_due[2] or "")), None)
         elif dates and not open_range and (
             not APPLICATION_START.match(tail) or len(dates) >= 2 and DEADLINE.search(tail[dates[0][1]:])
         ):
@@ -424,7 +494,7 @@ def dated_section_details(parser, index, scope, today, year_hint, weekday_infere
                 # A second date makes this section unsuitable for sharing its schedule or deadlines.
                 return (), (), None
             if SECTION_START.match(text):
-                times.extend(clocks(text)[:1])
+                times.extend((value, text) for value in clocks(text)[:1])
         elif any(APPLICATION_SECTION.search(heading) for heading in next_headings[len(parent):]):
             if SECTION_CLOSED.fullmatch(text):
                 status = "closed"
@@ -490,7 +560,10 @@ def collect_page(parser, source, url, today):
         if not form and series_benefits and (scope or EVENT.search(line)):
             detail["benefits"] = [*detail.get("benefits", []), *series_benefits]
         # A registration-period row can have several dates. Treat it as evidence only.
-        if (APPLICATION.search(line) or REQUEST_BY.search(line)) and not EVENT_DATE_CUE.search(line):
+        if (
+            (APPLICATION.search(line) or REQUEST_BY.search(line) or RELATIVE_DEADLINE.search(line))
+            and not EVENT_DATE_CUE.search(line)
+        ):
             continue
         for offset, (start, end, event_date) in enumerate(spans):
             prefix = line[:start]
@@ -500,7 +573,8 @@ def collect_page(parser, source, url, today):
                 continue
             rest = line[end:]
             local = rest[:spans[offset + 1][0] - end] if offset + 1 < len(spans) else rest
-            event_clocks = clocks(APPLICATION.split(local, maxsplit=1)[0])
+            timing_evidence = APPLICATION.split(local, maxsplit=1)[0]
+            timing = event_timing(timing_evidence, from_form=form)
             row_title = table[1] if table else ""
             if section_status:
                 row_title = scope
@@ -514,10 +588,16 @@ def collect_page(parser, source, url, today):
                 found = metadata([(APPLICATION.split(local, maxsplit=1)[0], False)], url)
                 if found["activities"]:
                     event_detail = {**detail, "activities": found["activities"]}
-            if not event_clocks and re.match(r"^開催日\s*[:：]", line):
-                next_time = next((part for part in lines[index + 1:index + 4] if re.match(r"^時間\s*[:：]", part)), "")
-                event_clocks = clocks(next_time.split("受付", 1)[0])
-            event_time = "〜".join(event_clocks[:2]) if event_clocks else None
+            if not timing and re.match(r"^開催日\s*[:：]", line):
+                for position in range(index + 1, min(len(lines), index + 4)):
+                    following = lines[position]
+                    if (not form and parser.block_headings[position] != heading_context
+                            or date_spans(following, today, year_hint, source.get("weekday_year", False))):
+                        break
+                    if re.match(r"^時間\s*[:：]", following):
+                        timing_evidence, timing = following, event_timing(following)
+                        break
+            start_time = (timing.get("time") or timing.get("form_time") or "").split("〜", 1)[0] or None
             status = section_status or (
                 "open" if form else status_from_line(lines[index]) if len(spans) == 1 else "scheduled"
             )
@@ -545,12 +625,14 @@ def collect_page(parser, source, url, today):
             venue = re.search(r"会場\s*[:：]\s*([^、。|]{2,42})", line)
             candidate = {
                 "date": event_date.isoformat(),
-                "time": event_time,
-                "start": event_clocks[0] if event_clocks else None,
+                "time": None,
+                **timing,
+                **({"time_evidence": timing_evidence.strip()[:160]} if timing else {}),
+                "start": start_time,
                 "venue": venue[1].strip() if venue else None,
                 "status": status,
                 "form": form,
-                "evidence": line[:260],
+                "evidence": (line[max(0, start - 40):end + len(local)] if len(spans) > 1 else line)[:260],
                 "context": scope[:100] or "公式のオープンキャンパス・学校見学案内",
                 "deadline_options": deadline_options([*neighbors, *section_deadlines], event_date, today, url),
                 **({"date_heading": True} if explicit_heading_date else {}),
@@ -559,9 +641,47 @@ def collect_page(parser, source, url, today):
                 "url": url,
             }
             if times:
-                raw_candidates.extend({**candidate, "time": start, "start": start} for start in times)
+                raw_candidates.extend({**candidate, "time": start, "start": start, "time_evidence": evidence}
+                                      for start, evidence in times)
             else:
                 raw_candidates.append(candidate)
+    if not form:
+        raw_candidates.extend(embedded_form_candidates(parser, source, url, today))
     if not raw_candidates:
         raise SourceError("no_readable_events")
     return raw_candidates
+
+
+def embedded_form_candidates(parser, source, url, today):
+    if not parser.event_options:
+        return
+    deadlines_by_section = {}
+    for line, scope in zip(parser.blocks, parser.block_headings):
+        if RELATIVE_DEADLINE.search(line) and APPLICATION_SECTION.search(line):
+            deadlines_by_section.setdefault(scope, []).append(line)
+    for option, headings in parser.event_options:
+        if UNRELATED.search(option) or APPLICATION.search(option):
+            continue
+        spans = date_spans(option, today, weekday_inference=source.get("weekday_year", False))
+        if len(spans) != 1 or spans[0][0] != 0:
+            continue
+        _, end, day = spans[0]
+        if (day - today).days > 370:
+            continue
+        time_text = option[end:]
+        timing = event_timing(time_text, from_form=True)
+        status = status_from_line(option)
+        yield {
+            "date": day.isoformat(),
+            "time": None,
+            **timing,
+            **({"time_evidence": time_text.strip()[:160]} if timing else {}),
+            "start": (timing.get("time") or timing.get("form_time") or "").split("〜", 1)[0] or None,
+            "venue": None,
+            "status": "open" if status == "scheduled" else status,
+            "form": True,
+            "evidence": option[:260],
+            "context": headings[-1][:100],
+            "deadline_options": deadline_options(deadlines_by_section.get(headings, ()), day, today, url),
+            "url": url,
+        }

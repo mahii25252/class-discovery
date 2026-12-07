@@ -195,7 +195,8 @@ async function openVerification(event, school, field, assessment, itemId) {
   verificationContent.replaceChildren(
     element('header', { class: 'verification-record' }, [
       element('h3', {}, [eventTitle(event, school)]),
-      element('p', {}, ['開催日　' + formatDate(event.date) + (event.time ? '　' + event.time : '')]),
+      element('p', {}, ['開催日　' + formatDate(event.date) + (event.time ? '　開催時刻 ' + event.time : '')]),
+      ...extraEventTimes(event).map((time) => element('p', { class: 'quiet' }, [time])),
       activityBadge(event),
     ]),
     ...(event.application_windows || []).map(applicationDates).filter(Boolean).map((date) => element('p', {}, [date])),
