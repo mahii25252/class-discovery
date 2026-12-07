@@ -52,6 +52,7 @@ def review_targets():
             field = fields["field"]["stringValue"]
             evidence = None if field != "evidence" else {
                 "url": fields["sourceUrl"]["stringValue"], "excerpt": fields["excerpt"]["stringValue"],
+                "activity": fields.get("activity", {}).get("stringValue"),
             }
             yield row["name"].rsplit("/", 1)[-1], fields["eventId"]["stringValue"], field, evidence
         if len(rows) < PAGE_SIZE:
@@ -110,7 +111,14 @@ def evaluate(model, event, field, today, proposed=None, homepage=None):
     claim = {"確認対象": subject, "掲載情報": published, "公式案内の本文": evidence}
     if field == "evidence":
         claim["提案の引用"] = proposed.get("excerpt", "")
-        claim["照合条件"] = "対象の日付・回の具体的な体験内容が資料に明記される場合だけ根拠あり。引用が別の回なら不一致。"
+        activity = proposed.get("activity")
+        claim["提案された判定"] = {
+            "present": "体験授業あり", "absent": "体験授業なし", "unknown": "公式案内では確認できない",
+        }.get(activity, "体験内容の出典")
+        claim["照合条件"] = (
+            "対象の日付・回について照合。ありは具体的な内容の明記が根拠。なしは体験なし・説明会のみなどの"
+            "明記がある場合だけ根拠あり。記載が見当たらない場合の判定は未確認。引用が別の回なら不一致。"
+        )
     result = model.complete({
         "model": "sarashina3.2-mini-thinking",
         "temperature": 0,

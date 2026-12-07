@@ -3,6 +3,42 @@ const verificationContent = document.querySelector('#verification-content');
 const verificationLabels = { open: '確認待ち', verified: '確認済み', needs_correction: '要修正' };
 let verificationRequest = 0;
 let verificationListRequest = 0;
+let verificationMode = 'submissions';
+const activityDecisions = new Map();
+const choicesForActivity = {
+  present: '体験授業あり',
+  absent: '体験授業なし',
+  unknown: '公式案内では確認できない',
+};
+
+function activityState(event) {
+  return activityDecisions.get(event.id)?.activity || (event.activities?.length ? 'extracted' : 'unverified');
+}
+
+function activityBadge(event) {
+  const state = activityState(event);
+  const labels = { ...choicesForActivity, extracted: '体験内容の掲載あり', unverified: '体験授業は未確認' };
+  return element('span', { class: 'activity-badge activity-' + state }, [labels[state]]);
+}
+
+async function loadActivityDecisions(db, fs) {
+  try {
+    const decisions = await fs.getDocs(fs.collection(db, 'activityDecisions'));
+    activityDecisions.clear();
+    for (const row of decisions.docs) activityDecisions.set(row.id, row.data());
+  } catch (error) {
+    if (error.code !== 'permission-denied') notify('体験授業の確認結果を読み込めませんでした。');
+  }
+}
+
+function refreshReviewedCards() {
+  if (!loadedSchoolCatalog) return;
+  const open = new Set([...document.querySelectorAll('#explore-events details[open]')].map((card) => card.dataset.eventId));
+  renderSchoolCatalog();
+  renderExploreEvents();
+  for (const card of document.querySelectorAll('#explore-events details')) card.open = open.has(card.dataset.eventId);
+}
+
 
 function reviewRef(db, fs, eventId, field) {
   return fs.doc(db, 'reviewQueue', eventId + '_' + field);
@@ -61,21 +97,47 @@ async function openVerificationList() {
     }
     const [catalog, snapshot] = await Promise.all([
       verificationCatalog(),
-      fs.getDocs(fs.query(fs.collection(db, 'reviewQueue'), fs.orderBy('updatedAt', 'desc'), fs.limit(60))),
+      verificationMode === 'submissions'
+        ? fs.getDocs(fs.query(fs.collection(db, 'reviewQueue'), fs.orderBy('updatedAt', 'desc'), fs.limit(60)))
+        : loadActivityDecisions(db, fs),
     ]);
     if (request !== verificationListRequest) return;
+    if (verificationMode === 'unverified') {
+      const events = catalog.events.filter((event) => event.date >= japanDate() && event.status !== 'cancelled' &&
+        ['unknown', 'unverified', 'extracted'].includes(activityState(event)) && officialLink(event.official_url));
+      const unconfirmed = events.filter((event) => activityState(event) !== 'extracted');
+      const withListing = events.filter((event) => activityState(event) === 'extracted');
+      const selected = [...unconfirmed.slice(0, 18), ...withListing.slice(0, 6)];
+      for (const event of selected) {
+        const school = catalog.byCode.get(event.school_code);
+        list.append(element('article', { class: 'verification-row' }, [
+          element('div', {}, [
+            element('h2', {}, [eventTitle(event, school)]),
+            element('p', { class: 'quiet' }, [formatDate(event.date)]),
+            activityBadge(event),
+          ]),
+          button('体験授業を判定する', 'secondary compact', () => openEvidenceSubmission(event, school)),
+        ]));
+      }
+      status.textContent = selected.length ? '参加前に確認したい回（最大24件）' : '確認できる開催予定はありません。';
+      return;
+    }
     const events = new Map([...catalog.events, ...catalog.pastEvents].map((event) => [event.id, event]));
     for (const row of snapshot.docs) {
       const review = row.data();
       const event = events.get(review.eventId);
       if (!event || (review.state === 'verified' && review.field !== 'evidence')) continue;
       const school = catalog.byCode.get(event.school_code);
-      list.append(element('article', { class: 'tag-review-entry' }, [
-        element('h2', {}, [eventTitle(event, school)]),
-        element('p', { class: 'quiet' }, [
-          formatDate(event.date) + '　' + (review.field === 'evidence' ? '体験内容の出典' : eventFields[review.field] || '掲載情報') + '　' + reviewSummary(review),
+      list.append(element('article', { class: 'verification-row' }, [
+        element('div', {}, [
+          element('h2', {}, [eventTitle(event, school)]),
+          element('p', { class: 'quiet' }, [formatDate(event.date)]),
+          element('span', { class: 'activity-badge activity-' + (review.activity || 'unverified') }, [
+            choicesForActivity[review.activity] || (review.field === 'evidence' ? '体験内容の出典' : eventFields[review.field] || '掲載情報'),
+          ]),
+          element('p', { class: 'quiet' }, [reviewSummary(review)]),
         ]),
-        button('公式案内と見比べる', 'secondary compact',
+        button('出典と判定を見る', 'secondary compact',
           () => openVerification(event, school, review.field, catalog.assessments[row.id], row.id)),
       ]));
     }
@@ -131,15 +193,18 @@ async function openVerification(event, school, field, assessment, itemId) {
   const actions = element('div', { class: 'filters' });
   const { assessments } = loadedSchoolCatalog || {};
   verificationContent.replaceChildren(
-    element('h3', {}, [eventTitle(event, school)]),
-    element('p', {}, ['開催日　' + formatDate(event.date) + (event.time ? '　' + event.time : '')]),
+    element('header', { class: 'verification-record' }, [
+      element('h3', {}, [eventTitle(event, school)]),
+      element('p', {}, ['開催日　' + formatDate(event.date) + (event.time ? '　' + event.time : '')]),
+      activityBadge(event),
+    ]),
     ...(event.application_windows || []).map(applicationDates).filter(Boolean).map((date) => element('p', {}, [date])),
     element('p', {}, [field === 'event' ? '確認対象　開催日・体験内容・申込日程'
       : field === 'evidence' ? '確認対象　体験内容の出典' : '提案タグ　' + eventFields[field]]),
-    ...(event.activities?.length ? [evidenceItems(distinctActivities(event), 'event-evidence')] : []),
+    ...(distinctActivities(event).length ? [evidenceItems(distinctActivities(event), 'event-evidence')] : []),
     ...(event.benefits?.length ? [evidenceItems(event.benefits, 'event-evidence')] : []),
     ...(field !== 'evidence' ? officialPreview(event.official_url) : []),
-    ...(field === 'event' ? [button('体験内容の出典を提案', 'secondary compact',
+    ...(field === 'event' ? [button('体験授業の有無・訂正を提案', 'primary compact',
       () => openEvidenceSubmission(event, school))] : []),
     info,
     element('p', { class: 'quiet' }, [aiAssessment(assessment || assessments?.[key])]),
@@ -160,7 +225,10 @@ async function openVerification(event, school, field, assessment, itemId) {
     info.textContent = reviewSummary(review);
     if (review && field === 'evidence') {
       const checks = [
-        element('h4', {}, ['投稿された出典']),
+        element('h4', {}, ['投稿された判定と出典']),
+        ...(review.activity ? [element('span', { class: 'activity-badge activity-' + review.activity }, [
+          choicesForActivity[review.activity],
+        ])] : []),
         ...(review.excerpt ? [element('blockquote', { class: 'evidence-quote' }, [review.excerpt])] : []),
       ];
       const verifiedUrl = evidenceUrl(review.sourceUrl, event, school);
@@ -197,15 +265,17 @@ async function openVerification(event, school, field, assessment, itemId) {
     }
     if (canReviewTags && review && (field === 'event' || field === 'evidence' || review.state === 'needs_correction')) {
       const decisions = review.state === 'open'
-        ? [['確認済みにする', 'verified'], ['要修正にする', 'needs_correction']]
+        ? [[review.activity ? '判定を採用する' : '確認済みにする', 'verified'],
+          ['要修正にする', 'needs_correction']]
         : [['再確認に戻す', 'open']];
       for (const [label, state] of decisions) {
         actions.append(button(label, 'secondary compact', async () => {
           try {
-            await fs.updateDoc(ref, { state, updatedAt: fs.serverTimestamp() });
+            const points = review.activity ? await decideActivity(db, fs, ref, state) : 0;
+            if (!review.activity) await fs.updateDoc(ref, { state, updatedAt: fs.serverTimestamp() });
             if (request !== verificationRequest) return;
             info.textContent = reviewSummary({ ...review, state });
-            message.textContent = '審査結果を保存しました。';
+            message.textContent = points ? '判定を反映し、投稿者に2ポイント付与しました。' : '審査結果を保存しました。';
             actions.replaceChildren();
           } catch {
             message.textContent = '審査結果を保存できませんでした。';
@@ -216,6 +286,42 @@ async function openVerification(event, school, field, assessment, itemId) {
   } catch {
     if (request === verificationRequest) info.textContent = '投票状況を読み込めませんでした。';
   }
+}
+
+async function decideActivity(db, fs, ref, state) {
+  const result = await fs.runTransaction(db, async (tx) => {
+    const review = (await tx.get(ref)).data();
+    if (!review || (state !== 'open' && review.state !== 'open')) return 0;
+    const decision = fs.doc(db, 'activityDecisions', review.eventId);
+    const current = (await tx.get(decision)).data();
+    const duplicate = current?.activity === review.activity && (
+      review.activity !== 'present' || !review.excerpt || review.excerpt === current.excerpt
+    );
+    const award = fs.doc(db, 'evidenceAwards', ref.id);
+    let owner;
+    if (state === 'verified' && !duplicate && ['present', 'absent'].includes(review.activity) && !(await tx.get(award)).exists()) {
+      owner = (await tx.get(fs.doc(db, 'evidenceRewardOwners', ref.id))).data();
+    }
+    const updatedAt = fs.serverTimestamp();
+    tx.update(ref, { state, updatedAt });
+    if (state === 'verified' && !duplicate) {
+      tx.set(decision, {
+        reviewId: ref.id, activity: review.activity, sourceUrl: review.sourceUrl,
+        excerpt: review.excerpt, updatedAt,
+      });
+      if (owner?.uid) {
+        await addContributionPoints(tx, db, fs, owner.uid, owner.createdAt.toDate(), 2);
+        tx.set(award, { points: 2, awardedAt: updatedAt });
+      }
+    } else if (state !== 'verified' && current?.reviewId === ref.id) {
+      tx.delete(decision);
+    }
+    return owner?.uid ? 2 : 0;
+  });
+  await loadActivityDecisions(db, fs);
+  refreshReviewedCards();
+  if (getPage() === 'ranking') openTagRanking();
+  return result;
 }
 
 function evidenceUrl(input, event, school) {
@@ -252,6 +358,13 @@ async function openEvidenceSubmission(event, school) {
   try {
     const { db, fs } = await connectCommunity();
     await fs.getDocFromServer(fs.doc(db, 'evidenceReviewConfig', 'availability'));
+    let letUsersJudgeActivity = true;
+    try {
+      await fs.getDocFromServer(fs.doc(db, 'evidenceReviewConfig', 'activity'));
+    } catch (error) {
+      if (error.code !== 'permission-denied') throw error;
+      letUsersJudgeActivity = false;
+    }
     if (request !== verificationRequest) return;
     feedback.textContent = '';
     const urlInput = element('input', { id: 'evidence-url', type: 'url', maxlength: '400',
@@ -260,16 +373,24 @@ async function openEvidenceSubmission(event, school) {
       placeholder: '例　体験授業ではゲームのキャラクターを動かすプログラミングに挑戦します。' });
     const optIn = element('input', { id: 'evidence-consent', type: 'checkbox', required: '' });
     const submit = element('button', { type: 'submit', class: 'button primary compact' }, ['審査に出す']);
+    const activity = element('select', { id: 'evidence-activity', required: '' }, [
+      element('option', { value: '' }, ['判定を選んでください']),
+    ]);
+    addFilterOptions(activity, choicesForActivity);
     const form = element('form', { class: 'tag-proposal evidence-form' }, [
-      element('p', {}, [formatDate(event.date) + 'の体験内容を確認できる出典を、どちらか一つ以上入力してください。']),
-      element('label', { for: 'evidence-url' }, ['体験内容が載っている公式ページのURL']), urlInput,
+      element('p', {}, [formatDate(event.date) + 'の開催回']),
+      ...(letUsersJudgeActivity ? [
+        element('label', { for: 'evidence-activity' }, ['体験授業の有無']), activity,
+        element('p', { class: 'quiet' }, ['説明会のみと明記されていれば「なし」。案内に記載がなければ「公式案内では確認できない」。あり・なしの判定が採用されたら2ポイントです。']),
+      ] : []),
+      element('label', { for: 'evidence-url' }, ['根拠が載っている公式ページのURL']), urlInput,
       element('label', { for: 'evidence-quote' }, ['公式ページからの引用（280文字以内）']), quoteInput,
       element('label', { for: 'evidence-consent', class: 'verification-consent' }, [
         optIn, '公開されている内容だけを引用し、入力内容が審査ページに公開されることに同意します。',
       ]),
       submit, feedback,
     ]);
-    verificationContent.append(form);
+    verificationContent.append(form, ...officialPreview(event.official_url));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = urlInput.value.trim();
@@ -289,10 +410,15 @@ async function openEvidenceSubmission(event, school) {
         const owner = fs.doc(db, 'evidenceReviewOwners', event.id, 'accounts', user.uid);
         const id = event.id + '_evidence_' + fs.doc(fs.collection(db, 'reviewQueue')).id;
         const ref = fs.doc(db, 'reviewQueue', id);
+        const choice = letUsersJudgeActivity ? activity.value : '';
         const posted = await fs.runTransaction(db, async (tx) => {
           if ((await tx.get(owner)).exists()) return false;
-          tx.set(owner, { reviewId: id, createdAt: fs.serverTimestamp() });
-          tx.set(ref, { ...newReview(fs, event.id, 'evidence'), sourceUrl: url, excerpt });
+          const createdAt = fs.serverTimestamp();
+          tx.set(owner, { reviewId: id, createdAt });
+          if (choice) tx.set(fs.doc(db, 'evidenceRewardOwners', id), { uid: user.uid, eventId: event.id, createdAt });
+          tx.set(ref, {
+            ...newReview(fs, event.id, 'evidence'), sourceUrl: url, excerpt, ...(choice ? { activity: choice } : {}),
+          });
           return true;
         });
         if (request !== verificationRequest) return;
@@ -312,6 +438,16 @@ async function openEvidenceSubmission(event, school) {
     if (request === verificationRequest) feedback.textContent = error.code === 'permission-denied'
       ? '出典の投稿は公開準備中です。' : '出典投稿を読み込めませんでした。';
   }
+}
+
+for (const control of document.querySelectorAll('[data-verification-mode]')) {
+  control.addEventListener('click', () => {
+    verificationMode = control.dataset.verificationMode;
+    for (const item of document.querySelectorAll('[data-verification-mode]')) {
+      item.setAttribute('aria-pressed', String(item === control));
+    }
+    openVerificationList();
+  });
 }
 
 document.querySelector('#close-verification').addEventListener('click', () => verificationDialog.close());

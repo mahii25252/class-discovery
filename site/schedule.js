@@ -150,6 +150,12 @@ function eventStatus(event, now) {
 }
 
 function distinctActivities(event) {
+  const decision = activityDecisions.get(event.id);
+  if (decision) {
+    const school = loadedSchoolCatalog?.byCode.get(event.school_code);
+    const url = evidenceUrl(decision.sourceUrl, event, school) || event.official_url;
+    return decision.activity === 'present' && decision.excerpt ? [{ text: decision.excerpt, url }] : [];
+  }
   const seen = new Set();
   return (event.activities || []).filter(({ text }) => {
     const key = text.normalize('NFKC').replace(/[\s▶▷►▸]+$/u, '');
@@ -202,6 +208,8 @@ function scheduleEventRow(event, now, isExplore = false) {
     ...(event.venue ? ['　' + event.venue] : []),
   ];
   const deadlines = (event.application_windows || []).map(applicationDates).filter(Boolean);
+  const activities = distinctActivities(event);
+  const activityDecision = activityDecisions.get(event.id);
   return element('article', { class: 'schedule-row' }, [
     element('div', { class: 'schedule-row-info' }, [
       element('span', { class: 'category-tag' }, [eventStatuses[status] || '公式案内で要確認']),
@@ -213,10 +221,13 @@ function scheduleEventRow(event, now, isExplore = false) {
       ] : []),
       ...deadlines.map((due) => element('p', { class: 'quiet' }, [due])),
       ...(!deadlines.length && !past ? [element('p', { class: 'quiet' }, ['申込日程は公式案内で確認'])] : []),
-      ...(event.activities?.length ? [
+      activityBadge(event),
+      ...(activities.length ? [
         element('h3', { class: 'evidence-heading' }, ['体験内容']),
-        evidenceItems(distinctActivities(event), 'event-evidence'),
+        evidenceItems(activities, 'event-evidence'),
       ] : []),
+      ...(activityDecision ? linkForSchedule('体験授業の確認元',
+        evidenceUrl(activityDecision.sourceUrl, event, school) || event.official_url) : []),
       ...(event.benefits?.length ? [
         element('h3', { class: 'evidence-heading' }, ['参加特典・対象条件']),
         evidenceItems(event.benefits, 'event-evidence'),
@@ -230,8 +241,10 @@ function scheduleEventRow(event, now, isExplore = false) {
         'secondary compact', () => openEventNote(event, school),
       )] : []),
       ...(!past && status !== 'cancelled' ? tagProposalControl(event) : []),
-      ...(communityAvailable ? [button('正しい情報か確認', 'secondary compact',
-        () => openVerification(event, school, 'event'))] : []),
+      ...(communityAvailable ? [
+        button('体験授業の有無・訂正を提案', 'secondary compact', () => openEvidenceSubmission(event, school)),
+        button('掲載情報を確認', 'secondary compact', () => openVerification(event, school, 'event')),
+      ] : []),
     ]),
   ]);
 }
@@ -281,7 +294,7 @@ function renderSchoolCatalog() {
     ? eventsForPeriod(catalogElements.period.value, today).filter((event) =>
       (!field || communityFields(event).includes(field)) &&
       matches(loadedSchoolCatalog.byCode.get(event.school_code),
-        [event.title, ...(event.activities || []).map((item) => item.text)].join(' ')))
+        [event.title, ...distinctActivities(event).map((item) => item.text)].join(' ')))
     : loadedSchoolCatalog.schools.filter((school) =>
       matches(school) && (!schoolsForField || schoolsForField.has(school.code)));
   catalogElements.status.textContent = rows.length
@@ -328,10 +341,13 @@ function renderExploreEvents() {
       (!kind.value || school?.kind === kind.value) &&
       (!field.value || communityFields(event).includes(field.value)) &&
       (!benefit.value || event.benefits?.some((item) => benefit.value === 'any' || item.kind === benefit.value)) &&
-      (!content.checked || event.activities?.length);
+      (!content.value || (content.value === 'present' && ['present', 'extracted'].includes(activityState(event))) ||
+        (content.value === 'absent' && activityState(event) === 'absent') ||
+        (content.value === 'unknown' && ['unknown', 'unverified'].includes(activityState(event))));
   });
-  if (!past) matching.sort((left, right) => Number(Boolean(right.activities?.length)) - Number(Boolean(left.activities?.length)));
-  const detailed = matching.filter((event) => event.activities?.length).length;
+  const hasProgram = (event) => ['present', 'extracted'].includes(activityState(event));
+  if (!past) matching.sort((left, right) => Number(hasProgram(right)) - Number(hasProgram(left)));
+  const detailed = matching.filter((event) => distinctActivities(event).length).length;
   const label = past ? '過去の案内' : '開催日程';
   document.querySelector('#explore-events-status').textContent = matching.length
     ? `${matching.length.toLocaleString('ja-JP')}件の${label}（体験内容あり ${detailed.toLocaleString('ja-JP')}件）`
@@ -352,9 +368,9 @@ function renderExploreEvents() {
           '開催日　' + formatDate(event.date) + (event.time ? ' ' + event.time : ''),
           ...(school ? ['　' + prefectureName(school.prefecture)] : []),
         ]),
+        activityBadge(event),
         ...applications.slice(0, 2).map((text) => element('span', { class: 'quiet' }, [text])),
         ...previews.filter(Boolean).map((text) => element('span', { class: 'event-preview' }, [text])),
-        ...(!previews.some(Boolean) ? [element('span', { class: 'quiet' }, ['体験内容は未確認'])] : []),
         ...(benefits.length ? [element('span', { class: 'event-benefit-preview' }, [benefits.join('・')])] : []),
         element('span', { class: 'quiet' }, [past ? '開催案内を開く' : '申込・体験の詳細を開く']),
       ]),

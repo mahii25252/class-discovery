@@ -92,18 +92,16 @@ async function loadApprovedEventTags() {
     const { db, fs } = await connectCommunity();
     const currentEvents = new Set([...loadedSchoolCatalog.events, ...loadedSchoolCatalog.pastEvents]
       .map((event) => event.id));
-    const snapshot = await fs.getDocs(fs.collection(db, 'approvedEventTags'));
-    const open = [...document.querySelectorAll('#explore-events details[open]')].map((card) => card.dataset.eventId);
+    const [snapshot] = await Promise.all([
+      fs.getDocs(fs.collection(db, 'approvedEventTags')),
+      loadActivityDecisions(db, fs),
+    ]);
     approvedEventTags.clear();
     for (const row of snapshot.docs) {
       if (currentEvents.has(row.id)) approvedEventTags.set(row.id, Object.keys(eventFields)
         .filter((field) => Array.isArray(row.data().fields) && row.data().fields.includes(field)));
     }
-    renderSchoolCatalog();
-    renderExploreEvents();
-    for (const card of document.querySelectorAll('#explore-events details')) {
-      card.open = open.includes(card.dataset.eventId);
-    }
+    refreshReviewedCards();
   } catch {
     notify('みんなが付けた分野タグを読み込めませんでした。');
   }
@@ -203,11 +201,17 @@ async function openTagRanking() {
   }
 }
 
+async function addContributionPoints(tx, db, fs, uid, submittedAt, amount) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('class-discovery-tag:' + uid));
+  const alias = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 24);
+  for (const period of Object.values(tagRankingPeriods(submittedAt))) {
+    tx.set(fs.doc(db, 'tagRankings', period, 'scores', alias), { points: fs.increment(amount) }, { merge: true });
+  }
+}
+
 async function reviewTagProposal(entry, decision) {
   const { db, fs } = await connectCommunity();
   const original = entry.data();
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('class-discovery-tag:' + original.uid));
-  const alias = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 24);
   const voting = await reviewVotingEnabled(db, fs);
   const outcome = await fs.runTransaction(db, async (transaction) => {
     const proposal = await transaction.get(entry.ref);
@@ -223,10 +227,7 @@ async function reviewTagProposal(entry, decision) {
       } else {
         transaction.set(eventTags, { fields: [...existing, original.field] });
         if (review?.exists()) transaction.update(queue, { state: 'verified', updatedAt: fs.serverTimestamp() });
-        for (const period of Object.values(tagRankingPeriods(original.createdAt.toDate()))) {
-          transaction.set(fs.doc(db, 'tagRankings', period, 'scores', alias),
-            { points: fs.increment(1) }, { merge: true });
-        }
+        await addContributionPoints(transaction, db, fs, original.uid, original.createdAt.toDate(), 1);
       }
     }
     if (decision === 'rejected' && review?.data()?.state === 'open') {

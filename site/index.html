@@ -28,7 +28,7 @@
         <a href="#notes" data-page="notes">見学メモ<span class="nav-count" id="nav-count" hidden></span></a>
         <a href="#request" data-page="request">掲載リクエスト</a>
         <a href="#review" data-page="review">情報を確認</a>
-        <a href="#ranking" data-page="ranking">タグ貢献ランキング</a>
+        <a href="#ranking" data-page="ranking">貢献ランキング</a>
       </nav>
     </div>
   </header>
@@ -78,8 +78,13 @@
           <label for="explore-benefit">参加特典
             <select id="explore-benefit"><option value="">指定なし</option></select>
           </label>
-          <label class="filter-check" for="explore-content">
-            <input id="explore-content" type="checkbox">体験内容が分かる回のみ
+          <label for="explore-content">体験授業の有無
+            <select id="explore-content">
+              <option value="">すべて</option>
+              <option value="present">体験あり・内容掲載あり</option>
+              <option value="absent">なし（確認済み）</option>
+              <option value="unknown">未確認・案内に記載なし</option>
+            </select>
           </label>
         </div>
         <div class="card-grid explore-events" id="explore-events"></div>
@@ -136,9 +141,13 @@
     <section class="view inner-view" id="review-view" aria-labelledby="review-title" hidden>
       <header class="view-heading">
         <h1 id="review-title">みんなで情報を確認</h1>
-        <p>学校の公式案内と掲載内容を見比べ、正しいか投票できます。</p>
+        <p>公式案内を見て、体験授業の有無や、すでに載っている内容を確認できます。</p>
       </header>
-      <section class="panel community-panel" aria-label="確認待ちの情報">
+      <section class="panel community-panel" aria-label="開催回の確認">
+        <div class="filters verification-tabs" role="group" aria-label="確認する情報">
+          <button type="button" class="filter" data-verification-mode="submissions" aria-pressed="true">みんなの提案</button>
+          <button type="button" class="filter" data-verification-mode="unverified" aria-pressed="false">体験授業を確認する</button>
+        </div>
         <p class="quiet" id="verification-status" aria-live="polite"></p>
         <div id="verification-list"></div>
       </section>
@@ -146,8 +155,9 @@
 
     <section class="view inner-view" id="ranking-view" aria-labelledby="ranking-title" hidden>
       <header class="view-heading">
-        <h1 id="ranking-title">タグ貢献ランキング</h1>
-        <p>オープンキャンパスの分野タグを提案し、採用されるごとに1ポイント。採用後、提案した日付のランキングに反映します。</p>
+        <h1 id="ranking-title">貢献ランキング</h1>
+        <p>採用された体験授業の「あり・なし」は2ポイント、分野タグは1ポイント。ポイントは提案した日で集計します。</p>
+        <p>投票と「公式案内では確認できない」の報告は0ポイントです。</p>
       </header>
       <section class="panel community-panel" aria-label="ランキング">
         <div id="community-account" class="filters"></div>

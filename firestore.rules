@@ -41,11 +41,24 @@ service cloud.firestore {
       return data.field == 'evidence';
     }
 
+    function activityChoice(choice) {
+      return choice in ['present', 'absent', 'unknown'];
+    }
+
+    function rewardOwner(id) {
+      return /databases/$(database)/documents/evidenceRewardOwners/$(id);
+    }
+
+    function reviewItem(id) {
+      return /databases/$(database)/documents/reviewQueue/$(id);
+    }
+
     function validEvidence(data, id) {
       return id.matches(data.eventId + '_evidence_[A-Za-z0-9]{20}')
         && data.sourceUrl is string && data.sourceUrl.size() <= 400
         && data.excerpt is string && data.excerpt.size() <= 280
         && (data.sourceUrl.size() > 0 || data.excerpt.size() >= 8)
+        && (!data.keys().hasAny(['activity']) || activityChoice(data.activity))
         && (data.sourceUrl == '' || data.sourceUrl.matches('https://[A-Za-z0-9.-]+/[^@ ]*')
             && !data.sourceUrl.matches('.*[?&](token|key|email|session|password)=.*'))
         && !data.excerpt.matches('(?is).*(@|https?://|[0-9]{2,4}-[0-9]{2,4}-[0-9]{4}).*');
@@ -56,7 +69,7 @@ service cloud.firestore {
       return data.eventId is string && data.eventId.matches('[0-9a-f]{20}')
         && data.correct is int && data.incorrect is int
         && (isEvidence(data)
-          ? data.keys().hasOnly(common.concat(['sourceUrl', 'excerpt'])) && validEvidence(data, id)
+          ? data.keys().hasOnly(common.concat(['sourceUrl', 'excerpt', 'activity'])) && validEvidence(data, id)
           : data.keys().hasOnly(common) && (data.field == 'event' || fieldAllowed(data.field))
             && id == data.eventId + '_' + data.field);
     }
@@ -73,6 +86,7 @@ service cloud.firestore {
       return data.field == 'event'
         || (isEvidence(data)
           ? !exists(evidenceOwner(data.eventId)) && getAfter(evidenceOwner(data.eventId)).data.reviewId == id
+            && (!data.keys().hasAny(['activity']) || getAfter(rewardOwner(id)).data.uid == request.auth.uid)
           : getAfter(ownProposal(data)).data.status == 'pending');
     }
 
@@ -125,7 +139,7 @@ service cloud.firestore {
     }
 
     match /evidenceReviewConfig/{id} {
-      allow get: if id == 'availability';
+      allow get: if id in ['availability', 'activity'];
     }
 
     match /evidenceReviewOwners/{eventId}/accounts/{uid} {
@@ -136,6 +150,44 @@ service cloud.firestore {
         && request.resource.data.reviewId.matches(eventId + '_evidence_[A-Za-z0-9]{20}')
         && !exists(/databases/$(database)/documents/reviewQueue/$(request.resource.data.reviewId))
         && existsAfter(/databases/$(database)/documents/reviewQueue/$(request.resource.data.reviewId));
+    }
+
+    match /evidenceRewardOwners/{id} {
+      allow get: if moderator() || (googleUser() && resource.data.uid == request.auth.uid);
+      allow create: if googleUser()
+        && request.resource.data.keys().hasOnly(['uid', 'eventId', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && !exists(reviewItem(id))
+        && getAfter(reviewItem(id)).data.eventId == request.resource.data.eventId
+        && getAfter(reviewItem(id)).data.field == 'evidence'
+        && getAfter(evidenceOwner(request.resource.data.eventId)).data.reviewId == id;
+    }
+
+    match /evidenceAwards/{id} {
+      allow get: if moderator();
+      allow create: if moderator()
+        && request.resource.data.keys().hasOnly(['points', 'awardedAt'])
+        && request.resource.data.points == 2
+        && request.resource.data.awardedAt == request.time
+        && exists(rewardOwner(id))
+        && getAfter(reviewItem(id)).data.state == 'verified'
+        && getAfter(reviewItem(id)).data.activity in ['present', 'absent'];
+    }
+
+    function decisionMatchesReview(eventId, data) {
+      let review = getAfter(reviewItem(data.reviewId)).data;
+      return data.keys().hasOnly(['reviewId', 'activity', 'sourceUrl', 'excerpt', 'updatedAt'])
+        && data.updatedAt == request.time
+        && review.eventId == eventId && review.field == 'evidence' && review.state == 'verified'
+        && activityChoice(data.activity) && data.activity == review.activity
+        && data.sourceUrl == review.sourceUrl && data.excerpt == review.excerpt;
+    }
+
+    match /activityDecisions/{eventId} {
+      allow read: if true;
+      allow create, update: if moderator() && decisionMatchesReview(eventId, request.resource.data);
+      allow delete: if moderator();
     }
 
     match /approvedEventTags/{eventId} {
