@@ -115,7 +115,7 @@ function renderNav(page = getPage()) {
     if (nav.dataset.page === page) nav.setAttribute('aria-current', 'page');
     else nav.removeAttribute('aria-current');
   }
-  const count = Object.keys(state.notes).filter((id) => catalog.has(id)).length;
+  const count = Object.keys(state.notes).filter((id) => noteCard(id)).length;
   const bubble = document.querySelector('#nav-count');
   bubble.hidden = !count;
   bubble.textContent = count ? String(count) : '';
@@ -233,16 +233,8 @@ function openCard(card, opener) {
         ]),
       ] : []),
       element('div', { class: 'detail-actions' }, [
-        button(state.notes[card.id] ? 'この授業のメモを開く' : '見学メモに追加する', 'primary', () => {
-          if (!state.notes[card.id]) {
-            state.notes[card.id] = { before: '', during: '', after: '' };
-            storeState('見学メモに追加しました');
-          }
-          activeNote = card.id;
-          dialog.close('navigate');
-          if (getPage() === 'notes') renderNotes();
-          else location.hash = 'notes';
-        }),
+        button(state.notes[card.id] ? 'この授業のメモを開く' : '見学メモに追加する', 'primary',
+          () => openNote(card)),
       ]),
     ]),
   );
@@ -279,15 +271,39 @@ function emptyState(title, body, action) {
   return message;
 }
 
+function noteCard(id) {
+  return catalog.get(id) || state.notes[id]?.eventCard;
+}
+
+function openNote(card, eventCard) {
+  if (!state.notes[card.id]) {
+    state.notes[card.id] = { before: '', during: '', after: '',
+      ...(eventCard ? { eventCard } : {}) };
+    storeState('見学メモに追加しました');
+  }
+  activeNote = card.id;
+  if (dialog.open) dialog.close('navigate');
+  if (getPage() === 'notes') renderNotes();
+  else location.hash = 'notes';
+}
+
+function openEventNote(event, school) {
+  const card = {
+    id: 'event-' + event.id, school: school.name, title: event.activities?.[0]?.text || event.title,
+    event: event.title, eventDate: event.date,
+  };
+  openNote(card, card);
+}
+
 function renderNotes() {
-  const saved = Object.keys(state.notes).filter((id) => catalog.has(id));
+  const saved = Object.keys(state.notes).filter((id) => noteCard(id));
   if (saved.length === 0) {
     noteLayout.replaceChildren(emptyState('気になる授業を保存しよう', 'カードを開くと、見学メモに追加できます。', link('授業を探す', '#explore')));
     return;
   }
   if (!saved.includes(activeNote)) activeNote = saved[0];
   const selectors = saved.map((id) => {
-    const card = catalog.get(id);
+    const card = noteCard(id);
     const item = element('button', {
       type: 'button',
       class: 'note-selector',
@@ -305,7 +321,7 @@ function renderNotes() {
     return item;
   });
 
-  const card = catalog.get(activeNote);
+  const card = noteCard(activeNote);
   const record = state.notes[activeNote];
   const editFields = fields.map(({ key, label, placeholder }) => {
     const id = 'note-' + key;
@@ -332,7 +348,9 @@ function renderNotes() {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const data = new FormData(form);
-    state.notes[card.id] = Object.fromEntries(fields.map(({ key }) => [key, String(data.get(key)).trim()]));
+    state.notes[card.id] = {
+      ...record, ...Object.fromEntries(fields.map(({ key }) => [key, String(data.get(key)).trim()])),
+    };
     storeState('見学メモを保存しました');
     renderNotes();
     noteLayout.querySelector('[type="submit"]').focus();
@@ -351,7 +369,7 @@ function renderNotes() {
       element('section', { class: 'compare panel', 'aria-labelledby': 'compare-title' }, [
         element('h2', { id: 'compare-title' }, ['見学メモを比べる']),
         element('div', { class: 'comparison-grid' }, saved.map((id) => {
-          const item = catalog.get(id);
+          const item = noteCard(id);
           return element('article', { class: 'comparison-item' }, [
             element('h3', {}, [item.school]),
             element('p', { class: 'quiet' }, [item.title]),

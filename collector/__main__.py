@@ -24,6 +24,7 @@ JAPAN = ZoneInfo("Asia/Tokyo")
 SHARDS = 12
 EXTRACTOR_REVISION = 3
 FRESH_FOR_HOURS = 36
+ARCHIVE_DAYS = 365
 DEFAULT_TITLE = {"high_school": "オープンスクール", "secondary_school": "オープンスクール"}
 EVENT_DATE_LABEL = re.compile(r"開催(?:日|日時)|実施(?:日|日時)")
 DEFAULT_EVENT_CONTEXT = "公式のオープンキャンパス・学校見学案内"
@@ -280,12 +281,26 @@ def published_status(event, record, now):
     return {**event, "status": status, "stale": stale, "checked_at": record["checked_at"]}
 
 
+def archived_events(previous, current, today):
+    earliest = (today - timedelta(days=ARCHIVE_DAYS)).isoformat()
+    today = today.isoformat()
+    by_id = {}
+    for event in (*previous, *current):
+        if earliest <= event["date"] < today:
+            latest = by_id.get(event["id"])
+            if latest and latest.get("checked_at", "") >= event.get("checked_at", ""):
+                continue
+            by_id[event["id"]] = {**event, "registration_url": None}
+    return sorted(by_id.values(), key=lambda e: e["date"], reverse=True)
+
+
 def publish(root, roster, source_map, states, now, homepages):
     research = read_json(root / "school-research.json", {})
     current_day = now.date().isoformat()
     schools = []
     events = []
     homepage_count = 0
+    found_past = []
     for school in roster["schools"]:
         code = school["code"]
         registered = source_map.get(code)
@@ -306,10 +321,9 @@ def publish(root, roster, source_map, states, now, homepages):
             "source_urls": [source["url"] for source in registered or []],
         })
         if checked:
-            events.extend(
-                published_status(event, record, now)
-                for event in record.get("events", []) if event["date"] >= current_day
-            )
+            for event in record.get("events", []):
+                published = published_status(event, record, now)
+                (events if event["date"] >= current_day else found_past).append(published)
     attributions = []
     if any(school.get("homepage_license") == "CC BY-SA 4.0" for school in schools):
         attributions.append({
@@ -319,15 +333,20 @@ def publish(root, roster, source_map, states, now, homepages):
     write_json(root / "schools.json", {
         "generated_at": timestamp(now), "homepage_attributions": attributions, "schools": schools,
     })
+    previous = read_json(root / "events.json", {})
+    past_events = archived_events(
+        previous.get("past_events", []), previous.get("events", []) + found_past, now.date(),
+    )
     write_json(root / "events.json", {
         "generated_at": timestamp(now),
+        "past_events": past_events,
         "events": sorted(events, key=lambda e: (e["date"], e["school_code"], e["time"] or "", e["id"])),
     })
     stats = Counter(school["collection_status"] for school in schools)
     manifest = {
         "schema_version": 1, "generated_at": timestamp(now),
         "school_count": len(schools), "homepage_count": homepage_count,
-        "event_count": len(events), "coverage": dict(stats),
+        "event_count": len(events), "past_event_count": len(past_events), "coverage": dict(stats),
         "roster_source_as_of": roster["source_as_of"], "roster_source_urls": roster["source_urls"],
     }
     if research:

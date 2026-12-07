@@ -5,7 +5,7 @@ import unittest
 from urllib.error import HTTPError
 from unittest.mock import patch
 
-from collector.__main__ import JAPAN, collect_school, event_records, model_selection, published_status, shard_for
+from collector.__main__ import JAPAN, archived_events, collect_school, event_records, model_selection, published_status, shard_for
 from collector.registry import parse_csv
 from collector.sources import PublicHTML, collect_page, date_spans
 from collector.transport import Sarashina, SourceError, check_destination
@@ -37,6 +37,16 @@ class FakeModel:
 
 
 class CollectorTests(unittest.TestCase):
+    def test_archive_preserves_recent_announcements_and_hides_registration(self):
+        saved = {"id": "one", "date": "2026-12-05", "checked_at": "2026-12-05T09:00:00+09:00",
+                 "status": "open", "registration_url": "https://school.example/form"}
+        cancelled = {**saved, "checked_at": "2026-12-05T10:00:00+09:00", "status": "cancelled"}
+        candidates = [cancelled, {**saved, "id": "today", "date": "2026-12-07"},
+                      {**saved, "id": "old", "date": "2025-12-01"}]
+        result = archived_events([saved], candidates, date(2026, 12, 7))
+        self.assertEqual(result, [{**cancelled, "registration_url": None}])
+        self.assertEqual(saved["registration_url"], "https://school.example/form")
+
     def test_roster_excludes_closed_and_unrelated_schools(self):
         text = io.StringIO()
         wr = csv.writer(text)

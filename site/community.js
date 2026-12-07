@@ -90,7 +90,8 @@ async function loadApprovedEventTags() {
   if (!communityAvailable || !loadedSchoolCatalog) return;
   try {
     const { db, fs } = await connectCommunity();
-    const currentEvents = new Set(loadedSchoolCatalog.events.map((event) => event.id));
+    const currentEvents = new Set([...loadedSchoolCatalog.events, ...loadedSchoolCatalog.pastEvents]
+      .map((event) => event.id));
     const snapshot = await fs.getDocs(fs.collection(db, 'approvedEventTags'));
     const open = [...document.querySelectorAll('#explore-events details[open]')].map((card) => card.dataset.eventId);
     approvedEventTags.clear();

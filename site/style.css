@@ -356,7 +356,7 @@ dialog::backdrop { background: #1e163767; backdrop-filter: blur(3px); }
 .explore-event summary strong, .explore-event summary time, .explore-event summary .quiet { display: block; margin-top: 6px; }
 .explore-event .schedule-row { margin-top: 10px; padding-bottom: 0; }
 
-.event-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.event-filters { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); align-items: end; }
 .event-filters .filter-check { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
 .event-filters .filter-check input { width: auto; margin: 0; }
 .event-preview, .event-benefit-preview { display: block; margin-top: 8px; line-height: 1.5; font-size: .9rem; }
@@ -414,4 +414,12 @@ dialog::backdrop { background: #1e163767; backdrop-filter: blur(3px); }
 
 .tag-review-entry .filters {
   margin-top: .6rem;
+}
+
+.example-catalog > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.example-catalog > .catalog-toolbar {
+  margin-top: 1rem;
 }

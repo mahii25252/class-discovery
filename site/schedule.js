@@ -2,6 +2,7 @@ const catalogPageSize = 24;
 const catalogElements = {
   query: document.querySelector('#catalog-query'),
   region: document.querySelector('#catalog-region'),
+  period: document.querySelector('#catalog-period'),
   kind: document.querySelector('#catalog-kind'),
   field: document.querySelector('#catalog-field'),
   status: document.querySelector('#catalog-status'),
@@ -11,6 +12,8 @@ const catalogElements = {
   attribution: document.querySelector('#catalog-attribution'),
 };
 const exploreFilters = {
+  region: document.querySelector('#explore-region'),
+  period: document.querySelector('#explore-period'),
   kind: document.querySelector('#explore-kind'),
   field: document.querySelector('#explore-field'),
   benefit: document.querySelector('#explore-benefit'),
@@ -37,6 +40,7 @@ const eventStatuses = {
   scheduled: '開催予定',
   closed: '受付終了',
   cancelled: '中止',
+  archive: '過去の案内',
   needs_review: '公式案内で要確認',
 };
 let loadedSchoolCatalog;
@@ -63,7 +67,11 @@ async function catalogJson(name) {
 }
 
 async function loadSchoolCatalog() {
-  if (loadedSchoolCatalog) return renderSchoolCatalog();
+  if (loadedSchoolCatalog) {
+    renderSchoolCatalog();
+    renderExploreEvents();
+    return;
+  }
   if (catalogFetch) return;
 
   if (catalogElements.kind.options.length === 1) {
@@ -81,11 +89,13 @@ async function loadSchoolCatalog() {
     const [manifest, directory, calendar] = await catalogFetch;
     const schools = directory.schools;
     const byCode = new Map(schools.map((school) => [school.code, school]));
-    loadedSchoolCatalog = { schools, byCode, events: calendar.events };
+    loadedSchoolCatalog = { schools, byCode, events: calendar.events, pastEvents: calendar.past_events || [] };
     for (const [code, name] of [...new Map(schools.map((school) =>
       [school.prefecture_code, prefectureName(school.prefecture)],
     ))].sort(([left], [right]) => left.localeCompare(right))) {
-      catalogElements.region.append(element('option', { value: code }, [name]));
+      for (const control of [catalogElements.region, exploreFilters.region]) {
+        control.append(element('option', { value: code }, [name]));
+      }
     }
     const checked = new Date(manifest.generated_at);
     const updateTime = new Intl.DateTimeFormat('ja-JP', {
@@ -119,6 +129,8 @@ function linkForSchedule(label, value) {
 }
 
 function eventStatus(event, now) {
+  if (event.status === 'cancelled') return 'cancelled';
+  if (event.date < japanDate(now)) return 'archive';
   if (event.status !== 'open') return event.status;
   const deadlines = (event.application_windows || []).map((item) => item.deadline);
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
@@ -146,6 +158,7 @@ function evidenceItems(entries, className) {
 function scheduleEventRow(event, now) {
   const school = loadedSchoolCatalog.byCode.get(event.school_code);
   const status = eventStatus(event, now);
+  const past = event.date < japanDate(now);
   const details = [
     element('time', { datetime: event.date }, [formatDate(event.date)]),
     ...(event.time ? ['　' + event.time] : []),
@@ -160,7 +173,7 @@ function scheduleEventRow(event, now) {
     element('div', { class: 'schedule-row-info' }, [
       element('span', { class: 'category-tag' }, [eventStatuses[status] || '公式案内で要確認']),
       element('h2', {}, [event.title]),
-      element('p', { class: 'muted' }, [school?.name || event.school_code]),
+      element('p', { class: 'muted' }, [school ? school.name + '（' + prefectureName(school.prefecture) + '）' : event.school_code]),
       element('p', {}, details),
       ...(communityAvailable && communityFields(event).length ? [
         element('p', { class: 'quiet' }, [communityFields(event).map((field) => eventFields[field]).join('・')]),
@@ -178,7 +191,11 @@ function scheduleEventRow(event, now) {
     element('div', { class: 'schedule-actions' }, [
       ...linkForSchedule('公式案内', event.official_url),
       ...(status === 'open' ? linkForSchedule('申込ページ', event.registration_url) : []),
-      ...(status !== 'cancelled' ? tagProposalControl(event) : []),
+      ...(school && status !== 'cancelled' ? [button(
+        state.notes['event-' + event.id] ? '見学メモを開く' : '見学メモに追加',
+        'secondary compact', () => openEventNote(event, school),
+      )] : []),
+      ...(!past && status !== 'cancelled' ? tagProposalControl(event) : []),
     ]),
   ]);
 }
@@ -199,6 +216,14 @@ function schoolDirectoryRow(school) {
   ]);
 }
 
+function eventsForPeriod(period, today) {
+  const { events, pastEvents } = loadedSchoolCatalog;
+  if (period === 'past') {
+    return [...events.filter((event) => event.date < today).reverse(), ...pastEvents];
+  }
+  return events.filter((event) => event.date >= today);
+}
+
 function renderSchoolCatalog() {
   if (!loadedSchoolCatalog) return;
   const query = compactSchoolQuery(catalogElements.query.value);
@@ -211,19 +236,21 @@ function renderSchoolCatalog() {
     (!prefecture || school.prefecture_code === prefecture) &&
     (!query || compactSchoolQuery([school.name, school.address, title].join(' ')).includes(query));
   const showingEvents = catalogMode === 'events';
+  catalogElements.period.closest('label').hidden = !showingEvents;
   const schoolsForField = field && !showingEvents
     ? new Set(loadedSchoolCatalog.events.filter((event) =>
       event.date >= today && communityFields(event).includes(field)).map((event) => event.school_code))
     : null;
   const rows = showingEvents
-    ? loadedSchoolCatalog.events.filter((event) =>
-      event.date >= today && (!field || communityFields(event).includes(field)) &&
+    ? eventsForPeriod(catalogElements.period.value, today).filter((event) =>
+      (!field || communityFields(event).includes(field)) &&
       matches(loadedSchoolCatalog.byCode.get(event.school_code),
         [event.title, ...(event.activities || []).map((item) => item.text)].join(' ')))
     : loadedSchoolCatalog.schools.filter((school) =>
       matches(school) && (!schoolsForField || schoolsForField.has(school.code)));
   catalogElements.status.textContent = rows.length
-    ? `${rows.length.toLocaleString('ja-JP')}${showingEvents ? '件の開催日程' : '校'}`
+    ? `${rows.length.toLocaleString('ja-JP')}${showingEvents
+      ? (catalogElements.period.value === 'past' ? '件の過去の案内' : '件の開催日程') : '校'}`
     : showingEvents ? '条件に合う開催日程はありません。' : '条件に合う学校はありません。';
   const visible = rows.slice(0, catalogLimit);
   catalogElements.results.replaceChildren(...visible.map((row) =>
@@ -241,7 +268,7 @@ for (const control of document.querySelectorAll('[data-catalog-mode]')) {
     renderSchoolCatalog();
   });
 }
-for (const control of [catalogElements.query, catalogElements.region, catalogElements.kind, catalogElements.field]) {
+for (const control of [catalogElements.query, catalogElements.region, catalogElements.kind, catalogElements.field, catalogElements.period]) {
   control.addEventListener('input', () => {
     catalogLimit = catalogPageSize;
     renderSchoolCatalog();
@@ -256,20 +283,24 @@ function renderExploreEvents() {
   if (!loadedSchoolCatalog) return;
   const now = new Date();
   const today = japanDate(now);
-  const kind = exploreFilters.kind.value;
-  const field = exploreFilters.field.value;
-  const benefit = exploreFilters.benefit.value;
-  const upcoming = loadedSchoolCatalog.events.filter((event) =>
-    event.date >= today && event.status !== 'cancelled' &&
-    (!kind || loadedSchoolCatalog.byCode.get(event.school_code)?.kind === kind) &&
-    (!field || communityFields(event).includes(field)) &&
-    (!benefit || event.benefits?.some((item) => benefit === 'any' || item.kind === benefit)) &&
-    (!exploreFilters.content.checked || event.activities?.length));
-  const detailed = upcoming.filter((event) => event.activities?.length).length;
-  document.querySelector('#explore-events-status').textContent = upcoming.length
-    ? `${upcoming.length.toLocaleString('ja-JP')}件の開催日程（体験内容あり ${detailed.toLocaleString('ja-JP')}件）`
-    : '条件に合う開催日程はありません。';
-  document.querySelector('#explore-events').replaceChildren(...upcoming.slice(0, exploreEventLimit).map((event) => {
+  const { kind, field, benefit, region, period, content } = exploreFilters;
+  const past = period.value === 'past';
+  const matching = eventsForPeriod(period.value, today).filter((event) => {
+    const school = loadedSchoolCatalog.byCode.get(event.school_code);
+    return (past || event.status !== 'cancelled') &&
+      (!region.value || school?.prefecture_code === region.value) &&
+      (!kind.value || school?.kind === kind.value) &&
+      (!field.value || communityFields(event).includes(field.value)) &&
+      (!benefit.value || event.benefits?.some((item) => benefit.value === 'any' || item.kind === benefit.value)) &&
+      (!content.checked || event.activities?.length);
+  });
+  if (!past) matching.sort((left, right) => Number(Boolean(right.activities?.length)) - Number(Boolean(left.activities?.length)));
+  const detailed = matching.filter((event) => event.activities?.length).length;
+  const label = past ? '過去の案内' : '開催日程';
+  document.querySelector('#explore-events-status').textContent = matching.length
+    ? `${matching.length.toLocaleString('ja-JP')}件の${label}（体験内容あり ${detailed.toLocaleString('ja-JP')}件）`
+    : `条件に合う${label}はありません。`;
+  document.querySelector('#explore-events').replaceChildren(...matching.slice(0, exploreEventLimit).map((event) => {
     const school = loadedSchoolCatalog.byCode.get(event.school_code);
     const title = (school ? event.title.replaceAll(school.name, '').trim() : event.title) || 'オープンキャンパス';
     const status = eventStatuses[eventStatus(event, now)] || '公式案内で要確認';
@@ -280,15 +311,18 @@ function renderExploreEvents() {
       element('summary', {}, [
         element('span', { class: 'category-tag' }, [status]),
         element('strong', {}, [title]),
-        element('time', { datetime: event.date }, [formatDate(event.date)]),
+        element('time', { datetime: event.date }, [
+          formatDate(event.date), ...(school ? ['　' + prefectureName(school.prefecture)] : []),
+        ]),
         ...previews.filter(Boolean).map((text) => element('span', { class: 'event-preview' }, [text])),
+        ...(!previews.some(Boolean) ? [element('span', { class: 'quiet' }, ['体験内容は未確認'])] : []),
         ...(benefits.length ? [element('span', { class: 'event-benefit-preview' }, [benefits.join('・')])] : []),
-        element('span', { class: 'quiet' }, ['学校名と申込情報を開く']),
+        element('span', { class: 'quiet' }, [past ? '学校名と開催案内を開く' : '学校名と申込情報を開く']),
       ]),
       scheduleEventRow(event, now),
     ]);
   }));
-  document.querySelector('#explore-events-more').hidden = upcoming.length <= exploreEventLimit;
+  document.querySelector('#explore-events-more').hidden = matching.length <= exploreEventLimit;
 }
 
 document.querySelector('#explore-events-more').addEventListener('click', () => {

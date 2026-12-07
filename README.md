@@ -117,3 +117,7 @@ Firebase 未設定の間は既存の分野フィルターが使えます。設�
 `Auto-approve volunteer field tags` は、公開カタログにある開催回ごとの公式引用を確認し、提案の分野と一致した場合に採用します。中止・終了済み・情報が古い回や、学校名・イベント名にしか分野の手がかりがない提案は審査待ちに残ります。集計とタグ掲載は手動承認と同じデータにまとめて書き込みます。
 
 GitHub Actions からは Google Cloud の Workload Identity Federation を使います。Firestore 用のサービスアカウントに `roles/datastore.user`、GitHub のフェデレーション主体にそのアカウントの `roles/iam.workloadIdentityUser` を付与し、OIDC プロバイダー条件は当リポジトリの数値 ID・main・`.github/workflows/approve-event-tags.yml` に限定します。リポジトリ変数 `TAG_REVIEW_WIF_PROVIDER`、`TAG_REVIEW_SERVICE_ACCOUNT`、`TAG_REVIEW_FIREBASE_PROJECT` を設定すると、毎時と手動実行で審査します。
+
+### 過去の開催案内
+
+公式情報から収集済みの日程は、日本時間で日付を過ぎてから最長365日間、過去の案内として表示します。表示するのは当時の開催案内です。申し込みリンクは終了した日程に出しません。

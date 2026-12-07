@@ -49,28 +49,24 @@
         </div>
       </section>
 
-      <section class="catalog" aria-labelledby="catalog-title">
-        <div class="section-top">
-          <div>
-            <h2 id="catalog-title">どの授業をやってみたい？</h2>
-            <p>授業名や学校名より先に、体験の中身を見比べられます。</p>
-          </div>
-        </div>
-        <div class="catalog-toolbar">
-          <div class="filters" id="filters" role="group" aria-label="分野で絞る"></div>
-          <p id="result-count" class="result-count" aria-live="polite"></p>
-        </div>
-        <div class="card-grid" id="card-grid"></div>
-      </section>
       <section class="catalog" aria-labelledby="explore-events-title">
         <div class="section-top">
           <div>
-            <h2 id="explore-events-title">これから開催される体験・見学</h2>
+            <h2 id="explore-events-title">全国の体験授業・学校見学</h2>
             <p id="explore-events-status" aria-live="polite">日程を読み込んでいます。</p>
           </div>
-          <a class="text-link" href="#schedule">学校名・都道府県で絞る</a>
+          <a class="text-link" href="#schedule">学校名から探す</a>
         </div>
         <div class="schedule-filters event-filters" aria-label="体験・見学の絞り込み">
+          <label for="explore-period">時期
+            <select id="explore-period">
+              <option value="upcoming">開催予定</option>
+              <option value="past">過去の案内</option>
+            </select>
+          </label>
+          <label for="explore-region">都道府県
+            <select id="explore-region"><option value="">全国</option></select>
+          </label>
           <label for="explore-kind">学校種
             <select id="explore-kind"><option value="">すべて</option></select>
           </label>
@@ -87,6 +83,14 @@
         <div class="card-grid explore-events" id="explore-events"></div>
         <button class="button secondary" id="explore-events-more" type="button" hidden>もっと見る</button>
       </section>
+      <details class="catalog example-catalog">
+        <summary>岡山の体験授業の例を見る</summary>
+        <div class="catalog-toolbar">
+          <div class="filters" id="filters" role="group" aria-label="分野で絞る"></div>
+          <p id="result-count" class="result-count" aria-live="polite"></p>
+        </div>
+        <div class="card-grid" id="card-grid"></div>
+      </details>
     </div>
 
     <section class="view inner-view" id="schedule-view" aria-labelledby="schedule-title" hidden>
@@ -108,6 +112,12 @@
           </label>
           <label for="catalog-kind">学校種
             <select id="catalog-kind"><option value="">すべて</option></select>
+          </label>
+          <label for="catalog-period">時期
+            <select id="catalog-period">
+              <option value="upcoming">開催予定</option>
+              <option value="past">過去の案内</option>
+            </select>
           </label>
           <label for="catalog-field">分野
             <select id="catalog-field"><option value="">すべて</option></select>
