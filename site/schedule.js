@@ -148,6 +148,16 @@ function eventStatus(event, now) {
   return 'open';
 }
 
+function distinctActivities(event) {
+  const seen = new Set();
+  return (event.activities || []).filter(({ text }) => {
+    const key = text.normalize('NFKC').replace(/[\s▶▷►▸]+$/u, '');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function evidenceItems(entries, className) {
   return element('ul', { class: className }, entries.map((item) =>
     element('li', {}, [
@@ -204,7 +214,7 @@ function scheduleEventRow(event, now, isExplore = false) {
       ...(!deadlines.length && !past ? [element('p', { class: 'quiet' }, ['申込日程は公式案内で確認'])] : []),
       ...(event.activities?.length ? [
         element('h3', { class: 'evidence-heading' }, ['体験内容']),
-        evidenceItems(event.activities, 'event-evidence'),
+        evidenceItems(distinctActivities(event), 'event-evidence'),
       ] : []),
       ...(event.benefits?.length ? [
         element('h3', { class: 'evidence-heading' }, ['参加特典・対象条件']),
@@ -327,8 +337,8 @@ function renderExploreEvents() {
     const school = loadedSchoolCatalog.byCode.get(event.school_code);
     const title = eventTitle(event, school);
     const status = eventStatuses[eventStatus(event, now)] || '公式案内で要確認';
-    const previews = event.activities?.slice(0, 2).map((item) =>
-      school ? item.text.replaceAll(school.name, '').trim() : item.text) || [];
+    const previews = distinctActivities(event).slice(0, 2).map((item) =>
+      school ? item.text.replaceAll(school.name, '').trim() : item.text);
     const benefits = [...new Set(event.benefits?.map((item) => benefitKinds[item.kind]) || [])];
     const applications = (event.application_windows || []).map(applicationDates).filter(Boolean);
     return element('details', { class: 'explore-event panel', 'data-event-id': event.id }, [
