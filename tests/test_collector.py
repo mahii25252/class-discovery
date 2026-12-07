@@ -183,3 +183,54 @@ class CollectorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PublishedRowsTests(unittest.TestCase):
+    def test_table_attaches_program_and_application_window_to_the_same_row(self):
+        rows = candidates("""
+          <h1>オープンキャンパス</h1>
+          <table>
+            <thead><tr><th>開催日</th><th>時間</th><th>開催名</th><th>体験内容</th><th>申込期間</th></tr></thead>
+            <tbody>
+              <tr><td>2027年1月16日</td><td>10:00〜11:30</td><td>ゲーム制作体験</td>
+                <td>ロボット操作</td><td>12月21日 09:00〜1月13日 18:00</td></tr>
+              <tr><td>2027年1月23日</td><td>14:00〜15:30</td><td>パスタ体験講座</td>
+                <td>生地のこね方実習</td><td>1月10日〜1月20日</td></tr>
+            </tbody>
+          </table>
+        """)
+        self.assertEqual([row["date"] for row in rows], ["2027-01-16", "2027-01-23"])
+        self.assertEqual(rows[0]["source_title"], "ゲーム制作体験")
+        self.assertEqual(rows[0]["details"]["activities"][0]["text"], "ロボット操作")
+        self.assertEqual(rows[1]["details"]["activities"][0]["text"], "生地のこね方実習")
+        windows = [row["deadline_options"][0] for row in rows]
+        self.assertEqual([item["opens_at"] for item in windows], ["2026-12-21 09:00", "2027-01-10"])
+        self.assertEqual([item["deadline"] for item in windows], ["2027-01-13 18:00", "2027-01-20"])
+
+    def test_inline_official_dates_do_not_publish_registration_dates_as_events(self):
+        rows = candidates("""
+          <p>オープンキャンパス 開催日 2026年12月12日 10:00
+          申込期間 2026年12月7日〜2026年12月10日
+          開催日 2026年12月19日 14:00
+          申込期間 2026年12月14日〜2026年12月17日</p>
+        """)
+        self.assertEqual([(row["date"], row["time"]) for row in rows],
+                         [("2026-12-12", "10:00"), ("2026-12-19", "14:00")])
+        self.assertEqual([row["deadline_options"][0]["opens_at"] for row in rows], ["2026-12-07", "2026-12-14"])
+        self.assertEqual([row["deadline_options"][0]["deadline"] for row in rows], ["2026-12-10", "2026-12-17"])
+
+    def test_standalone_start_does_not_become_a_deadline(self):
+        rows = candidates("""
+          <h1>オープンキャンパス</h1>
+          <p>開催日：2026年12月12日 10:00</p>
+          <p>申込開始日：2026年12月7日 09:00</p>
+          <p>申込期限：2026年12月10日 18:00</p>
+        """)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual([row["deadline"] for row in rows[0]["deadline_options"]], [None, "2026-12-10 18:00"])
+        from collector.__main__ import official_text_selection
+        result = event_records(SCHOOL, {"2026-12-12": rows}, official_text_selection(rows), TODAY, False)
+        self.assertEqual(result[0]["application_windows"], [
+            {"label": None, "url": CALENDAR["url"], "deadline": "2026-12-10 18:00",
+             "opens_at": "2026-12-07 09:00", "condition": "fixed_deadline"},
+        ])

@@ -132,11 +132,13 @@ function eventStatus(event, now) {
   if (event.status === 'cancelled') return 'cancelled';
   if (event.date < japanDate(now)) return 'archive';
   if (event.status !== 'open') return event.status;
-  const deadlines = (event.application_windows || []).map((item) => item.deadline);
+  const windows = event.application_windows || [];
+  const deadlines = windows.map((item) => item.deadline);
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Tokyo', hourCycle: 'h23', hour: '2-digit', minute: '2-digit',
   }).formatToParts(now).map(({ type, value }) => [type, value]));
   const tokyoNow = japanDate(now) + ' ' + parts.hour + ':' + parts.minute;
+  if (windows.length && windows.every((item) => item.opens_at && item.opens_at > tokyoNow)) return 'scheduled';
   if (deadlines.length && deadlines.every((value) => value &&
       (value.includes(' ') ? value : value + ' 24:00') <= tokyoNow)) return 'closed';
   const checked = Date.parse(event.checked_at);
@@ -155,30 +157,51 @@ function evidenceItems(entries, className) {
     ])));
 }
 
-function scheduleEventRow(event, now) {
+function eventTitle(event, school) {
+  const schoolName = school?.name || event.school_code;
+  const title = event.title.trim();
+  if (schoolName && title.startsWith(schoolName)) {
+    const name = title.slice(schoolName.length).replace(/^[\s・:：|｜–—-]+/, '');
+    return name ? schoolName + '｜' + name : title;
+  }
+  return [schoolName, title].filter(Boolean).join('｜');
+}
+
+function applicationDates(item) {
+  const display = (value) => value.replace(/^\d{4}-\d{2}-\d{2}/, formatDate);
+  const start = item.opens_at && display(item.opens_at);
+  const end = item.deadline && display(item.deadline);
+  const capacity = item.condition === 'until_capacity';
+  const format = (label, value) => [item.label, label, value].filter(Boolean).join('　');
+  if (start && (end || capacity)) return format('申込期間', start + '〜' + (end || '定員に達し次第終了'));
+  if (start) return format('申込開始', start);
+  if (end) return format('申込期限', end);
+  if (capacity) return format('申込', '定員に達し次第終了');
+  return '';
+}
+
+function scheduleEventRow(event, now, isExplore = false) {
   const school = loadedSchoolCatalog.byCode.get(event.school_code);
   const status = eventStatus(event, now);
   const past = event.date < japanDate(now);
   const details = [
+    '開催日　',
     element('time', { datetime: event.date }, [formatDate(event.date)]),
     ...(event.time ? ['　' + event.time] : []),
     ...(event.venue ? ['　' + event.venue] : []),
   ];
-  const deadlines = (event.application_windows || []).map((item) => {
-    const due = item.deadline ? item.deadline.replace(/^\d{4}-\d{2}-\d{2}/, formatDate) : '';
-    return [item.label, due || (item.condition === 'until_capacity' ? '定員に達し次第終了' : '')]
-      .filter(Boolean).join('　');
-  }).filter(Boolean);
+  const deadlines = (event.application_windows || []).map(applicationDates).filter(Boolean);
   return element('article', { class: 'schedule-row' }, [
     element('div', { class: 'schedule-row-info' }, [
       element('span', { class: 'category-tag' }, [eventStatuses[status] || '公式案内で要確認']),
-      element('h2', {}, [event.title]),
-      element('p', { class: 'muted' }, [school ? school.name + '（' + prefectureName(school.prefecture) + '）' : event.school_code]),
+      ...(!isExplore ? [element('h2', {}, [eventTitle(event, school)])] : []),
+      ...(school && !isExplore ? [element('p', { class: 'muted' }, [prefectureName(school.prefecture)])] : []),
       element('p', {}, details),
       ...(communityAvailable && communityFields(event).length ? [
         element('p', { class: 'quiet' }, [communityFields(event).map((field) => eventFields[field]).join('・')]),
       ] : []),
-      ...deadlines.map((due) => element('p', { class: 'quiet' }, ['申込期限　' + due])),
+      ...deadlines.map((due) => element('p', { class: 'quiet' }, [due])),
+      ...(!deadlines.length && !past ? [element('p', { class: 'quiet' }, ['申込日程は公式案内で確認'])] : []),
       ...(event.activities?.length ? [
         element('h3', { class: 'evidence-heading' }, ['体験内容']),
         evidenceItems(event.activities, 'event-evidence'),
@@ -302,24 +325,27 @@ function renderExploreEvents() {
     : `条件に合う${label}はありません。`;
   document.querySelector('#explore-events').replaceChildren(...matching.slice(0, exploreEventLimit).map((event) => {
     const school = loadedSchoolCatalog.byCode.get(event.school_code);
-    const title = (school ? event.title.replaceAll(school.name, '').trim() : event.title) || 'オープンキャンパス';
+    const title = eventTitle(event, school);
     const status = eventStatuses[eventStatus(event, now)] || '公式案内で要確認';
     const previews = event.activities?.slice(0, 2).map((item) =>
       school ? item.text.replaceAll(school.name, '').trim() : item.text) || [];
     const benefits = [...new Set(event.benefits?.map((item) => benefitKinds[item.kind]) || [])];
+    const applications = (event.application_windows || []).map(applicationDates).filter(Boolean);
     return element('details', { class: 'explore-event panel', 'data-event-id': event.id }, [
       element('summary', {}, [
         element('span', { class: 'category-tag' }, [status]),
         element('strong', {}, [title]),
         element('time', { datetime: event.date }, [
-          formatDate(event.date), ...(school ? ['　' + prefectureName(school.prefecture)] : []),
+          '開催日　' + formatDate(event.date) + (event.time ? ' ' + event.time : ''),
+          ...(school ? ['　' + prefectureName(school.prefecture)] : []),
         ]),
+        ...applications.slice(0, 2).map((text) => element('span', { class: 'quiet' }, [text])),
         ...previews.filter(Boolean).map((text) => element('span', { class: 'event-preview' }, [text])),
         ...(!previews.some(Boolean) ? [element('span', { class: 'quiet' }, ['体験内容は未確認'])] : []),
         ...(benefits.length ? [element('span', { class: 'event-benefit-preview' }, [benefits.join('・')])] : []),
-        element('span', { class: 'quiet' }, [past ? '学校名と開催案内を開く' : '学校名と申込情報を開く']),
+        element('span', { class: 'quiet' }, [past ? '開催案内を開く' : '申込・体験の詳細を開く']),
       ]),
-      scheduleEventRow(event, now),
+      scheduleEventRow(event, now, true),
     ]);
   }));
   document.querySelector('#explore-events-more').hidden = matching.length <= exploreEventLimit;

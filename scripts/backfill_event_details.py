@@ -53,7 +53,7 @@ def run(catalog, output):
                 continue
         enriched = add_display_details(events, candidates, fetched)
         return {
-            event["id"]: {key: event[key] for key in ("activities", "benefits", "fields") if key in event}
+            event["id"]: {key: event[key] for key in ("activities", "benefits", "fields", "title", "application_windows") if key in event}
             for event in enriched
         }
 

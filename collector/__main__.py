@@ -108,16 +108,13 @@ def official_text_selection(candidates):
         direct_label = EVENT.search(evidence)
         context = item["context"]
         named_section = context != DEFAULT_EVENT_CONTEXT and EVENT.search(context)
-        evident_date = EVENT_DATE_LABEL.search(evidence) or item["time"]
+        evident_date = EVENT_DATE_LABEL.search(evidence) or item["time"] or item.get("date_heading")
         if not item["form"] and (
             UNRELATED.search(evidence) or not (direct_label or (named_section and evident_date))
         ):
             continue
-        windows = [
-            option for option in item["deadline_options"]
-            if evidence.startswith(option["evidence"])
-        ]
-        title = direct_label.group() if direct_label else ""
+        windows = item["deadline_options"]
+        title = item.get("source_title") or (direct_label.group() if direct_label else "")
         decisions[item["id"]] = {"title": title, "windows": windows}
     return decisions
 
@@ -152,6 +149,31 @@ def session_status(items, require_form):
     return "open" if "open" in claims else "scheduled"
 
 
+def application_windows(options):
+    records = []
+    for option in options:
+        record = {key: value for key, value in option.items() if key != "evidence"}
+        if record not in records:
+            records.append(record)
+    for start in [item for item in records if item["condition"] == "opening_only"]:
+        matches = [
+            item for item in records if item["label"] == start["label"] and item["url"] == start["url"]
+            and item.get("deadline") and not item.get("opens_at") and start["opens_at"] <= item["deadline"]
+        ]
+        if len(matches) == 1 and sum(
+            item["condition"] == "opening_only" and item["label"] == start["label"] and item["url"] == start["url"]
+            for item in records
+        ) == 1:
+            matches[0]["opens_at"] = start["opens_at"]
+            records.remove(start)
+    return sorted(records, key=lambda item: (item.get("opens_at", ""), item["deadline"] or ""))
+
+
+def unique_source_title(rows):
+    titles = {row["source_title"] for row in rows if row.get("source_title")}
+    return next(iter(titles)) if len(titles) == 1 else ""
+
+
 def event_records(school, by_day, decisions, today, require_form):
     records = []
     for day, candidates in sorted(by_day.items()):
@@ -163,15 +185,10 @@ def event_records(school, by_day, decisions, today, require_form):
                 continue
             status = session_status(items, require_form)
             selections = [decisions[item["id"]] for item in accepted if item["id"] in decisions]
-            windows = []
-            for choice in selections:
-                for window in choice["windows"]:
-                    record = {key: value for key, value in window.items() if key != "evidence"}
-                    if record not in windows:
-                        windows.append(record)
+            windows = application_windows(window for choice in selections for window in choice["windows"])
             venue = next((item["venue"] for item in items if item["venue"]), None)
             start = items[0]["start"]
-            title = next((choice["title"] for choice in selections if choice["title"]), "")
+            title = unique_source_title(accepted) or next((choice["title"] for choice in selections if choice["title"]), "")
             links = [item["url"] for item in items if not item["form"]]
             forms = [item["url"] for item in items if item["form"]]
             records.append({
@@ -186,7 +203,7 @@ def event_records(school, by_day, decisions, today, require_form):
                 "official_url": (links or forms)[0],
                 "registration_url": forms[0] if forms else None,
                 "source_urls": list(dict.fromkeys(links + forms)),
-                "application_windows": sorted(windows, key=lambda item: item["deadline"] or ""),
+                "application_windows": windows,
             })
     return records
 
@@ -207,7 +224,19 @@ def add_display_details(events, candidates, fetched_urls=None):
         if not matched and (not start and len(starts) <= 1 or start and not starts):
             matched = rows
         result = {key: value for key, value in event.items() if key not in {"activities", "benefits", "fields"}}
-        enriched.append({**result, **event_metadata(matched, event["title"])})
+        title = unique_source_title(matched)
+        if title and (not event["title"] or EVENT.fullmatch(event["title"])):
+            result["title"] = title
+        windows = [option for row in matched for option in row.get("deadline_options", ())
+                   if option.get("opens_at") or option.get("deadline")]
+        if windows:
+            saved = event.get("application_windows", [])
+            # Enrich a previously published deadline when the source confirms the same endpoint.
+            opened_keys = {(item["deadline"], item["label"], item["url"]) for item in windows if item.get("opens_at")}
+            prior = [item for item in saved
+                     if (item["deadline"], item["label"], item["url"]) not in opened_keys]
+            result["application_windows"] = application_windows([*prior, *windows])
+        enriched.append({**result, **event_metadata(matched, result["title"])})
     return enriched
 
 
@@ -277,6 +306,11 @@ def published_status(event, record, now):
     windows = event["application_windows"]
     if status == "open" and stale:
         status = "needs_review"
+    opening = now.strftime("%Y-%m-%d %H:%M")
+    if status == "open" and windows and all(
+        item.get("opens_at") and item["opens_at"] > opening for item in windows
+    ):
+        status = "scheduled"
     if status in {"open", "scheduled"} and windows and all(item["deadline"] for item in windows):
         deadlines = [item["deadline"].split() for item in windows]
         due_day, due_time = max((entry[0], entry[1] if len(entry) > 1 else "24:00") for entry in deadlines)
