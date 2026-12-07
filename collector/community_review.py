@@ -25,11 +25,13 @@ JSONを返す { "verdict":"supported|unclear|conflict", "reason":"根拠の要�
 
 def review_targets():
     cursor = None
-    for _ in range(4):
+    while True:
         query = {
             "from": [{"collectionId": "reviewQueue"}],
-            "orderBy": [{"field": {"fieldPath": "createdAt"}, "direction": "ASCENDING"},
-                        {"field": {"fieldPath": "__name__"}, "direction": "ASCENDING"}],
+            "where": {"fieldFilter": {
+                "field": {"fieldPath": "state"}, "op": "EQUAL", "value": {"stringValue": "open"},
+            }},
+            "orderBy": [{"field": {"fieldPath": "__name__"}, "direction": "ASCENDING"}],
             "limit": PAGE_SIZE,
         }
         if cursor:
@@ -48,7 +50,7 @@ def review_targets():
             yield row["name"].rsplit("/", 1)[-1], fields["eventId"]["stringValue"], fields["field"]["stringValue"]
         if len(rows) < PAGE_SIZE:
             break
-        cursor = [rows[-1]["fields"]["createdAt"], {"referenceValue": rows[-1]["name"]}]
+        cursor = [{"referenceValue": rows[-1]["name"]}]
 
 
 def evaluate(model, event, field, today):
