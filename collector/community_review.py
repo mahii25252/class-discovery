@@ -5,10 +5,12 @@ import json
 import re
 from urllib.error import URLError
 from urllib.request import Request, urlopen
+from urllib.parse import parse_qsl, urlsplit
 
+from .discovery import anchored_school_site, clean_url
 from .event_details import FIELD_TERMS
 from .programs import attach_linked_programs
-from .sources import read_html, collect_page
+from .sources import read_html, collect_page, clean
 from .transport import SourceError
 
 QUEUE = "https://firestore.googleapis.com/v1/projects/class-discovery/databases/(default)/documents:runQuery"
@@ -47,17 +49,44 @@ def review_targets():
             if int(fields["correct"]["integerValue"]) + int(fields["incorrect"]["integerValue"]) == 0:
                 if fields["field"]["stringValue"] == "event":
                     continue
-            yield row["name"].rsplit("/", 1)[-1], fields["eventId"]["stringValue"], fields["field"]["stringValue"]
+            field = fields["field"]["stringValue"]
+            evidence = None if field != "evidence" else {
+                "url": fields["sourceUrl"]["stringValue"], "excerpt": fields["excerpt"]["stringValue"],
+            }
+            yield row["name"].rsplit("/", 1)[-1], fields["eventId"]["stringValue"], field, evidence
         if len(rows) < PAGE_SIZE:
             break
         cursor = [{"referenceValue": rows[-1]["name"]}]
 
 
-def evaluate(model, event, field, today):
-    source = {"url": event["official_url"], "kind": "calendar", "weekday_year": True}
+def proposed_source(url, event, homepage):
+    base = event["official_url"]
+    if not url:
+        return base
+    try:
+        parts = urlsplit(url)
+        if (parts.scheme != "https" or parts.username or parts.password or parts.port is not None
+            or len(url) > 400 or any(key not in {"id", "p", "page_id"} or not value.isdigit()
+                                  for key, value in parse_qsl(parts.query, keep_blank_values=True))
+        ):
+            return None
+    except ValueError:
+        return None
+    normalized = clean_url(base, url)
+    scope = homepage if homepage and anchored_school_site(homepage, base) else base
+    return normalized if normalized and anchored_school_site(scope, normalized) else None
+
+
+def evaluate(model, event, field, today, proposed=None, homepage=None):
+    url = proposed_source(proposed["url"], event, homepage) if proposed else event["official_url"]
+    if not url:
+        return {"verdict": "conflict", "reason": "提案されたURLをこの学校の公式サイトとして確認できませんでした。"}
+    source = {"url": url, "kind": "calendar", "weekday_year": True}
     try:
         page, final = read_html(source)
         rows = collect_page(page, source, final, today)
+        if proposed and proposed["excerpt"] and clean(proposed["excerpt"]) not in clean(" ".join(page.blocks)):
+            return {"verdict": "unclear", "reason": "提案された引用と同じ文章を公式ページの本文で確認できませんでした。"}
     except (URLError, OSError, SourceError):
         return {"verdict": "unclear", "reason": "公式案内からこの開催回の情報を読み取れませんでした。"}
     start = (event.get("time") or "").split("〜", 1)[0]
@@ -76,8 +105,12 @@ def evaluate(model, event, field, today):
             "date", "time", "evidence", "context", "status", "details", "deadline_options",
         ) if key in row})
     published = {name: event[name] for name in FIELDS_IN_EVENT if name in event}
-    claim = {"確認対象": "開催案内" if field == "event" else "分野タグ: " + FIELD_TERMS[field],
-             "掲載情報": published, "公式案内の本文": evidence}
+    subject = ("体験内容の出典" if field == "evidence" else "開催案内" if field == "event"
+               else "分野タグ: " + FIELD_TERMS[field])
+    claim = {"確認対象": subject, "掲載情報": published, "公式案内の本文": evidence}
+    if field == "evidence":
+        claim["提案の引用"] = proposed.get("excerpt", "")
+        claim["照合条件"] = "対象の日付・回の具体的な体験内容が資料に明記される場合だけ根拠あり。引用が別の回なら不一致。"
     result = model.complete({
         "model": "sarashina3.2-mini-thinking",
         "temperature": 0,
@@ -97,16 +130,18 @@ def evaluate(model, event, field, today):
     return {"verdict": verdict, "reason": " ".join(reason.split())[:160]}
 
 
-def assess_pending(events, existing, model, now):
+def assess_pending(events, existing, model, now, homepages=None):
     by_id = {e["id"]: e for e in events if e["date"] >= now.date().isoformat() and e["status"] != "cancelled"}
     assessments = {key: value for key, value in existing.items() if key.split("_", 1)[0] in by_id}
     checked = 0
     try:
-        for key, event_id, field in review_targets():
+        for key, event_id, field, proposal in review_targets():
             event = by_id.get(event_id)
-            if not event or (field != "event" and field not in FIELD_TERMS):
+            if not event or (field not in {"event", "evidence"} and field not in FIELD_TERMS):
                 continue
             basis = {name: event[name] for name in FIELDS_IN_EVENT if name in event}
+            if proposal:
+                basis["proposal"] = proposal
             fingerprint = sha256(json.dumps(basis, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:20]
             previous = assessments.get(key, {})
             if previous.get("fingerprint") == fingerprint and (
@@ -114,13 +149,15 @@ def assess_pending(events, existing, model, now):
             ):
                 continue
             try:
-                result = evaluate(model, event, field, now.date())
+                homepage = (homepages or {}).get(event.get("school_code"), {}).get("url")
+                result = evaluate(model, event, field, now.date(), proposal, homepage)
             except (URLError, OSError, SourceError, ValueError, KeyError, TypeError, AttributeError):
                 print("AI review postponed: official source or Sarashina unavailable.", flush=True)
                 break
             assessments[key] = {
                 **result, "checked_at": now.isoformat(timespec="seconds"),
-                "source": event["official_url"], "fingerprint": fingerprint,
+                "source": (proposed_source(proposal["url"], event, homepage) if proposal else None)
+                or event["official_url"], "fingerprint": fingerprint,
             }
             checked += 1
             if checked >= MAX_PER_RUN:

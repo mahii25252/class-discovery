@@ -37,12 +37,43 @@ service cloud.firestore {
         && request.resource.data.reviewedAt == request.time;
     }
 
+    function isEvidence(data) {
+      return data.field == 'evidence';
+    }
+
+    function validEvidence(data, id) {
+      return id.matches(data.eventId + '_evidence_[A-Za-z0-9]{20}')
+        && data.sourceUrl is string && data.sourceUrl.size() <= 400
+        && data.excerpt is string && data.excerpt.size() <= 280
+        && (data.sourceUrl.size() > 0 || data.excerpt.size() >= 8)
+        && (data.sourceUrl == '' || data.sourceUrl.matches('https://[A-Za-z0-9.-]+/[^@ ]*')
+            && !data.sourceUrl.matches('.*[?&](token|key|email|session|password)=.*'))
+        && !data.excerpt.matches('(?is).*(@|https?://|[0-9]{2,4}-[0-9]{2,4}-[0-9]{4}).*');
+    }
+
     function validReview(data, id) {
-      return data.keys().hasOnly(['eventId', 'field', 'state', 'correct', 'incorrect', 'createdAt', 'updatedAt'])
-        && data.eventId is string && data.eventId.matches('[0-9a-f]{20}')
-        && (data.field == 'event' || fieldAllowed(data.field))
-        && id == data.eventId + '_' + data.field
-        && data.correct is int && data.incorrect is int;
+      let common = ['eventId', 'field', 'state', 'correct', 'incorrect', 'createdAt', 'updatedAt'];
+      return data.eventId is string && data.eventId.matches('[0-9a-f]{20}')
+        && data.correct is int && data.incorrect is int
+        && (isEvidence(data)
+          ? data.keys().hasOnly(common.concat(['sourceUrl', 'excerpt'])) && validEvidence(data, id)
+          : data.keys().hasOnly(common) && (data.field == 'event' || fieldAllowed(data.field))
+            && id == data.eventId + '_' + data.field);
+    }
+
+    function evidenceOwner(eventId) {
+      return /databases/$(database)/documents/evidenceReviewOwners/$(eventId)/accounts/$(request.auth.uid);
+    }
+
+    function isOwnEvidence(data, id) {
+      return exists(evidenceOwner(data.eventId)) && get(evidenceOwner(data.eventId)).data.reviewId == id;
+    }
+
+    function canCreateReview(data, id) {
+      return data.field == 'event'
+        || (isEvidence(data)
+          ? !exists(evidenceOwner(data.eventId)) && getAfter(evidenceOwner(data.eventId)).data.reviewId == id
+          : getAfter(ownProposal(data)).data.status == 'pending');
     }
 
     function ownProposal(data) {
@@ -57,7 +88,7 @@ service cloud.firestore {
     function validVote(review, id) {
       let ballot = /databases/$(database)/documents/reviewQueue/$(id)/votes/$(request.auth.uid);
       return !exists(ballot) && existsAfter(ballot)
-        && (review.field == 'event' || !exists(ownProposal(review)))
+        && (isEvidence(review) ? !isOwnEvidence(review, id) : review.field == 'event' || !exists(ownProposal(review)))
         && request.resource.data.diff(review).affectedKeys().hasOnly(['correct', 'incorrect', 'updatedAt'])
         && request.resource.data.updatedAt == request.time
         && voteTotals(review, getAfter(ballot).data.choice);
@@ -73,8 +104,7 @@ service cloud.firestore {
         && request.resource.data.incorrect == 0
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
-        && (request.resource.data.field == 'event'
-            || getAfter(ownProposal(request.resource.data)).data.status == 'pending');
+        && canCreateReview(request.resource.data, id);
       allow update: if moderator()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'updatedAt'])
         && request.resource.data.state in ['open', 'verified', 'needs_correction']
@@ -92,6 +122,20 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/reviewQueue/$(id)).data.updatedAt == request.time
           && get(/databases/$(database)/documents/reviewQueue/$(id)).data.state == 'open';
       }
+    }
+
+    match /evidenceReviewConfig/{id} {
+      allow get: if id == 'availability';
+    }
+
+    match /evidenceReviewOwners/{eventId}/accounts/{uid} {
+      allow get: if googleUser() && request.auth.uid == uid;
+      allow create: if googleUser() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['reviewId', 'createdAt'])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.reviewId.matches(eventId + '_evidence_[A-Za-z0-9]{20}')
+        && !exists(/databases/$(database)/documents/reviewQueue/$(request.resource.data.reviewId))
+        && existsAfter(/databases/$(database)/documents/reviewQueue/$(request.resource.data.reviewId));
     }
 
     match /approvedEventTags/{eventId} {

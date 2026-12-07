@@ -451,3 +451,21 @@ dialog::backdrop { background: #1e163767; backdrop-filter: blur(3px); }
   background: white;
   box-sizing: border-box;
 }
+
+.verification-consent {
+  display: flex;
+  align-items: start;
+  gap: .5rem;
+}
+
+.verification-consent input {
+  width: auto;
+  margin-top: .3rem;
+}
+
+.evidence-quote {
+  margin-inline: 0;
+  padding-inline-start: .75rem;
+  border-inline-start: 3px solid #d9d4e9;
+  overflow-wrap: anywhere;
+}

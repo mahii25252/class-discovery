@@ -379,7 +379,7 @@ def publish(root, roster, source_map, states, now, homepages, review_model=None)
     )
     assessments = previous.get("review_assessments", {})
     if review_model is not None:
-        assessments = assess_pending(events, assessments, review_model, now)
+        assessments = assess_pending(events, assessments, review_model, now, homepages)
     write_json(root / "events.json", {
         "generated_at": timestamp(now),
         "past_events": past_events,
