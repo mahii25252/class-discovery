@@ -269,42 +269,50 @@ def link_priority(url, label):
     return max(score, 0)
 
 
-def monitorable(url, html, page, today):
+def recurring_event_candidates(url, html, page, today):
     heading = " ".join(page.headlines[:3])
     if is_archive(url) or AUDIENCE_MISMATCH.search(urlsplit(url).path + " " + heading):
-        return False
+        return []
     hint = " ".join(page.headlines[:12])
     if not (EVENT_LINK.search(hint) or EVENT_PATH.search(urlsplit(url).path)):
-        return False
+        return []
     parser = PublicHTML()
     parser.feed(html)
     parser.close()
     parser.flush()
     try:
-        candidates = collect_page(parser, {"kind": "calendar", "weekday_year": True}, url, today)
+        return collect_page(parser, {"kind": "calendar", "weekday_year": True}, url, today)
     except SourceError:
-        return False
-    # A current or past date in the institution's recurring calendar is enough for URL discovery.
-    # Registration and event classification are handled by the collector.
-    return bool(candidates)
+        return []
 
 
-def discover_school(home, today, max_pages):
+def discover_school(home, today, max_pages, *, seeds=(), fetch_page=None, sitemap=None, include_dates=False):
     homepage = clean_url(home["url"], home["url"])
     if homepage is None:
         return {"result": "fetch_failed", "url": None, "pages_checked": 0}
-    frontier = {homepage: 0}
+    read = fetch_page or read_page
+    frontier = {homepage: 100}
+    for seed in seeds:
+        link = clean_url(homepage, seed)
+        if link and link != homepage and anchored_school_site(homepage, link):
+            frontier[link] = max(9, link_priority(link, ""))
     visited = set()
     alternative = None
+    dated_alternative = None
     errors = 0
     for _ in range(max_pages):
+        if not frontier and sitemap:
+            for url in sitemap(homepage):
+                if anchored_school_site(homepage, url) and url not in visited:
+                    frontier[url] = link_priority(url, "")
+            sitemap = None
         if not frontier:
             break
         url = max(frontier, key=frontier.get)
         priority = frontier.pop(url)
         visited.add(url)
         try:
-            html, final = read_page(url, site_hosts(url) | site_hosts(homepage))
+            html, final = read(url, site_hosts(url) | site_hosts(homepage))
         except (URLError, TimeoutError, SourceError):
             errors += 1
             continue
@@ -315,8 +323,18 @@ def discover_school(home, today, max_pages):
         if final != homepage and urlsplit(url).path.strip("/") and not urlsplit(final).path.strip("/"):
             continue
         page = parse_anchors(html)
-        if url != homepage and monitorable(final, html, page, today):
-            return {"result": "verified", "url": final, "pages_checked": len(visited)}
+        if url != homepage or EVENT_PATH.search(urlsplit(homepage).path):
+            candidates = recurring_event_candidates(final, html, page, today)
+            if candidates:
+                result = {"result": "verified", "url": final, "pages_checked": len(visited)}
+                if not include_dates:
+                    return result
+                future = {row["date"] for row in candidates if row["date"] >= today.isoformat()
+                          and row["status"] != "cancelled"}
+                result["upcoming_candidates"] = len(future)
+                if future:
+                    return result
+                dated_alternative = dated_alternative or result
         if url != homepage and (priority >= 8 or EVENT_LINK.search(" ".join(page.headlines[:3]))):
             alternative = alternative or final
         for href, label in page.links:
@@ -328,7 +346,11 @@ def discover_school(home, today, max_pages):
             score = link_priority(link, label)
             if score:
                 frontier[link] = max(score, frontier.get(link, 0))
+    if dated_alternative:
+        return {**dated_alternative, "pages_checked": len(visited)}
     result = "review" if alternative else "fetch_failed" if errors == len(visited) else "not_found"
+    if include_dates and result == "not_found" and errors:
+        result = "partially_checked"
     return {"result": result, "url": alternative, "pages_checked": len(visited)}
 
 

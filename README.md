@@ -68,6 +68,10 @@ python3 -m collector.discovery \
 
 `school-homepages.json` には学校コード、学校サイトURL、照合元を保存する。`--reuse-homepages` を指定すると、保存した公式サイト一覧を使って案内だけを探す。`--prefecture` は複数回指定できる。レポートの `verified` は案内ページを取得し日付を読めたことを示す。現在受付中かは、日次収集側で確認する。
 
+全国を再探索する場合は GitHub Actions の `Discover school event sources nationwide` を手動実行する。名簿全体を対象に、学校サイトのリンク、以前の開催案内URL、公開サイトマップを確認する。公式サイト未確認の学校は公的機関・学校団体の一覧と再照合する。案内が見つからない学校、接続できない学校、読める案内に今後の候補がない学校はそれぞれ集計する。
+
+集計と学校別の結果は、実行の成果物と `catalog-data` の `school-source-sweep.json` に保存する。新たに確認した案内URLは `school-research.json` に記録し、Sarashinaの全国再調査の入力に加える。
+
 ### 全国の公式ホームページを補完する
 
 `collector.homepage_registry` は全国名簿にある現行の学校だけを対象にする。既存の対応関係を優先し、同名の学校が複数ある場合は都道府県と所在地も確認する。 `.ed.jp`、`.ac.jp`、行政ドメイン、その他を記録する。専修学校が独自ドメインや設置法人のサイトを使う場合もある。

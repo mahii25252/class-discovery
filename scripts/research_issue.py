@@ -39,7 +39,7 @@ def research(fields, schools, homes, registered, swept):
     code = school["code"]
     summary = [f'{school["name"]}（{school["prefecture"]}、学校コード `{code}`）', ""]
     sources = registered.get(code, [])
-    home = homes.get(code)
+    home = homes.get(code) or swept.get(code, {}).get("homepage")
     if not sources:
         record = swept.get(code, {})
         if record.get("source"):

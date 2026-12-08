@@ -1,0 +1,126 @@
+name: Discover school event sources nationwide
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nationwide-school-source-discovery
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: catalog-data
+          path: catalog-input
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -q
+      - name: Recheck school directories and plan all school visits
+        run: python3 -m collector.source_sweep prepare catalog-input "$RUNNER_TEMP/school-source-plan.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: school-source-plan
+          path: ${{ runner.temp }}/school-source-plan.json
+          retention-days: 7
+          if-no-files-found: error
+
+  discover:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 105
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: school-source-plan
+          path: ${{ runner.temp }}/plan
+      - name: Visit public school pages and follow relevant links
+        env:
+          SCHOOL_SOURCE_SHARD: ${{ matrix.shard }}
+        run: |
+          python3 -m collector.source_sweep scan "$RUNNER_TEMP/plan/school-source-plan.json" \
+            "$SCHOOL_SOURCE_SHARD" "$RUNNER_TEMP/school-sources-$SCHOOL_SOURCE_SHARD.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: school-source-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/school-sources-${{ matrix.shard }}.json
+          retention-days: 7
+          if-no-files-found: error
+
+  summarize:
+    needs: discover
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: school-source-plan
+          path: ${{ runner.temp }}/plan
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: school-source-shard-*
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - name: Verify nationwide coverage
+        run: |
+          python3 -m collector.source_sweep combine "$RUNNER_TEMP/plan/school-source-plan.json" \
+            "$RUNNER_TEMP/parts" "$RUNNER_TEMP/school-source-sweep.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nationwide-school-source-report
+          path: ${{ runner.temp }}/school-source-sweep.json
+          retention-days: 14
+          if-no-files-found: error
+
+  record:
+    needs: summarize
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: school-catalog-data
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: catalog-data
+          path: catalog-output
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: nationwide-school-source-report
+          path: ${{ runner.temp }}/report
+      - name: Save verified leads and the nationwide report
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m collector.source_sweep merge "$RUNNER_TEMP/report/school-source-sweep.json" catalog-output
+          git -C catalog-output config user.name 'github-actions[bot]'
+          git -C catalog-output config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C catalog-output add school-research.json school-source-sweep.json
+          if git -C catalog-output diff --cached --quiet; then exit 0; fi
+          git -C catalog-output commit -m 'Record nationwide school event source discovery'
+          git -C catalog-output push origin HEAD:refs/heads/catalog-data

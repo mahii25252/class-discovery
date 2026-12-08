@@ -28,6 +28,7 @@ SOCIAL = {
     "facebook.com", "instagram.com", "youtube.com", "youtu.be", "x.com", "twitter.com",
     "line.me", "lin.ee", "google.com", "maps.google.com", "shingakunet.com", "gakkou.net",
     "minkou.jp", "mynavi.jp", "valuecommerce.com", "navitime.co.jp",
+    "tandai.jp", "best-shingaku.net", "js88.com",
 }
 EXCLUDED_LABEL = re.compile(r"地図|アクセス|募集要項|資料|PDF|パンフレット|SNS|お問い合わせ")
 

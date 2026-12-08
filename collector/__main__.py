@@ -452,8 +452,12 @@ def execute(args, now):
     schools = roster["schools"]
     registered = load_sources(args.sources, schools)
     source_map = dict(registered)
-    homepages = {**read_json(args.manabi_homepages, {}), **read_json(args.homepages, {})}
     research = read_json(root / "school-research.json", {})
+    homepages = {
+        **{code: row["homepage"] for code, row in research.items() if row.get("homepage")},
+        **read_json(args.manabi_homepages, {}),
+        **read_json(args.homepages, {}),
+    }
     known_codes = {school["code"] for school in schools}
     for code, result in research.items():
         if code in known_codes and code not in source_map and result.get("source"):
