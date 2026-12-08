@@ -135,9 +135,9 @@ class Sarashina:
         try:
             return self.complete(payload)["events"]
         except HTTPError as exc:
-            if exc.code != 403:
+            if exc.code not in {401, 403, 429}:
                 raise
-            self.extraction_error = "sarashina_http_403"
+            self.extraction_error = f"sarashina_http_{exc.code}"
             raise SourceError(self.extraction_error) from exc
         except (URLError, TimeoutError) as exc:
             if not self.interface:

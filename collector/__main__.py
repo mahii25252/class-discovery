@@ -31,7 +31,9 @@ ARCHIVE_DAYS = 365
 DEFAULT_TITLE = {"high_school": "オープンスクール", "secondary_school": "オープンスクール"}
 EVENT_DATE_LABEL = re.compile(r"開催(?:日|日時)|実施(?:日|日時)")
 DEFAULT_EVENT_CONTEXT = "公式のオープンキャンパス・学校見学案内"
-RECHECK_BLOCKERS = {"http_401", "http_403", "http_429", "sarashina_http_403", "sarashina_vpn_unreachable"}
+RECHECK_BLOCKERS = {
+    "sarashina_http_401", "sarashina_http_403", "sarashina_http_429", "sarashina_vpn_unreachable",
+}
 DEFAULT_SOURCE_FILE = Path(__file__).parents[1] / "school-sources.json"
 
 

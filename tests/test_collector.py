@@ -7,7 +7,7 @@ from urllib.error import HTTPError
 from unittest.mock import patch
 
 from collector.__main__ import (
-    JAPAN, archived_events, collect_school, event_records, model_selection, official_text_selection,
+    JAPAN, RECHECK_BLOCKERS, archived_events, collect_school, event_records, model_selection, official_text_selection,
     published_status, shard_for,
 )
 from collector.registry import parse_csv
@@ -160,6 +160,29 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual([(event["date"], event["status"]) for event in first["events"]],
                          [("2026-12-12", "needs_review")])
         self.assertEqual(complete.call_count, 1)
+
+    def test_only_sarashina_http_errors_stop_a_nationwide_recheck(self):
+        now = datetime(2026, 12, 5, 12, tzinfo=JAPAN)
+        rows = candidates('<p>開催日 12月12日(土) 10:00 オープンキャンパス</p>')
+        source_error = HTTPError(CALENDAR["url"], 403, "Forbidden", {}, None)
+        with source_error, patch("collector.__main__.gather", side_effect=source_error):
+            record, outcome = collect_school(SCHOOL, [CALENDAR], {}, FakeModel(), TODAY, now, force_model=True)
+        self.assertEqual(outcome, "failed")
+        self.assertEqual(record["error"], "http_403")
+        self.assertNotIn(record["error"], RECHECK_BLOCKERS)
+        self.assertFalse(record["model_checked_now"])
+
+        for status in (401, 403, 429):
+            with self.subTest(status=status):
+                model = Sarashina("test-key")
+                api_error = HTTPError("https://api.sarashina.ai/", status, "API error", {}, None)
+                with api_error, patch.object(model, "complete", side_effect=api_error), patch(
+                    "collector.__main__.gather", return_value={"2026-12-12": rows}
+                ):
+                    record, _ = collect_school(SCHOOL, [CALENDAR], {}, model, TODAY, now, force_model=True)
+                problem = record.get("error") or record.get("model_error")
+                self.assertEqual(problem, f"sarashina_http_{status}")
+                self.assertIn(problem, RECHECK_BLOCKERS)
 
     def test_failed_refresh_keeps_old_data_but_drops_open_status(self):
         old = {
