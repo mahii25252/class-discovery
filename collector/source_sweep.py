@@ -7,6 +7,7 @@ from functools import lru_cache
 import hashlib
 import json
 import re
+import time
 from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import urljoin, urlsplit
@@ -14,9 +15,12 @@ from xml.etree import ElementTree
 
 from .__main__ import japanese_now, timestamp
 from .discovery import (
-    DIRECTORIES, EVENT_PATH, clean_url, discover_school, domain, index_directory, is_archive, read_page, site_hosts,
+    DIRECTORIES, EVENT_PATH, clean_url, discover_school, domain, index_directory, is_archive, parse_anchors,
+    read_page, site_hosts,
 )
-from .homepage_registry import approved_directories, is_public_host, match_directory, published_url, verify_leads
+from .homepage_registry import (
+    approved_directories, is_public_host, match_directory, published_url, same_school, verify_leads,
+)
 from .registry import load_sources, read_json, write_json
 from .transport import SourceError
 
@@ -24,7 +28,33 @@ SHARDS = 8
 WORKERS = 8
 
 
-def directory_candidates(schools, missing):
+def short_college_profiles(schools, profiles):
+    entries = {}
+    cutoff = time.monotonic() + 600
+    for school in schools:
+        if (code := school["code"]) not in profiles:
+            continue
+        if time.monotonic() >= cutoff:
+            break
+        profile = profiles[code]
+        try:
+            html, final = read_page(profile, site_hosts(profile))
+        except (URLError, TimeoutError, SourceError):
+            continue
+        page = parse_anchors(html)
+        if not same_school(school, page.headlines, html):
+            continue
+        links = {
+            url for cells, anchors in page.rows if re.search(r"学校(?:公式)?(?:ホームページ|URL)|公式サイト", " ".join(cells))
+            for href, _ in anchors if (url := published_url(final, href)) and domain(url) != domain(final)
+        }
+        if len(links) == 1:
+            entries[code] = {"url": links.pop(), "directory_url": final}
+    print(json.dumps({"short_college_profile_links": len(entries)}), flush=True)
+    return entries
+
+
+def directory_candidates(schools, missing, profiles):
     regions = defaultdict(list)
     for school in schools:
         if school["kind"] == "vocational_school":
@@ -33,6 +63,8 @@ def directory_candidates(schools, missing):
     regional_directories = approved_directories(schools, [])
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         jobs = [pool.submit(index_directory, directory, schools) for directory in DIRECTORIES]
+        if profiles:
+            jobs.append(pool.submit(short_college_profiles, schools, profiles))
         jobs.extend(
             pool.submit(match_directory, url, regional_schools)
             for region, regional_schools in regions.items()
@@ -63,10 +95,15 @@ def prepare(catalog, output):
         **read_json(Path("school-homepages-manabi.json"), {}),
         **read_json(Path("school-homepages.json"), {}),
     }
+    profiles = {}
+    for code, record in homepages.items():
+        url = clean_url(record["url"], record["url"])
+        if url and domain(url) == "tandai.jp" and urlsplit(url).path.startswith("/university/"):
+            profiles[code] = url
     homepages = {code: record for code, record in homepages.items()
                  if published_url(record["url"], record["url"])}
     missing = {school["code"] for school in schools} - homepages.keys()
-    newly_found = directory_candidates(schools, missing) if missing else {}
+    newly_found = directory_candidates(schools, missing, profiles) if missing else {}
     homepages.update(newly_found)
     targets = []
     for school in schools:

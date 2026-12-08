@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 from collector.discovery import discover_school
 from collector.registry import read_json, write_json
-from collector.source_sweep import SHARDS, combine, merge, sitemap_event_urls
+from collector.homepage_registry import published_url
+from collector.source_sweep import SHARDS, combine, merge, short_college_profiles, sitemap_event_urls
 
 
 class SourceSweepTests(TestCase):
@@ -34,6 +35,24 @@ class SourceSweepTests(TestCase):
         results = discover_school({"url": home}, today, 4, seeds=[old], fetch_page=fetch,
                                   sitemap=lambda _: sitemap, include_dates=True)
         self.assertEqual((results["url"], results["pages_checked"], results["upcoming_candidates"]), (current, 3, 1))
+
+    def test_association_profile_supplies_only_the_named_school_homepage(self):
+        school = {"code": "F200000000001", "name": "架空調理短期大学", "address": "大阪府架空市"}
+        profile = "https://tandai.jp/university/fictional"
+        home = "https://short-college.example/"
+        html = (
+            '<h1>架空調理短期大学</h1><table>'
+            f'<tr><th>学校ホームページ</th><td><a href="{home}">詳細</a></td></tr>'
+            '<tr><th>別の情報</th><td><a href="https://unrelated.example/">別の案内</a></td></tr>'
+            '</table>'
+        )
+        with patch("collector.source_sweep.read_page", return_value=(html, profile)):
+            self.assertEqual(short_college_profiles([school], {school["code"]: profile}), {
+                school["code"]: {"url": home, "directory_url": profile},
+            })
+        google_site = "https://sites.google.com/view/school-example"
+        self.assertEqual(published_url(google_site, google_site), google_site)
+        self.assertIsNone(published_url(profile, profile))
 
     def test_report_covers_the_roster_and_preserves_registered_sources(self):
         with TemporaryDirectory() as temp:

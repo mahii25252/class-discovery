@@ -66,7 +66,12 @@ def published_url(base, href):
     normalized = clean_url(base, href)
     if not normalized or NO_HTML_PATH.search(urlsplit(normalized).path):
         return None
-    if any(domain(normalized) == host or domain(normalized).endswith("." + host) for host in SOCIAL):
+    host = domain(normalized)
+    path = urlsplit(normalized).path.strip("/").split("/")
+    google_school_site = host == "sites.google.com" and len(path) >= 2 and (
+        path[0] in {"site", "view"} or path[0].endswith((".ed.jp", ".ac.jp", ".jp"))
+    )
+    if not google_school_site and any(host == blocked or host.endswith("." + blocked) for blocked in SOCIAL):
         return None
     if urlsplit(href).scheme == "http":
         normalized = urlunsplit(urlsplit(normalized)._replace(scheme="http"))
