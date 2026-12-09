@@ -176,7 +176,8 @@ function evidenceItems(entries, className) {
 }
 
 function flyerActivities(event) {
-  return activityDecisions.get(event.id)?.activity === 'absent' ? [] : event.ocr_activities || [];
+  const decision = activityDecisions.get(event.id)?.activity;
+  return ['absent', 'unknown'].includes(decision) ? [] : event.ocr_activities || [];
 }
 
 function flyerDetails(event) {
@@ -367,15 +368,16 @@ function renderExploreEvents() {
       (!field.value || communityFields(event).includes(field.value)) &&
       (!benefit.value || event.benefits?.some((item) => benefit.value === 'any' || item.kind === benefit.value)) &&
       (!content.value || (content.value === 'present' && ['present', 'extracted'].includes(activityState(event))) ||
+        (content.value === 'flyer' && flyerActivities(event).length > 0) ||
         (content.value === 'absent' && activityState(event) === 'absent') ||
-        (content.value === 'unknown' && ['unknown', 'unverified'].includes(activityState(event))));
+        (content.value === 'unknown' && ['unknown', 'unverified'].includes(activityState(event)) && !flyerActivities(event).length));
   });
-  const hasProgram = (event) => ['present', 'extracted'].includes(activityState(event));
+  const hasProgram = (event) => ['present', 'extracted'].includes(activityState(event)) || flyerActivities(event).length > 0;
   if (!past) matching.sort((left, right) => Number(hasProgram(right)) - Number(hasProgram(left)));
-  const detailed = matching.filter((event) => distinctActivities(event).length).length;
+  const detailed = matching.filter((event) => distinctActivities(event).length || flyerActivities(event).length).length;
   const label = past ? '過去の案内' : '開催日程';
   document.querySelector('#explore-events-status').textContent = matching.length
-    ? `${matching.length.toLocaleString('ja-JP')}件の${label}（体験内容あり ${detailed.toLocaleString('ja-JP')}件）`
+    ? `${matching.length.toLocaleString('ja-JP')}件の${label}（体験情報あり ${detailed.toLocaleString('ja-JP')}件）`
     : `条件に合う${label}はありません。`;
   document.querySelector('#explore-events').replaceChildren(...matching.slice(0, exploreEventLimit).map((event) => {
     const school = loadedSchoolCatalog.byCode.get(event.school_code);

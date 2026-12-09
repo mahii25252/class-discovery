@@ -138,7 +138,7 @@ class LinkedProgramsTests(TestCase):
                            <img src="img/flyer.jpg"><p>プログラミング学科</p>''')
         source = URL + "/day"
         flyer = URL + "/img/flyer.jpg"
-        text = ["職業研究フェスタ2026", "12/12(土)", "プログラミング学科"]
+        text = ["職業研究フェスタ2026", "12/12(土)", "プログラミング学科", "1昌に2つの職業を体験できる!"]
         self.assertEqual(recognized_programs(text, detail, "2026-12-13", source, flyer), [])
         program = recognized_programs(text, detail, "2026-12-12", source, flyer)
         self.assertEqual(program, [{"text": "プログラミング学科", "url": source, "image_url": flyer, "type": "department"}])

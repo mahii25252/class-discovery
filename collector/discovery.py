@@ -156,14 +156,16 @@ def site_path(url):
 
 def school_branch(url):
     path = site_path(url)
-    for index, segment in enumerate(path[:2]):
+    if domain(url) == "o-hara.ac.jp" and path[:2] == ("osaka", "gakkou") and len(path) > 2:
+        return path[:3]
+    for index, segment in enumerate(path[:3]):
         if segment in {"site", "school", "schools", "hp"} and len(path) > index + 1:
             return path[:index + 2]
     return ()
 
 
 def unscoped_group_site(url):
-    return domain(url) == "o-hara.ac.jp" and not school_branch(url)
+    return domain(url) == "o-hara.ac.jp" and site_path(url)[0] in {"", "senmon", "osaka"} and not school_branch(url)
 
 
 def anchored_school_site(homepage, candidate):

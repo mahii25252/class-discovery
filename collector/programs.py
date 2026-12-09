@@ -76,7 +76,7 @@ def attach_linked_programs(pages, candidates, today, homepage, *, enable_ocr=Fal
             if candidate["start"]:
                 starts_by_day[candidate["date"]].add(candidate["start"])
             missing[candidate["date"]].append(candidate)
-    if not missing:
+    if not any(not candidate.get("details", {}).get("activities") for rows in missing.values() for candidate in rows):
         return
 
     choices = {}

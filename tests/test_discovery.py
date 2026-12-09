@@ -52,6 +52,11 @@ class DiscoveryTests(unittest.TestCase):
         for wrong in (root, root + "opencampus/", root + "school/osaka_it/event/", home + "%2e%2e/osaka_it/event/"):
             self.assertFalse(anchored_school_site(home, wrong))
         self.assertFalse(anchored_school_site(root, home))
+        other = "https://www.o-hara.ac.jp/osaka/senmon/school/okayama/"
+        self.assertTrue(anchored_school_site(other, other + "event/"))
+        self.assertFalse(anchored_school_site(other, home + "event/"))
+        grad = "https://www.o-hara.ac.jp/grad/"
+        self.assertTrue(anchored_school_site(grad, grad + "open-campus/"))
 
     def test_event_page_requires_readable_dates(self):
         home = {"url": "https://kaku.example/"}

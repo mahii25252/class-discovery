@@ -21,6 +21,7 @@ MAX_FLYERS = 3
 RASTER = re.compile(r"\.(?:png|jpe?g)$", re.I)
 IMAGE_DECORATION = re.compile(r"logo|banner|icon|sprite|ogp|header|footer|サムネイル|ロゴ|アイコン", re.I)
 PROGRAM = re.compile(r"体験|模擬|フェスタ|ワークショップ|実習")
+GENERIC_PROGRAM = re.compile(r"(?:学科|職業|授業|学校|進路)を体験|体験できる(?:イベント|オープンキャンパス)")
 DEPARTMENT = re.compile(r"[ぁ-んァ-ヿ一-龯A-Za-z0-9・+]{3,30}(?:学科|コース)$")
 FLYER_DATE = re.compile(r"(?<![\d/])(?:(20\d{2})[年/.-])?(\d{1,2})(?:月|/|\.)(\d{1,2})(?:日)?(?![\d/:])")
 FLYER_YEAR = re.compile(r"(?:フェスタ|オープンキャンパス)(20\d{2})(?!\d)")
@@ -103,7 +104,8 @@ def recognized_programs(lines, page, date, url, image_url):
         return []
     if not any(PROGRAM.search(line) for line in compact):
         return []
-    result = [{**item, "image_url": image_url} for item in metadata([(line, False) for line in compact], url)["activities"]]
+    activities = metadata([(line, False) for line in compact if not GENERIC_PROGRAM.search(line)], url)["activities"]
+    result = [{**item, "image_url": image_url} for item in activities]
     known = {}
     for value in [*page.blocks, *(label for _, label in page.links)]:
         name = re.sub(r"\s*[（(][^）)]*[）)]\s*$", "", value).strip()

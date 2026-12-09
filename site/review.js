@@ -18,7 +18,8 @@ function activityState(event) {
 function activityBadge(event) {
   const state = activityState(event);
   const labels = { ...choicesForActivity, extracted: '体験内容の掲載あり', unverified: '体験授業は未確認' };
-  return element('span', { class: 'activity-badge activity-' + state }, [labels[state]]);
+  const label = state === 'unverified' && flyerActivities(event).length ? 'チラシに体験情報あり' : labels[state];
+  return element('span', { class: 'activity-badge activity-' + state }, [label]);
 }
 
 async function loadActivityDecisions(db, fs) {
@@ -412,12 +413,14 @@ function evidenceUrl(input, event, school) {
     const scoped = known.some((base) => {
       if (normalizedHost(url) !== normalizedHost(base)) return false;
       const parts = base.pathname.split('/').filter(Boolean);
-      const branchIndex = parts.slice(0, 2).findIndex((part) => ['site', 'school', 'schools', 'hp'].includes(part));
-      if (base.hostname === 'sites.google.com' || branchIndex >= 0) {
-        const size = branchIndex === 1 ? 3 : 2;
+      const ohara = normalizedHost(base) === 'o-hara.ac.jp';
+      const branchIndex = parts.slice(0, 3).findIndex((part) => ['site', 'school', 'schools', 'hp'].includes(part));
+      const oharaSchool = ohara && parts[0] === 'osaka' && parts[1] === 'gakkou' && parts.length >= 3;
+      if (base.hostname === 'sites.google.com' || branchIndex >= 0 || oharaSchool) {
+        const size = oharaSchool ? 3 : Math.max(2, branchIndex + 2);
         return parts.length >= size && url.pathname.split('/').filter(Boolean).slice(0, size).join('/') === parts.slice(0, size).join('/');
       }
-      if (normalizedHost(base) === 'o-hara.ac.jp') return false;
+      if (ohara && (!parts.length || ['osaka', 'senmon'].includes(parts[0]))) return false;
       const scopedHomepage = school?.official_homepage && base.href === new URL(school.official_homepage).href;
       return !scopedHomepage || !parts.length || parts[0].includes('.') || url.pathname.split('/')[1] === parts[0];
     });

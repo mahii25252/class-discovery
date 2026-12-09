@@ -58,9 +58,14 @@ def gather(sources, today, homepage=None):
     pages = []
     for source in sources:
         try:
+            calendar = source["kind"] == "calendar"
+            scope = homepage if homepage and school_branch(homepage) else source["url"]
+            if calendar and (unscoped_group_site(source["url"]) or (
+                school_branch(scope) and not anchored_school_site(scope, source["url"])
+            )):
+                raise SourceError("school_branch_mismatch")
             page, final = read_html(source)
-            if source["kind"] == "calendar":
-                scope = homepage if homepage and school_branch(homepage) else source["url"]
+            if calendar:
                 if unscoped_group_site(final) or (school_branch(scope) and not anchored_school_site(scope, final)):
                     raise SourceError("school_branch_mismatch")
                 pages.append((final, page))
