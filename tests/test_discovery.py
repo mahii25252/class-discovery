@@ -45,6 +45,14 @@ class DiscoveryTests(unittest.TestCase):
         rows = date_spans("12/19 土 9:30-12:30", date(2026, 12, 5), weekday_inference=True)
         self.assertEqual([str(row[2]) for row in rows], ["2026-12-19"])
 
+    def test_ohara_campus_is_distinct_from_group_and_other_campuses(self):
+        root = "https://www.o-hara.ac.jp/senmon/"
+        home = root + "school/okayama_it/"
+        self.assertTrue(anchored_school_site(home, home + "event/"))
+        for wrong in (root, root + "opencampus/", root + "school/osaka_it/event/", home + "%2e%2e/osaka_it/event/"):
+            self.assertFalse(anchored_school_site(home, wrong))
+        self.assertFalse(anchored_school_site(root, home))
+
     def test_event_page_requires_readable_dates(self):
         home = {"url": "https://kaku.example/"}
         event = "https://kaku.example/opencampus/"

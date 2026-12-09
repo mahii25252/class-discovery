@@ -11,7 +11,7 @@ from .transport import SourceError, read_public
 
 BLOCKS = {"article", "section", "div", "p", "h1", "h2", "h3", "h4", "h5", "li", "tr", "dt", "dd", "br"}
 SKIP = {"script", "style", "nav", "footer", "noscript", "template", "svg"}
-EVENT = re.compile(r"オープン[ ・]?(?:キャンパス|スクール)|オーキャン|体験入学|体験授業|学校(?:説明|見学)会|中学生向け見学|公開授業")
+EVENT = re.compile(r"オープン[ ・]?(?:キャンパス|スクール)|オーキャン|体験入学|体験授業|学校(?:説明|見学)会|中学生向け見学|公開授業|職業研究フェスタ")
 UNRELATED = re.compile(r"出願|入試日程|願書|合格発表|開催報告|実施報告|個別相談|閉庁|閉校|休校|休業|受付確定(?:の)?メール")
 APPLICATION_START = re.compile(r"申[し]?込[み]?(?:受付)?開始(?:日(?:時)?)?|受付開始日(?:時)?|(?:予約|応募|申請)開始(?:日(?:時)?)?")
 APPLICATION_PERIOD = re.compile(r"申[し]?込[み]?(?:受付)?期間|受付期間|(?:予約|応募|申請)期間")
@@ -79,6 +79,7 @@ class PublicHTML(HTMLParser):
         self.event_options = []
         self.event_select = None
         self.links = []
+        self.images = []
         self.anchor = None
         self.parts = []
         self.skip = []
@@ -109,6 +110,11 @@ class PublicHTML(HTMLParser):
             self.anchor = (attrs["href"], [attrs.get("aria-label") or attrs.get("title") or ""])
         if tag == "img" and self.anchor and attrs.get("alt"):
             self.anchor[1].append(attrs["alt"])
+        if tag == "img":
+            src = attrs.get("data-src") or attrs.get("data-lazy-src") or attrs.get("src")
+            if src and len(self.images) < 100:
+                headings = tuple(self.headings[key] for key in sorted(self.headings))
+                self.images.append((src, clean(attrs.get("alt") or ""), headings))
         if tag == "table":
             self.table_counter += 1
         if tag == "tr":

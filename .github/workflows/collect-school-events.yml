@@ -53,6 +53,10 @@ on:
         description: Update the directory and feeds without requesting Sarashina
         default: false
         type: boolean
+      school:
+        description: Collect one registered school by code using official pages and OCR
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -75,6 +79,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Run collector tests
         run: python3 -m unittest discover -s tests -q
+      - name: Install Japanese OCR
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.only_roster && !inputs.vpn_probe) }}
+        continue-on-error: ${{ inputs.school == '' }}
+        run: |
+          sudo apt-get -q update
+          sudo apt-get install -qy --no-install-recommends tesseract-ocr tesseract-ocr-jpn
+          tesseract --list-langs
       - name: Load the previous catalog
         shell: bash
         run: |
@@ -93,7 +104,7 @@ jobs:
           fi
 
       - name: Connect the Sarashina-only VPN
-        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (!inputs.only_roster || inputs.vpn_probe)) }}
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.school == '' && (!inputs.only_roster || inputs.vpn_probe)) }}
         env:
           VPN_GATE_PROFILE: ${{ secrets.VPN_GATE_PROFILE }}
         shell: bash
@@ -107,7 +118,7 @@ jobs:
         continue-on-error: true
 
       - name: Verify authenticated Sarashina VPN
-        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.vpn_probe || inputs.sarashina_recheck != '') }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.school == '' && (inputs.vpn_probe || inputs.sarashina_recheck != '') }}
         env:
           SARASHINA_API_KEY: ${{ secrets.SARASHINA_API_KEY }}
         run: python3 -m scripts.probe_sarashina
@@ -126,9 +137,18 @@ jobs:
           INPUT_ONLY_ROSTER: ${{ inputs.only_roster }}
           INPUT_RETRY_FAILED: ${{ inputs.retry_failed }}
           INPUT_SARASHINA_RECHECK: ${{ inputs.sarashina_recheck }}
+          INPUT_SCHOOL: ${{ inputs.school }}
+          INPUT_VPN_PROBE: ${{ inputs.vpn_probe }}
         run: |
           set -euo pipefail
           arguments=(--data-dir "$CATALOG_DIR")
+          if [[ -n "$INPUT_SCHOOL" ]]; then
+            if [[ ! "$INPUT_SCHOOL" =~ ^[A-Z][0-9]{12}$ || "$INPUT_ALL_SHARDS" == true || "$INPUT_ONLY_ROSTER" == true || -n "$INPUT_SARASHINA_RECHECK" || "$INPUT_RETRY_FAILED" == true || "$INPUT_VPN_PROBE" == true ]]; then
+              echo '::error::School collection requires one registered school code and no other collection mode.'
+              exit 1
+            fi
+            arguments+=(--school "$INPUT_SCHOOL")
+          fi
           if [[ -n "$INPUT_SARASHINA_RECHECK" ]]; then
             if [[ "$INPUT_ALL_SHARDS" != true || "$INPUT_ONLY_ROSTER" == true || "$INPUT_RETRY_FAILED" == true ]]; then
               echo '::error::The nationwide Sarashina recheck requires all_shards and normal collection.'
@@ -149,6 +169,8 @@ jobs:
           fi
           if [[ "$EVENT_NAME" == push || "$INPUT_ONLY_ROSTER" == true ]]; then
             arguments+=(--roster-only)
+          elif [[ -n "$INPUT_SCHOOL" ]]; then
+            arguments+=(--source-only)
           elif [[ -z "$SARASHINA_API_KEY" || -z "${SARASHINA_VPN_INTERFACE:-}" ]]; then
             echo '::warning::Sarashina VPN or API key is unavailable. Collecting clear dates from the registered official sources.'
             arguments+=(--source-only)

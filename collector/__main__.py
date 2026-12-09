@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from .community_review import MAX_PER_RUN, assess_activity_rechecks, assess_pending
-from .discovery import anchored_school_site, clean_url
+from .discovery import anchored_school_site, clean_url, school_branch, unscoped_group_site
 from .event_details import event_metadata, supported_tags
 from .programs import attach_linked_programs
 from .registry import load_sources, read_json, refresh_roster, write_json
@@ -60,6 +60,9 @@ def gather(sources, today, homepage=None):
         try:
             page, final = read_html(source)
             if source["kind"] == "calendar":
+                scope = homepage if homepage and school_branch(homepage) else source["url"]
+                if unscoped_group_site(final) or (school_branch(scope) and not anchored_school_site(scope, final)):
+                    raise SourceError("school_branch_mismatch")
                 pages.append((final, page))
             all_candidates.extend(collect_page(page, source, source["url"], today))
         except (URLError, TimeoutError, SourceError):
@@ -67,7 +70,7 @@ def gather(sources, today, homepage=None):
                 raise
     if not all_candidates:
         raise SourceError("no_readable_events")
-    attach_linked_programs(pages, all_candidates, today, homepage)
+    attach_linked_programs(pages, all_candidates, today, homepage, enable_ocr=True)
     by_day = defaultdict(list)
     candidates_by_hash = {
         short_hash({key: value for key, value in item.items() if key != "details"}): item
@@ -113,11 +116,12 @@ def official_text_selection(candidates):
         direct_label = EVENT.search(evidence)
         context = item["context"]
         named_section = context != DEFAULT_EVENT_CONTEXT and EVENT.search(context)
+        linked_detail = item.get("details", {}).get("detail_url")
         evident_date = (
             EVENT_DATE_LABEL.search(evidence) or item["time"] or item.get("reception_time") or item.get("date_heading")
         )
         if not item["form"] and (
-            UNRELATED.search(evidence) or not (direct_label or (named_section and evident_date))
+            UNRELATED.search(evidence) or not (direct_label or (named_section and evident_date) or linked_detail)
         ):
             continue
         windows = item["deadline_options"]
@@ -178,6 +182,8 @@ def application_windows(options):
 
 def unique_source_title(rows):
     titles = {row["source_title"] for row in rows if row.get("source_title")}
+    if not titles:
+        titles = {row["details"]["detail_title"] for row in rows if row.get("details", {}).get("detail_title")}
     return next(iter(titles)) if len(titles) == 1 else ""
 
 
@@ -224,7 +230,7 @@ def event_records(school, by_day, decisions, today, require_form):
                 "status": status,
                 "official_url": (links or forms)[0],
                 "registration_url": forms[0] if forms else None,
-                "source_urls": list(dict.fromkeys(links + forms)),
+                "source_urls": list(dict.fromkeys([*links, *forms, *detail_urls(matching_sources)])),
                 "application_windows": windows,
             })
     return records
@@ -245,10 +251,13 @@ def add_display_details(events, candidates, fetched_urls=None):
             matched.extend(row for row in rows if not row["start"])
         if not matched and (not start and len(starts) <= 1 or start and not starts):
             matched = rows
-        result = {key: value for key, value in event.items() if key not in {"activities", "benefits", "fields"}}
+        result = {key: value for key, value in event.items()
+                  if key not in {"activities", "ocr_activities", "detail_url", "benefits", "fields"}}
         title = unique_source_title(matched)
         if title and (not event["title"] or EVENT.fullmatch(event["title"])):
             result["title"] = title
+        if linked := detail_urls(matched):
+            result["source_urls"] = list(dict.fromkeys([*result.get("source_urls", []), *linked]))
         windows = [option for row in matched for option in row.get("deadline_options", ())
                    if option.get("opens_at") or option.get("deadline")]
         if windows:
@@ -260,6 +269,10 @@ def add_display_details(events, candidates, fetched_urls=None):
             result["application_windows"] = application_windows([*prior, *windows])
         enriched.append({**result, **event_metadata(matched, result["title"])})
     return enriched
+
+
+def detail_urls(rows):
+    return [row["details"]["detail_url"] for row in rows if row.get("details", {}).get("detail_url")]
 
 
 def error_code(error):
@@ -280,8 +293,11 @@ def collect_school(school, sources, previous, model, today, now, homepage=None, 
     retained_recheck = {key: previous[key] for key in ("sarashina_recheck",) if key in previous}
     try:
         candidates = gather(sources, today, homepage)
-        fingerprint_candidates = {day: [{key: value for key, value in item.items() if key != "details"}
-                                       for item in items] for day, items in candidates.items()}
+        fingerprint_candidates = {
+            day: [{**{key: value for key, value in item.items() if key != "details"},
+                   **({"linked_source": url} if (url := item.get("details", {}).get("detail_url")) else {})}
+                  for item in items] for day, items in candidates.items()
+        }
         signature = short_hash([EXTRACTOR_REVISION, fingerprint_candidates])
         if not force_model and previous.get("fingerprint") == signature and (
             model is None or previous.get("extraction_method") != "official_text"
@@ -536,6 +552,7 @@ def execute(args, now):
             counts[kind] += 1
             print(json.dumps({
                 "school_code": code, "result": kind, "events": len(result.get("events", [])),
+                "ocr_events": sum(bool(event.get("ocr_activities")) for event in result.get("events", [])),
                 "reason": result.get("error"), "method": result.get("extraction_method"),
                 "model_error": result.get("model_error"), "seconds": round(time.monotonic() - started, 2),
             }), flush=True)

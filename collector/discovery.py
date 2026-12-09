@@ -8,10 +8,11 @@ from html.parser import HTMLParser
 import ipaddress
 import json
 from pathlib import Path
+import posixpath
 import re
 import unicodedata
 from urllib.error import URLError
-from urllib.parse import parse_qsl, quote, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, unquote, urlencode, urljoin, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 
 from .registry import read_json, write_json
@@ -149,17 +150,36 @@ def site_hosts(url):
     return {host, root, f"www.{root}"}
 
 
+def site_path(url):
+    return tuple(posixpath.normpath(unquote(urlsplit(url).path) or "/").strip("/").split("/"))
+
+
+def school_branch(url):
+    path = site_path(url)
+    for index, segment in enumerate(path[:2]):
+        if segment in {"site", "school", "schools", "hp"} and len(path) > index + 1:
+            return path[:index + 2]
+    return ()
+
+
+def unscoped_group_site(url):
+    return domain(url) == "o-hara.ac.jp" and not school_branch(url)
+
+
 def anchored_school_site(homepage, candidate):
     home, dest = domain(homepage), domain(candidate)
     if dest != home and not dest.endswith("." + home):
         return False
-    home_path = urlsplit(homepage).path.strip("/").split("/")
-    candidate_path = urlsplit(candidate).path.strip("/").split("/")
+    if unscoped_group_site(homepage):
+        return False
+    home_path = site_path(homepage)
+    candidate_path = site_path(candidate)
     prefix = home_path[0]
     if home == "sites.google.com":
         return len(home_path) >= 2 and dest == home and candidate_path[:2] == home_path[:2]
-    if prefix in {"site", "school", "schools", "hp"} and len(home_path) >= 2:
-        return candidate_path[:2] == home_path[:2]
+    school = school_branch(homepage)
+    if school:
+        return candidate_path[:len(school)] == school
     if not prefix or "." in prefix or prefix in {"index", "top", "home", "ja", "pc"}:
         return True
     return candidate_path[0] == prefix

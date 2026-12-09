@@ -108,3 +108,44 @@ class LinkedProgramsTests(TestCase):
         self.assertEqual(result["activities"], [
             {"text": "ロボット操作", "url": URL},
         ])
+
+    def test_program_follows_two_links_and_skips_ocr_for_text_found_at_depth_two(self):
+        from unittest.mock import patch
+        from collector.programs import attach_linked_programs
+
+        scope = "https://school.example/"
+        listing = self.page('<a href="/events/day">12月12日(土) オープンキャンパス</a>')
+        detail = self.page('''<h1>オープンキャンパス</h1><p>開催日 2026年12月12日 10:00</p>
+                           <img src="flyer.jpg"><a href="/events/day/program">体験メニュー</a>''')
+        program = self.page('''<h1>オープンキャンパス</h1><p>開催日 2026年12月12日 10:00</p>
+                            <p>家具の組み立てを体験します。</p>''')
+        row = {"date": "2026-12-12", "form": False, "start": "10:00"}
+        with patch("collector.programs.read_html", side_effect=[(detail, URL + "/day"), (program, URL + "/day/program")]) as read, \
+                patch("collector.programs.FlyerOCR") as ocr:
+            attach_linked_programs([(URL, listing)], [row], DAY, scope, enable_ocr=True)
+        self.assertEqual([call.args[0]["url"] for call in read.call_args_list], [URL + "/day", URL + "/day/program"])
+        self.assertEqual(event_metadata([row], "")["detail_url"], URL + "/day")
+        self.assertIn("組み立て", event_metadata([row], "")["activities"][0]["text"])
+        ocr.return_value.programs.assert_not_called()
+
+    def test_ocr_only_attaches_to_the_matching_session_and_retains_flyer_source(self):
+        from unittest.mock import patch
+        from collector.ocr import recognized_programs
+        from collector.programs import attach_linked_programs
+
+        listing = self.page('<a href="/events/day">12月12日(土) オープンキャンパス</a>')
+        detail = self.page('''<h1>職業研究フェスタ</h1><p>開催日 2026年12月12日 10:00</p>
+                           <img src="img/flyer.jpg"><p>プログラミング学科</p>''')
+        source = URL + "/day"
+        flyer = URL + "/img/flyer.jpg"
+        text = ["職業研究フェスタ2026", "12/12(土)", "プログラミング学科"]
+        self.assertEqual(recognized_programs(text, detail, "2026-12-13", source, flyer), [])
+        program = recognized_programs(text, detail, "2026-12-12", source, flyer)
+        self.assertEqual(program, [{"text": "プログラミング学科", "url": source, "image_url": flyer, "type": "department"}])
+        rows = [{"date": "2026-12-12", "form": False, "start": time} for time in ("10:00", "15:00")]
+        with patch("collector.programs.read_html", return_value=(detail, source)), patch("collector.programs.FlyerOCR") as ocr:
+            ocr.return_value.programs.return_value = program
+            attach_linked_programs([(URL, listing)], rows, DAY, None, enable_ocr=True)
+        self.assertEqual(event_metadata(rows[:1], "")["ocr_activities"], program)
+        self.assertNotIn("activities", event_metadata(rows[:1], ""))
+        self.assertNotIn("ocr_activities", event_metadata(rows[1:], ""))

@@ -124,17 +124,25 @@ def supported_tags(events, today):
 def event_metadata(items, title):
     activities = []
     benefits = []
+    ocr = {}
+    details_urls = {}
     for item in items:
         details = item.get("details", {})
+        if url := details.get("detail_url"):
+            details_urls[url] = None
         for entry in details.get("activities", []):
             if not any(saved["text"] == entry["text"] for saved in activities):
                 activities.append(entry)
         for entry in details.get("benefits", []):
             if not any(saved["kind"] == entry["kind"] and saved["text"] == entry["text"] for saved in benefits):
                 benefits.append(entry)
+        for entry in details.get("ocr_activities", []):
+            ocr.setdefault(entry["text"], entry)
     fields = fields_for(" ".join([title, *(item["text"] for item in activities)]))
     return {
         **({"activities": activities[:3]} if activities else {}),
         **({"benefits": benefits[:4]} if benefits else {}),
         **({"fields": fields} if fields else {}),
+        **({"ocr_activities": list(ocr.values())[:6]} if ocr and not activities else {}),
+        **({"detail_url": next(iter(details_urls))} if len(details_urls) == 1 else {}),
     }

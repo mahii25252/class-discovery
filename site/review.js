@@ -275,6 +275,7 @@ async function openVerification(event, school, field, assessment, itemId) {
     element('p', {}, [field === 'event' ? '確認対象　開催日・体験内容・申込日程'
       : field === 'evidence' ? '確認対象　体験内容の出典' : '提案タグ　' + eventFields[field]]),
     ...(distinctActivities(event).length ? [evidenceItems(distinctActivities(event), 'event-evidence')] : []),
+    ...flyerDetails(event),
     ...(event.benefits?.length ? [evidenceItems(event.benefits, 'event-evidence')] : []),
     ...(field !== 'evidence' ? officialPreview(event.official_url) : []),
     ...(field === 'event' ? [button('体験授業の有無・訂正を提案', 'primary compact',
@@ -406,14 +407,17 @@ function evidenceUrl(input, event, school) {
   try {
     const url = new URL(input);
     const normalizedHost = (value) => value.hostname.replace(/^www\./, '');
-    const sources = [event.official_url, school?.official_homepage, ...(event.source_urls || [])];
+    const sources = [event.official_url, event.detail_url, school?.official_homepage, ...(event.source_urls || [])];
     const known = sources.filter(Boolean).map((source) => new URL(source));
     const scoped = known.some((base) => {
       if (normalizedHost(url) !== normalizedHost(base)) return false;
       const parts = base.pathname.split('/').filter(Boolean);
-      if (base.hostname === 'sites.google.com' || ['site', 'school', 'schools', 'hp'].includes(parts[0])) {
-        return parts.length >= 2 && url.pathname.split('/').filter(Boolean).slice(0, 2).join('/') === parts.slice(0, 2).join('/');
+      const branchIndex = parts.slice(0, 2).findIndex((part) => ['site', 'school', 'schools', 'hp'].includes(part));
+      if (base.hostname === 'sites.google.com' || branchIndex >= 0) {
+        const size = branchIndex === 1 ? 3 : 2;
+        return parts.length >= size && url.pathname.split('/').filter(Boolean).slice(0, size).join('/') === parts.slice(0, size).join('/');
       }
+      if (normalizedHost(base) === 'o-hara.ac.jp') return false;
       const scopedHomepage = school?.official_homepage && base.href === new URL(school.official_homepage).href;
       return !scopedHomepage || !parts.length || parts[0].includes('.') || url.pathname.split('/')[1] === parts[0];
     });

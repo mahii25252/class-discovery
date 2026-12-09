@@ -175,6 +175,18 @@ function evidenceItems(entries, className) {
     ])));
 }
 
+function flyerActivities(event) {
+  return activityDecisions.get(event.id)?.activity === 'absent' ? [] : event.ocr_activities || [];
+}
+
+function flyerDetails(event) {
+  const programs = flyerActivities(event);
+  if (!programs.length) return [];
+  return [element('h3', { class: 'evidence-heading' }, ['チラシから読み取った体験内容・分野']),
+    element('p', { class: 'quiet' }, [programs.map((item) => item.text).join('・')]),
+    ...[...new Set(programs.map((item) => item.image_url))].flatMap((url) => linkForSchedule('公式チラシ', url))];
+}
+
 function eventTitle(event, school) {
   const schoolName = school?.name || event.school_code;
   const title = event.title.trim();
@@ -235,6 +247,7 @@ function scheduleEventRow(event, now, isExplore = false) {
         element('h3', { class: 'evidence-heading' }, ['体験内容']),
         evidenceItems(activities, 'event-evidence'),
       ] : []),
+      ...flyerDetails(event),
       ...(activityDecision ? linkForSchedule('体験授業の確認元',
         evidenceUrl(activityDecision.sourceUrl, event, school) || event.official_url) : []),
       ...(event.benefits?.length ? [
@@ -245,6 +258,7 @@ function scheduleEventRow(event, now, isExplore = false) {
       ...(communityAvailable ? [publicVisitExcerpts(event)] : []),
     ]),
     element('div', { class: 'schedule-actions' }, [
+      ...(event.detail_url !== event.official_url ? linkForSchedule('開催回の公式詳細', event.detail_url) : []),
       ...linkForSchedule('公式案内', event.official_url),
       ...(status === 'open' ? linkForSchedule('申込ページ', event.registration_url) : []),
       ...(school && status !== 'cancelled' ? [button(
@@ -305,7 +319,7 @@ function renderSchoolCatalog() {
     ? eventsForPeriod(catalogElements.period.value, today).filter((event) =>
       (!field || communityFields(event).includes(field)) &&
       matches(loadedSchoolCatalog.byCode.get(event.school_code),
-        [event.title, ...distinctActivities(event).map((item) => item.text)].join(' ')))
+        [event.title, ...[...distinctActivities(event), ...flyerActivities(event)].map((item) => item.text)].join(' ')))
     : loadedSchoolCatalog.schools.filter((school) =>
       matches(school) && (!schoolsForField || schoolsForField.has(school.code)));
   catalogElements.status.textContent = rows.length
@@ -369,6 +383,7 @@ function renderExploreEvents() {
     const status = eventStatuses[eventStatus(event, now)] || '公式案内で要確認';
     const previews = distinctActivities(event).slice(0, 2).map((item) =>
       school ? item.text.replaceAll(school.name, '').trim() : item.text);
+    const flyerPreview = previews.length ? [] : flyerActivities(event).slice(0, 3).map((item) => item.text);
     const benefits = [...new Set(event.benefits?.map((item) => benefitKinds[item.kind]) || [])];
     const applications = (event.application_windows || []).map(applicationDates).filter(Boolean);
     return element('details', { class: 'explore-event panel', 'data-event-id': event.id }, [
@@ -383,6 +398,7 @@ function renderExploreEvents() {
         activityBadge(event),
         ...applications.slice(0, 2).map((text) => element('span', { class: 'quiet' }, [text])),
         ...previews.filter(Boolean).map((text) => element('span', { class: 'event-preview' }, [text])),
+        ...(flyerPreview.length ? [element('span', { class: 'event-preview' }, ['チラシより　' + flyerPreview.join('・')])] : []),
         ...(benefits.length ? [element('span', { class: 'event-benefit-preview' }, [benefits.join('・')])] : []),
         element('span', { class: 'quiet' }, [past ? '開催案内を開く' : '申込・体験の詳細を開く']),
       ]),
