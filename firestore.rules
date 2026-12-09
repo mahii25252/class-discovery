@@ -200,15 +200,15 @@ service cloud.firestore {
 
     function validRecheck(id, data) {
       let slot = getAfter(recheckSlot(data.slot)).data;
-      let decision = get(/databases/$(database)/documents/activityDecisions/$(data.eventId)).data;
+      let decision = /databases/$(database)/documents/activityDecisions/$(data.eventId);
       return data.keys().hasOnly(['eventId', 'proposalId', 'slot', 'requestedAt'])
         && data.eventId is string && data.eventId.matches('[0-9a-f]{20}')
-        && decision.activity == 'absent'
         && data.slot in ['0', '1', '2', '3', '4']
         && data.requestedAt == request.time
         && slot.requestId == id && slot.requestedAt == request.time
-        && ((data.proposalId == '' && id == data.eventId)
+        && ((data.proposalId == '' && id == data.eventId && get(decision).data.activity == 'absent')
           || (data.proposalId == id && id.matches(data.eventId + '_evidence_[A-Za-z0-9]{20}')
+            && (!exists(decision) || get(decision).data.activity in ['absent', 'unknown'])
             && get(evidenceOwner(data.eventId)).data.reviewId == id
             && get(reviewItem(id)).data.field == 'evidence'
             && get(reviewItem(id)).data.eventId == data.eventId));

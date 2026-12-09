@@ -83,14 +83,16 @@ async function requestActivityRecheck(event) {
   const slots = activityRecheckSlots.map((slot) => fs.doc(db, 'activityRecheckLimits', user.uid, 'slots', slot));
   return fs.runTransaction(db, async (tx) => {
     const [submission, ...recent] = await Promise.all([tx.get(owner), ...slots.map((slot) => tx.get(slot))]);
+    const proposalId = submission.data()?.reviewId || '';
+    if (!proposalId && activityState(event) !== 'absent') return { needsEvidence: true };
     const now = Date.now();
-    const slot = recent.findIndex((snapshot) => !snapshot.exists() ||
+    const unused = recent.findIndex((snapshot) => !snapshot.exists());
+    const slot = unused >= 0 ? unused : recent.findIndex((snapshot) =>
       now - snapshot.data().requestedAt.toMillis() >= 60000);
     if (slot < 0) {
       const earliest = Math.min(...recent.map((snapshot) => snapshot.data().requestedAt.toMillis()));
       return { wait: Math.max(1, Math.ceil((earliest + 60000 - now) / 1000)) };
     }
-    const proposalId = submission.data()?.reviewId || '';
     const requestId = proposalId || event.id;
     const requestedAt = fs.serverTimestamp();
     tx.set(slots[slot], { requestedAt, requestId });
@@ -101,17 +103,24 @@ async function requestActivityRecheck(event) {
   });
 }
 
-function activityRecheckControl(event) {
-  if (!communityAvailable || activityState(event) !== 'absent' || !officialLink(event.official_url)) return [];
+function activityRecheckControl(event, school) {
+  const state = activityState(event);
+  if (!communityAvailable || !['absent', 'unknown', 'unverified'].includes(state) || !officialLink(event.official_url)) return [];
   const latest = loadedSchoolCatalog?.activityRechecks?.[event.id];
   const pending = recentActivityRechecks.has(event.id);
   const status = element('p', { class: 'quiet', 'aria-live': 'polite' }, [
-    pending ? 'AI再確認を受け付けました。' : '1分に5回まで。投稿済みの出典や引用はAIにも送ります。',
+    pending ? 'AI再確認を受け付けました。' : (state === 'absent' ? '1分に5回まで。投稿済みの出典や引用はAIにも送ります。'
+      : '公式の根拠を投稿した開催回を、1分に5回まで再確認できます。'),
   ]);
   const action = button('AIに体験授業の再確認を依頼', 'secondary compact', async () => {
     action.disabled = true;
     try {
       const result = await requestActivityRecheck(event);
+      if (result.needsEvidence) {
+        status.replaceChildren('この開催回は未確認です。先に公式の根拠を投稿してください。 ',
+          button('公式の根拠を投稿する', 'secondary compact', () => openEvidenceSubmission(event, school)));
+        return;
+      }
       if (result.wait) {
         status.textContent = `再確認の上限に達しました。約${result.wait}秒後にもう一度お試しください。`;
         return;
@@ -268,7 +277,8 @@ async function openVerification(event, school, field, assessment, itemId) {
     ...(event.benefits?.length ? [evidenceItems(event.benefits, 'event-evidence')] : []),
     ...(field !== 'evidence' ? officialPreview(event.official_url) : []),
     ...(field === 'event' ? [button('体験授業の有無・訂正を提案', 'primary compact',
-      () => openEvidenceSubmission(event, school)), ...activityRecheckControl(event)] : []),
+      () => openEvidenceSubmission(event, school))] : []),
+    ...(['event', 'evidence'].includes(field) ? activityRecheckControl(event, school) : []),
     info,
     element('p', { class: 'quiet' }, [aiAssessment(assessment || assessments?.[key])]),
     actions, message,
@@ -486,7 +496,7 @@ async function openEvidenceSubmission(event, school) {
         });
         if (request !== verificationRequest) return;
         if (posted) {
-          form.replaceWith(element('p', { role: 'status' }, ['出典を審査に出しました。']),
+          form.replaceWith(element('p', { role: 'status' }, ['出典を審査に出しました。']), ...activityRecheckControl(event, school),
             button('投稿を確認する', 'secondary compact', () => openVerification(event, school, 'evidence', null, id)));
         } else {
           feedback.textContent = 'この開催回にはすでに出典を提案しています。';

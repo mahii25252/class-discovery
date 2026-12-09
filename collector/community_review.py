@@ -204,7 +204,8 @@ def assess_pending(events, existing, model, now, homepages=None, *, limit=MAX_PE
 
 def activity_recheck_targets(cursor):
     order = [{"field": {"fieldPath": field}, "direction": "ASCENDING"} for field in ("requestedAt", "__name__")]
-    while True:
+    # Requests with a matching evidence submission may refer to an unpublished event.
+    for _ in range(2):
         query = {"from": [{"collectionId": "activityRecheckRequests"}], "orderBy": order, "limit": PAGE_SIZE}
         if cursor:
             query["startAt"] = {"values": [

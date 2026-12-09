@@ -240,7 +240,7 @@ function scheduleEventRow(event, now, isExplore = false) {
         element('h3', { class: 'evidence-heading' }, ['参加特典・対象条件']),
         evidenceItems(event.benefits, 'event-evidence'),
       ] : []),
-      ...activityRecheckControl(event),
+      ...activityRecheckControl(event, school),
       ...(communityAvailable ? [publicVisitExcerpts(event)] : []),
     ]),
     element('div', { class: 'schedule-actions' }, [
