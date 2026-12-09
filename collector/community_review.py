@@ -1,5 +1,6 @@
 """Check public event reviews against a fresh copy of the school's official notice."""
 
+from datetime import timedelta
 from hashlib import sha256
 import json
 import re
@@ -16,6 +17,7 @@ from .transport import SourceError
 QUEUE = "https://firestore.googleapis.com/v1/projects/class-discovery/databases/(default)/documents:runQuery"
 MAX_PER_RUN = 5
 PAGE_SIZE = 50
+ACTIVITY_PROOF_MAX_HOURS = 48
 FIELDS_IN_EVENT = (
     "title", "date", "time", "reception_time", "form_time", "official_url", "application_windows", "activities", "benefits",
 )
@@ -102,6 +104,31 @@ def matching_event_rows(rows, event):
     return matched
 
 
+def batch_activity_proof(matched, event, proposed, final):
+    choice = proposed.get("activity")
+    if choice not in {"present", "absent"}:
+        return None
+    start = (event.get("time") or event.get("form_time") or "").split("〜", 1)[0]
+    excerpt = clean(proposed.get("excerpt", ""))
+    if proposed.get("excerpt") and not excerpt:
+        return None
+    evidence = scoped_activity_evidence(
+        (row for row in matched if not row["form"] and row["status"] != "cancelled"), final,
+    )
+    if not evidence or any(item["activity"] != choice for item in evidence):
+        return None
+    # The batch path requires evidence from the exact source, with a matching time when one is published.
+    direct = [row for row in matched if not row["form"] and row["status"] != "cancelled"
+              and (not start or row["start"] == start)]
+    for item in scoped_activity_evidence(direct, final):
+        if item["url"] == final and (not excerpt or excerpt in item["text"]):
+            return {
+                **item, "date": event["date"], "start": start, "official_url": event["official_url"],
+                "proposal_url": proposed.get("url", ""), "proposal_excerpt": proposed.get("excerpt", ""),
+            }
+    return None
+
+
 def evaluate(model, event, field, today, proposed=None, homepage=None):
     url = proposed_source(proposed["url"], event, homepage) if proposed else event["official_url"]
     if not url:
@@ -109,6 +136,9 @@ def evaluate(model, event, field, today, proposed=None, homepage=None):
     source = {"url": url, "kind": "calendar", "weekday_year": True}
     try:
         page, final = read_html(source)
+        scope = homepage if homepage and anchored_school_site(homepage, url) else url
+        if not anchored_school_site(scope, final):
+            return {"verdict": "unclear", "reason": "公式案内の転送先を確認できませんでした。"}
         rows = collect_page(page, source, final, today)
         if proposed and proposed["excerpt"]:
             excerpt = clean(proposed["excerpt"])
@@ -158,7 +188,9 @@ def evaluate(model, event, field, today, proposed=None, homepage=None):
         or not reason.strip() or re.search(r"https?://|[^\s]+@[^\s]+|0\d{1,4}-\d{1,4}-\d{4}", reason, re.I)
     ):
         raise SourceError("invalid_review_response")
-    return {"verdict": verdict, "reason": " ".join(reason.split())[:160]}
+    proof = batch_activity_proof(matched, event, proposed, final) if verdict == "supported" and proposed else None
+    return {"verdict": verdict, "reason": " ".join(reason.split())[:160],
+            **({"activity_proof": proof} if proof else {})}
 
 
 def assess_pending(events, existing, model, now, homepages=None, *, limit=MAX_PER_RUN):
@@ -175,9 +207,14 @@ def assess_pending(events, existing, model, now, homepages=None, *, limit=MAX_PE
             basis = {name: event[name] for name in FIELDS_IN_EVENT if name in event}
             if proposal:
                 basis["proposal"] = proposal
+                basis["activity_proof_version"] = 1
             fingerprint = sha256(json.dumps(basis, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:20]
             previous = assessments.get(key, {})
-            if previous.get("fingerprint") == fingerprint and (
+            checked_at = previous.get("checked_at", "")
+            proof_fresh = not previous.get("activity_proof") or checked_at >= (
+                now - timedelta(hours=ACTIVITY_PROOF_MAX_HOURS - 2)
+            ).isoformat(timespec="seconds")
+            if previous.get("fingerprint") == fingerprint and proof_fresh and (
                 previous.get("verdict") != "unclear" or previous.get("checked_at", "")[:10] == now.date().isoformat()
             ):
                 continue
@@ -250,8 +287,12 @@ def activity_recheck_evidence(event, url, today, scope):
         attach_linked_programs([(final, page)], [row for row in rows if row["date"] == event["date"]], today, scope)
     except (URLError, OSError, SourceError):
         return []
+    return scoped_activity_evidence(matching_event_rows(rows, event), final)
+
+
+def scoped_activity_evidence(rows, final):
     evidence = []
-    for row in matching_event_rows(rows, event):
+    for row in rows:
         for activity in row.get("details", {}).get("activities", []):
             text = clean(activity["text"])
             if text:

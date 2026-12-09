@@ -105,6 +105,22 @@ def fields_for(text):
     return [name for name, expression in FIELD_RULES.items() if expression.search(text)]
 
 
+def supported_tags(events, today):
+    supported = {}
+    for event in events:
+        if event["date"] < today.isoformat() or event.get("stale") or event.get("status") not in {"open", "scheduled"}:
+            continue
+        source_urls = set(event.get("source_urls") or []) | {event.get("official_url")}
+        fields = set()
+        for item in event.get("activities", ()):
+            url = item["url"]
+            if url in source_urls and url.startswith("https://") and metadata([(item["text"], True)], url)["activities"]:
+                fields.update(fields_for(item["text"]))
+        if fields:
+            supported[event["id"]] = fields
+    return supported
+
+
 def event_metadata(items, title):
     activities = []
     benefits = []

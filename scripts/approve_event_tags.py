@@ -7,28 +7,9 @@ import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from collector.event_details import fields_for, metadata
+from collector.event_details import supported_tags
 
 JAPAN = ZoneInfo("Asia/Tokyo")
-
-
-def supported_tags(events, today):
-    supported = {}
-    for event in events:
-        if event["date"] < today.isoformat() or event.get("stale"):
-            continue
-        if event.get("status") not in {"open", "scheduled"}:
-            continue
-        source_urls = set(event.get("source_urls") or [event.get("official_url")])
-        fields = set()
-        for item in event.get("activities", ()):
-            if item["url"] in source_urls and item["url"].startswith("https://"):
-                evidence = metadata([(item["text"], True)], item["url"])["activities"]
-                if evidence:
-                    fields.update(fields_for(item["text"]))
-        if fields:
-            supported[event["id"]] = fields
-    return supported
 
 
 def ranking_periods(created_at):
@@ -48,12 +29,20 @@ def review_supported(db, firestore, reference, supported):
         if field not in supported.get(event_id, ()):
             return "unchanged"
 
+        activity = db.collection("activityDecisions").document(event_id).get(transaction=transaction).to_dict() or {}
+        queue_ref = db.collection("reviewQueue").document(f"{event_id}_{field}")
+        queue = queue_ref.get(transaction=transaction).to_dict() or {}
+        if activity.get("activity") == "absent" or queue.get("incorrect", 0) or queue.get("state") == "needs_correction":
+            return "unchanged"
+
         event_tags = db.collection("approvedEventTags").document(event_id)
         record = event_tags.get(transaction=transaction).to_dict() or {}
         fields = record.get("fields", [])
         decision = "rejected" if field in fields else "approved"
         if decision == "approved":
             transaction.set(event_tags, {"fields": [*fields, field]})
+            if queue.get("state") == "open":
+                transaction.update(queue_ref, {"state": "verified", "updatedAt": firestore.SERVER_TIMESTAMP})
             alias = sha256(("class-discovery-tag:" + proposal["uid"]).encode()).hexdigest()[:24]
             for period in ranking_periods(proposal["createdAt"]):
                 score = db.document("tagRankings", period, "scores", alias)

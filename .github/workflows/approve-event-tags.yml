@@ -1,0 +1,41 @@
+name: Auto-approve volunteer field tags
+
+on:
+  schedule:
+    - cron: '37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: approve-volunteer-event-tags
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: vars.TAG_REVIEW_WIF_PROVIDER != '' && vars.TAG_REVIEW_SERVICE_ACCOUNT != '' && vars.TAG_REVIEW_FIREBASE_PROJECT != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: catalog-data
+          path: .catalog-data
+          persist-credentials: false
+      - run: python3 -m pip install google-cloud-firestore==2.34.2
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.TAG_REVIEW_WIF_PROVIDER }}
+          service_account: ${{ vars.TAG_REVIEW_SERVICE_ACCOUNT }}
+          project_id: ${{ vars.TAG_REVIEW_FIREBASE_PROJECT }}
+      - name: Review supported proposals
+        env:
+          FIREBASE_PROJECT: ${{ vars.TAG_REVIEW_FIREBASE_PROJECT }}
+        run: python3 -m scripts.approve_event_tags --events .catalog-data/events.json --project "$FIREBASE_PROJECT"

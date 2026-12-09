@@ -90,7 +90,8 @@ async function loadSchoolCatalog() {
     const schools = directory.schools;
     const byCode = new Map(schools.map((school) => [school.code, school]));
     loadedSchoolCatalog = { schools, byCode, events: calendar.events, pastEvents: calendar.past_events || [],
-      assessments: calendar.review_assessments || {}, activityRechecks: calendar.activity_rechecks || {} };
+      assessments: calendar.review_assessments || {}, activityRechecks: calendar.activity_rechecks || {},
+      supportedTags: calendar.supported_tags || {} };
     for (const [code, name] of [...new Map(schools.map((school) =>
       [school.prefecture_code, prefectureName(school.prefecture)],
     ))].sort(([left], [right]) => left.localeCompare(right))) {

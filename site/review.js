@@ -144,13 +144,14 @@ function activityRecheckControl(event, school) {
   return [element('div', { class: 'activity-recheck' }, [...(result ? [result] : []), action, status])];
 }
 
-async function verificationCatalog() {
-  if (loadedSchoolCatalog) return loadedSchoolCatalog;
+async function verificationCatalog({ fresh = false } = {}) {
+  if (!fresh && loadedSchoolCatalog) return loadedSchoolCatalog;
   const [calendar, directory] = await Promise.all([catalogJson('events'), catalogJson('schools')]);
   return {
     events: calendar.events, pastEvents: calendar.past_events || [],
     byCode: new Map(directory.schools.map((school) => [school.code, school])),
     assessments: calendar.review_assessments || {},
+    supportedTags: calendar.supported_tags || {},
   };
 }
 
@@ -361,12 +362,13 @@ async function openVerification(event, school, field, assessment, itemId) {
   }
 }
 
-async function decideActivity(db, fs, ref, state) {
+async function decideActivity(db, fs, ref, state, { batchCheck, refresh = true } = {}) {
   const result = await fs.runTransaction(db, async (tx) => {
     const review = (await tx.get(ref)).data();
-    if (!review || (state !== 'open' && review.state !== 'open')) return 0;
+    if (!review || (state !== 'open' && review.state !== 'open')) return batchCheck ? null : 0;
     const decision = fs.doc(db, 'activityDecisions', review.eventId);
     const current = (await tx.get(decision)).data();
+    if (batchCheck && !batchCheck(review, current)) return null;
     const duplicate = current?.activity === review.activity && (
       review.activity !== 'present' || !review.excerpt || review.excerpt === current.excerpt
     );
@@ -391,9 +393,11 @@ async function decideActivity(db, fs, ref, state) {
     }
     return owner?.uid ? 2 : 0;
   });
-  await loadActivityDecisions(db, fs);
-  refreshReviewedCards();
-  if (getPage() === 'ranking') openTagRanking();
+  if (refresh) {
+    await loadActivityDecisions(db, fs);
+    refreshReviewedCards();
+    if (getPage() === 'ranking') openTagRanking();
+  }
   return result;
 }
 
@@ -528,4 +532,5 @@ verificationDialog.addEventListener('close', () => {
   verificationRequest++;
   verificationContent.replaceChildren();
   if (getPage() === 'review') openVerificationList();
+  if (getPage() === 'moderation' && canReviewTags) loadModeration();
 });

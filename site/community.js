@@ -6,7 +6,6 @@ let communityUser;
 let canReviewTags = false;
 let rankingPeriod = 'day';
 let rankingRequest = 0;
-let reviewRequest = 0;
 
 function communityFields(event) {
   return communityAvailable ? approvedEventTags.get(event.id) || [] : event.fields || [];
@@ -34,24 +33,20 @@ function connectCommunity() {
 }
 
 function setCommunityAccount() {
-  const account = document.querySelector('#community-account');
-  account.replaceChildren();
-  if (!communityAvailable) return;
-  if (communityUser) {
-    account.append(button('ログアウト', 'secondary compact', async () => {
+  for (const selector of ['#community-account', '#moderation-account']) {
+    const account = document.querySelector(selector);
+    account.replaceChildren();
+    if (!communityAvailable) continue;
+    account.append(button(communityUser ? 'ログアウト' : 'Googleでログイン', 'secondary compact', async () => {
       try {
-        const { auth, authSdk } = await connectCommunity();
-        await authSdk.signOut(auth);
+        if (communityUser) {
+          const { auth, authSdk } = await connectCommunity();
+          await authSdk.signOut(auth);
+        } else {
+          await signInForTags();
+        }
       } catch {
-        notify('ログアウトできませんでした。');
-      }
-    }));
-  } else {
-    account.append(button('Googleでログイン', 'secondary compact', async () => {
-      try {
-        await signInForTags();
-      } catch {
-        notify('Googleログインを完了できませんでした。');
+        notify('Googleアカウントの切り替えを完了できませんでした。');
       }
     }));
   }
@@ -61,21 +56,18 @@ async function updateCommunityUser(user, db, fs) {
   communityUser = user;
   onNotesAccountChanged(user);
   canReviewTags = false;
-  reviewRequest++;
-  const moderation = document.querySelector('#tag-moderation');
-  moderation.hidden = true;
-  document.querySelector('#tag-review-list').replaceChildren();
-  document.querySelector('#tag-review-status').textContent = '';
   setCommunityAccount();
+  setModerationAccess(user ? '管理者権限を確認しています。' : '登録済みの管理者アカウントでログインしてください。');
   if (!user) return;
   try {
-    const entry = await fs.getDoc(fs.doc(db, 'tagModerators', user.uid));
+    const entry = await fs.getDocFromServer(fs.doc(db, 'tagModerators', user.uid));
     if (communityUser === user) {
       canReviewTags = entry.exists();
-      moderation.hidden = !canReviewTags;
+      setModerationAccess(canReviewTags ? '' : 'このアカウントに管理者権限がありません。');
+      if (canReviewTags && getPage() === 'moderation') loadModeration();
     }
   } catch {
-    if (communityUser === user) notify('タグの審査権限を確認できませんでした。');
+    if (communityUser === user) setModerationAccess('管理者権限を確認できませんでした。');
   }
 }
 
@@ -210,15 +202,19 @@ async function addContributionPoints(tx, db, fs, uid, submittedAt, amount) {
   }
 }
 
-async function reviewTagProposal(entry, decision) {
+async function reviewTagProposal(entry, decision, { automatic = false, refresh = true } = {}) {
   const { db, fs } = await connectCommunity();
   const original = entry.data();
-  const voting = await reviewVotingEnabled(db, fs);
+  const voting = automatic || await reviewVotingEnabled(db, fs);
   const outcome = await fs.runTransaction(db, async (transaction) => {
     const proposal = await transaction.get(entry.ref);
     if (proposal.data()?.status !== 'pending') return 'reviewed';
     const queue = reviewRef(db, fs, original.eventId, original.field);
-    const review = voting ? await transaction.get(queue) : null;
+    const review = voting ? (await transaction.get(queue)).data() : null;
+    if (automatic) {
+      const activity = (await transaction.get(fs.doc(db, 'activityDecisions', original.eventId))).data();
+      if (activity?.activity === 'absent' || review?.incorrect || review?.state === 'needs_correction') return 'manual';
+    }
     let result = decision;
     if (result === 'approved') {
       const eventTags = fs.doc(db, 'approvedEventTags', original.eventId);
@@ -227,79 +223,21 @@ async function reviewTagProposal(entry, decision) {
         result = 'rejected';
       } else {
         transaction.set(eventTags, { fields: [...existing, original.field] });
-        if (review?.exists()) transaction.update(queue, { state: 'verified', updatedAt: fs.serverTimestamp() });
+        if (review && review.state !== 'verified') transaction.update(queue, { state: 'verified', updatedAt: fs.serverTimestamp() });
         await addContributionPoints(transaction, db, fs, original.uid, original.createdAt.toDate(), 1);
       }
     }
-    if (decision === 'rejected' && review?.data()?.state === 'open') {
+    if (decision === 'rejected' && review?.state === 'open') {
       transaction.update(queue, { state: 'needs_correction', updatedAt: fs.serverTimestamp() });
     }
     transaction.update(entry.ref, { status: result, reviewedAt: fs.serverTimestamp() });
     return result;
   });
-  if (outcome === 'approved') {
+  if (refresh && outcome === 'approved') {
     loadApprovedEventTags();
-    openTagRanking();
+    if (getPage() === 'ranking') openTagRanking();
   }
   return outcome;
-}
-
-async function loadTagReview() {
-  if (!canReviewTags) return;
-  const request = ++reviewRequest;
-  const status = document.querySelector('#tag-review-status');
-  const results = document.querySelector('#tag-review-list');
-  status.textContent = '提案を読み込んでいます。';
-  results.replaceChildren();
-  try {
-    const { db, fs } = await connectCommunity();
-    const [entries, calendar, directory] = await Promise.all([
-      fs.getDocs(fs.query(fs.collection(db, 'tagProposals'), fs.where('status', '==', 'pending'), fs.limit(30))),
-      loadedSchoolCatalog ? { events: loadedSchoolCatalog.events, review_assessments: loadedSchoolCatalog.assessments } : catalogJson('events'),
-      loadedSchoolCatalog ? { schools: loadedSchoolCatalog.schools } : catalogJson('schools'),
-    ]);
-    if (request !== reviewRequest) return;
-    const byEvent = new Map(calendar.events.map((event) => [event.id, event]));
-    const bySchool = new Map(directory.schools.map((school) => [school.code, school.name]));
-    status.textContent = entries.empty ? '審査待ちの提案はありません。' : '審査待ちの提案（最大30件）';
-    for (const entry of entries.docs) {
-      const proposal = entry.data();
-      const event = byEvent.get(proposal.eventId);
-      const panel = element('article', { class: 'tag-review-entry' });
-      const actions = element('div', { class: 'filters' });
-      const feedback = element('p', { class: 'quiet', 'aria-live': 'polite' });
-      const selectable = event && event.status !== 'cancelled' && event.date >= japanDate()
-        ? [['採用', 'approved'], ['見送り', 'rejected']]
-        : [['見送り', 'rejected']];
-      for (const [label, decision] of selectable) {
-        actions.append(button(label, 'secondary compact', async () => {
-          for (const control of actions.children) control.disabled = true;
-          try {
-            const outcome = await reviewTagProposal(entry, decision);
-            feedback.textContent = outcome === 'approved' ? '採用しました。'
-              : outcome === 'reviewed' ? '審査済みです。' : '見送りました。';
-            actions.remove();
-          } catch {
-            feedback.textContent = '審査結果を保存できませんでした。';
-            for (const control of actions.children) control.disabled = false;
-          }
-        }));
-      }
-      panel.append(
-        element('h3', {}, [eventFields[proposal.field]]),
-        element('p', {}, [event
-          ? [bySchool.get(event.school_code), formatDate(event.date), event.title].filter(Boolean).join('　')
-          : '現在の開催日程にないイベント']),
-        ...(event ? [button('公式案内・投票・AI判定を見る', 'secondary compact',
-          () => openVerification(event, { name: bySchool.get(event.school_code) }, proposal.field,
-            calendar.review_assessments?.[proposal.eventId + '_' + proposal.field]))] : []),
-        actions, feedback,
-      );
-      results.append(panel);
-    }
-  } catch {
-    if (request === reviewRequest) status.textContent = '審査待ちの提案を読み込めませんでした。';
-  }
 }
 
 for (const control of document.querySelectorAll('[data-ranking-period]')) {
@@ -311,4 +249,3 @@ for (const control of document.querySelectorAll('[data-ranking-period]')) {
     openTagRanking();
   });
 }
-document.querySelector('#tag-review-refresh').addEventListener('click', loadTagReview);

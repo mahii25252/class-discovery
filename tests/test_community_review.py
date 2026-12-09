@@ -135,3 +135,24 @@ class CommunityReviewTests(TestCase):
         read.assert_called_once_with({"name": "previous"})
         self.assertEqual((count, assess.call_count, len(results)), (MAX_PER_RUN,) * 3)
         self.assertEqual(cursor, targets[MAX_PER_RUN - 1][2])
+
+    def test_bulk_approval_requires_the_proposal_to_match_the_same_official_session(self):
+        page = PublicHTML()
+        page.feed("""
+            <h1>オープンキャンパス</h1>
+            <p>開催日 2026年12月19日 10:00</p><p>プログラミングの体験授業</p>
+            <p>開催日 2026年12月19日 15:00</p><p>音楽制作の模擬講義</p>
+        """)
+        page.close()
+        page.flush()
+        model = Mock()
+        model.complete.return_value = {"verdict": "supported", "reason": "根拠あり"}
+        with patch("collector.community_review.read_html", return_value=(page, self.url)):
+            for excerpt in ("プログラミングの体験授業", ""):
+                proposal = {"url": self.url, "excerpt": excerpt, "activity": "present"}
+                exact = evaluate(model, self.event, "evidence", self.today, proposal)
+                self.assertEqual(exact["activity_proof"]["start"], "10:00")
+                self.assertEqual(exact["activity_proof"]["text"], "プログラミングの体験授業")
+            for changed in ({"excerpt": "音楽制作の模擬講義"}, {"activity": "absent"}):
+                mismatched = evaluate(model, self.event, "evidence", self.today, {**proposal, **changed})
+                self.assertNotIn("activity_proof", mismatched)

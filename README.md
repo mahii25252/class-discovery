@@ -107,22 +107,22 @@ python3 -m collector.homepage_selection \
 
 ## ボランティアの分野タグとランキング
 
-開催回のカードから固定の分野タグを提案できます。Google ログインが必要です。管理者が公式案内を確認して採用すると、同じ開催回・同じ分野につき最初の採用に 1 ポイントが入り、分野フィルターに掲載されます。表示期間は日本時間の今日・月曜始まりの今週・累計です。採用済みのポイントは提案した日で集計されます。ランキングには自動生成の参加者名とポイントが表示されます。
+開催回のカードから固定の分野タグを提案できます。Google ログインが必要です。採用されると、同じ開催回・同じ分野につき最初の採用に1ポイントが入り、分野フィルターに掲載されます。表示期間は日本時間の今日・月曜始まりの今週・累計です。採用済みのポイントは提案した日で集計されます。ランキングには自動生成の参加者名とポイントが表示されます。
 
 ### GitHub Pages で有効にする
 
 1. Firebase の Spark プランでプロジェクトを用意し、ウェブアプリを登録します。Authentication の Google プロバイダーを有効にし、承認済みドメインに `mahii25252.github.io` を追加します。
 2. Cloud Firestore の既定のデータベースを作成し、`firebase deploy --only firestore:rules --project <project-id>` でルールを公開します。Firebase コンソールの Firestore ルール画面に [firestore.rules](firestore.rules) を設定しても同じです。
 3. `site/community-config.json` にウェブアプリの公開設定を登録します。必要な公開フィールドは `apiKey`、`authDomain`、`projectId`、`appId` です。main への反映後、GitHub Pages が更新されると有効になります。
-4. 管理者の Google アカウントでサイトにログインしたあと、Firebase Authentication で UID を確認します。Firestore に `tagModerators/<UID>` ドキュメントを作成します。フィールドは任意です。再度ログインするとランキングページで審査できます。
+4. 管理者の Google アカウントでサイトにログインしたあと、Firebase Authentication で UID を確認します。Firestore に `tagModerators/<UID>` ドキュメントを作成します。フィールドは任意です。再度ログインすると「管理者の審査」がメニューとランキングから開けます。
 
 Firebase 未設定の間は既存の分野フィルターが使えます。設定後は、採用されたボランティアのタグを分野フィルターに使用します。
 
 ### 公式の体験内容と一致する提案を自動承認する
 
-`Auto-approve volunteer field tags` は、公開カタログにある開催回ごとの公式引用を確認し、提案の分野と一致した場合に採用します。中止・終了済み・情報が古い回や、学校名・イベント名にしか分野の手がかりがない提案は審査待ちに残ります。集計とタグ掲載は手動承認と同じデータにまとめて書き込みます。
+管理者の審査ページを開くか、提案を再読み込みすると、公開カタログにある開催回ごとの公式引用で分野を確認できたタグを自動採用します。反対票や要修正の記録がある提案は個別確認に残ります。中止・終了済み・情報が古い回や、学校名・イベント名にしか根拠がない分野は自動採用の対象外です。集計とタグ掲載は手動承認と同じデータに書き込みます。
 
-GitHub Actions からは Google Cloud の Workload Identity Federation を使います。Firestore 用のサービスアカウントに `roles/datastore.user`、GitHub のフェデレーション主体にそのアカウントの `roles/iam.workloadIdentityUser` を付与し、OIDC プロバイダー条件は当リポジトリの数値 ID・main・`.github/workflows/approve-event-tags.yml` に限定します。リポジトリ変数 `TAG_REVIEW_WIF_PROVIDER`、`TAG_REVIEW_SERVICE_ACCOUNT`、`TAG_REVIEW_FIREBASE_PROJECT` を設定すると、毎時と手動実行で審査します。
+管理者のログインなしで定期実行する場合は、`Auto-approve volunteer field tags` を GitHub Actions で使えます。Google Cloud の Workload Identity Federation に必要な権限を付与し、OIDC プロバイダーの条件を当リポジトリの数値 ID、main、`.github/workflows/approve-event-tags.yml` に限定します。リポジトリ変数 `TAG_REVIEW_WIF_PROVIDER`、`TAG_REVIEW_SERVICE_ACCOUNT`、`TAG_REVIEW_FIREBASE_PROJECT` の設定後、毎時または手動で実行できます。
 
 ### 過去の開催案内
 
@@ -143,6 +143,8 @@ GitHub Actions からは Google Cloud の Workload Identity Federation を使い
 ### 体験授業の有無と貢献ポイント
 
 開催回に「体験授業あり」「体験授業なし」「公式案内では確認できない」の判定を、公式URLまたは引用付きで提案できます。「なし」は説明会のみと明記されている場合などに使います。記載自体がない場合は「公式案内では確認できない」です。採用した判定は開催回の表示に反映され、収集時の体験内容が誤っていた場合も訂正できます。
+
+管理者の審査ページでは、個別判断が必要な提案を上に表示します。開催日・開始時刻・提案内容が公式の根拠と一致し、反対票、ほかの提案、既存の確定判定がない体験授業の提案は、確認してから複数まとめて承認できます。一括承認時にも、投票と既存の判定を読み直します。
 
 「体験授業なし」の開催回では、Google ログイン後に「AIに体験授業の再確認を依頼」を送れます。未確認の開催回は、本人が公式URLか引用を投稿すると依頼できます。各アカウントで直近60秒に5回までです。引用は申告として公式資料と区別し、同じ開催回で確認できた公式の根拠だけを結果に掲載します。次回以降の定期収集で参考判定を表示します。
 

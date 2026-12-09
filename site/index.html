@@ -12,6 +12,7 @@
   <script src="./schedule.js" defer></script>
   <script src="./community.js" defer></script>
   <script src="./review.js" defer></script>
+  <script src="./moderation.js" defer></script>
   <script src="./notes.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
@@ -30,6 +31,7 @@
         <a href="#request" data-page="request">掲載リクエスト</a>
         <a href="#review" data-page="review">情報を確認</a>
         <a href="#ranking" data-page="ranking">貢献ランキング</a>
+        <a href="#moderation" data-page="moderation" id="moderation-nav" hidden>管理者の審査</a>
       </nav>
     </div>
   </header>
@@ -162,6 +164,7 @@
       </header>
       <section class="panel community-panel" aria-label="ランキング">
         <div id="community-account" class="filters"></div>
+        <a href="#moderation" class="button secondary compact" id="ranking-moderation-link" hidden>管理者の審査を開く</a>
         <div class="filters" role="group" aria-label="集計期間">
           <button type="button" class="filter" data-ranking-period="day" aria-pressed="true">今日</button>
           <button type="button" class="filter" data-ranking-period="week" aria-pressed="false">今週</button>
@@ -171,12 +174,35 @@
         <p class="quiet" id="ranking-status" aria-live="polite"></p>
         <ol id="ranking-results" class="ranking-list"></ol>
       </section>
-      <section class="panel community-panel" id="tag-moderation" aria-labelledby="tag-moderation-title" hidden>
-        <h2 id="tag-moderation-title">タグの審査</h2>
-        <button type="button" class="button secondary compact" id="tag-review-refresh">提案を読み込む</button>
-        <p class="quiet" id="tag-review-status" aria-live="polite"></p>
-        <div id="tag-review-list"></div>
-      </section>
+    </section>
+
+    <section class="view inner-view moderation-view" id="moderation-view" aria-labelledby="moderation-title" hidden>
+      <header class="view-heading moderation-heading">
+        <div>
+          <h1 id="moderation-title">管理者の審査</h1>
+          <p id="moderation-access" class="quiet" aria-live="polite">管理者権限を確認しています。</p>
+        </div>
+        <div id="moderation-account" class="filters"></div>
+      </header>
+      <div id="moderation-dashboard" hidden>
+        <div class="moderation-toolbar">
+          <p id="moderation-status" class="quiet" aria-live="polite"></p>
+          <button type="button" class="button secondary compact" id="moderation-refresh">最新の提案を読み込む</button>
+        </div>
+        <section class="panel moderation-section" aria-labelledby="moderation-manual-title">
+          <h2 id="moderation-manual-title">個別の判断が必要 <span id="moderation-manual-count"></span></h2>
+          <div id="moderation-manual-list"></div>
+        </section>
+        <section class="panel moderation-section" aria-labelledby="moderation-ready-title">
+          <h2 id="moderation-ready-title">まとめて承認できる <span id="moderation-ready-count"></span></h2>
+          <div id="moderation-batch-actions" class="moderation-toolbar" hidden>
+            <label class="moderation-check"><input type="checkbox" id="moderation-select-all"> すべて選択</label>
+            <button type="button" class="button primary compact" id="moderation-approve-selected" disabled>選択した提案を承認</button>
+          </div>
+          <div id="moderation-ready-list"></div>
+        </section>
+        <button type="button" class="button secondary" id="moderation-more" hidden>残りの提案を読み込む</button>
+      </div>
     </section>
 
     <section class="view inner-view" id="notes-view" aria-labelledby="notes-title" hidden>

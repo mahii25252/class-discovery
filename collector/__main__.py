@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 from .community_review import MAX_PER_RUN, assess_activity_rechecks, assess_pending
 from .discovery import anchored_school_site, clean_url
-from .event_details import event_metadata
+from .event_details import event_metadata, supported_tags
 from .programs import attach_linked_programs
 from .registry import load_sources, read_json, refresh_roster, write_json
 from .sources import EVENT, UNRELATED, collect_page, read_html
@@ -418,6 +418,7 @@ def publish(root, roster, source_map, states, now, homepages, review_model=None)
         **({"review_assessments": assessments} if assessments else {}),
         **({"activity_rechecks": activity_rechecks} if activity_rechecks else {}),
         **({"activity_recheck_cursor": activity_recheck_cursor} if activity_recheck_cursor else {}),
+        "supported_tags": {event_id: sorted(fields) for event_id, fields in supported_tags(events, now.date()).items()},
         "events": sorted(events, key=lambda e: (e["date"], e["school_code"], e["time"] or "", e["id"])),
     })
     stats = Counter(school["collection_status"] for school in schools)
