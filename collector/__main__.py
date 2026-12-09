@@ -15,7 +15,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from .community_review import assess_pending
+from .community_review import MAX_PER_RUN, assess_activity_rechecks, assess_pending
 from .discovery import anchored_school_site, clean_url
 from .event_details import event_metadata
 from .programs import attach_linked_programs
@@ -405,12 +405,19 @@ def publish(root, roster, source_map, states, now, homepages, review_model=None)
         previous.get("past_events", []), previous.get("events", []) + found_past, now.date(),
     )
     assessments = previous.get("review_assessments", {})
+    activity_rechecks = previous.get("activity_rechecks", {})
+    activity_recheck_cursor = previous.get("activity_recheck_cursor")
     if review_model is not None:
-        assessments = assess_pending(events, assessments, review_model, now, homepages)
+        activity_rechecks, activity_recheck_cursor, activity_count = assess_activity_rechecks(
+            [*events, *past_events], activity_rechecks, review_model, now, homepages, activity_recheck_cursor,
+        )
+        assessments = assess_pending(events, assessments, review_model, now, homepages, limit=MAX_PER_RUN - activity_count)
     write_json(root / "events.json", {
         "generated_at": timestamp(now),
         "past_events": past_events,
         **({"review_assessments": assessments} if assessments else {}),
+        **({"activity_rechecks": activity_rechecks} if activity_rechecks else {}),
+        **({"activity_recheck_cursor": activity_recheck_cursor} if activity_recheck_cursor else {}),
         "events": sorted(events, key=lambda e: (e["date"], e["school_code"], e["time"] or "", e["id"])),
     })
     stats = Counter(school["collection_status"] for school in schools)

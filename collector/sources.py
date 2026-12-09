@@ -586,8 +586,8 @@ def collect_page(parser, source, url, today):
             event_detail = detail
             if not form and len(spans) > 1 and not table:
                 found = metadata([(APPLICATION.split(local, maxsplit=1)[0], False)], url)
-                if found["activities"]:
-                    event_detail = {**detail, "activities": found["activities"]}
+                event_detail = {**detail, **{key: value for key, value in found.items()
+                                            if value and key != "benefits"}}
             if not timing and re.match(r"^開催日\s*[:：]", line):
                 for position in range(index + 1, min(len(lines), index + 4)):
                     following = lines[position]

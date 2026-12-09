@@ -39,6 +39,10 @@ NO_BENEFIT = re.compile(r"対象外|対象となりません|実施しません|
 CONDITION = re.compile(r"^(?:[※＊*]\s*)?(?:対象(?:者|地域|条件)?|適用条件|利用条件|要予約|初回|高校生|遠方|事前申請|当日持参|お一人様|上限|併用|本人のみ|受付方法|支給方法|進呈方法|\d+回目)(?:[：:\s]|の方|限り)")
 BLOCKED_CONTEXT = re.compile(r"入試日程|出願|合格発表|開催報告|実施報告|アクセス|交通アクセス")
 NO_ACTIVITY = re.compile(r"(?:体験授業|体験実習|模擬授業).{0,48}(?:ありません|行いません|実施しません)")
+EXPLICIT_ABSENCE = re.compile(
+    r"(?:体験授業|模擬授業|体験実習)(?:は|の実施は|の実施が)?(?:ありません|ございません|なし|行いません|実施しません)"
+    r"|(?:学校|学科|入試)説明会のみ(?:[。\s]|$)"
+)
 PROMOTIONAL = re.compile(r"やりたいこと|新しい発見|気になるコース|楽しもう|リアルな授業|授業を体験しよう|よくわかる体験授業")
 DATE_PREFIX = re.compile(
     r"^(?:(?:開催日時?|日時)\s*[:：]\s*)?(?:(?:20\d{2}\s*[./年-]\s*)?"
@@ -57,8 +61,12 @@ def metadata(lines, url):
     """Classify only evidence handed over by the date-matching parser."""
     descriptions = []
     benefits = []
+    absence = ""
     for index, (line, under_activity) in enumerate(lines):
         if not line or len(line) > 270 or BLOCKED_CONTEXT.search(line):
+            continue
+        if EXPLICIT_ABSENCE.search(line):
+            absence = absence or line
             continue
         kind = (
             "transport" if TRANSPORT.search(line)
@@ -89,7 +97,8 @@ def metadata(lines, url):
             record = {"text": detail, "url": url}
             if record not in descriptions:
                 descriptions.append(record)
-    return {"activities": descriptions[:3], "benefits": benefits[:4]}
+    return {"activities": descriptions[:3], "benefits": benefits[:4],
+            **({"activity_absence": absence} if absence else {})}
 
 
 def fields_for(text):

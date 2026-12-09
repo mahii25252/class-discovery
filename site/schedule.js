@@ -90,7 +90,7 @@ async function loadSchoolCatalog() {
     const schools = directory.schools;
     const byCode = new Map(schools.map((school) => [school.code, school]));
     loadedSchoolCatalog = { schools, byCode, events: calendar.events, pastEvents: calendar.past_events || [],
-      assessments: calendar.review_assessments || {} };
+      assessments: calendar.review_assessments || {}, activityRechecks: calendar.activity_rechecks || {} };
     for (const [code, name] of [...new Map(schools.map((school) =>
       [school.prefecture_code, prefectureName(school.prefecture)],
     ))].sort(([left], [right]) => left.localeCompare(right))) {
@@ -240,6 +240,7 @@ function scheduleEventRow(event, now, isExplore = false) {
         element('h3', { class: 'evidence-heading' }, ['参加特典・対象条件']),
         evidenceItems(event.benefits, 'event-evidence'),
       ] : []),
+      ...activityRecheckControl(event),
       ...(communityAvailable ? [publicVisitExcerpts(event)] : []),
     ]),
     element('div', { class: 'schedule-actions' }, [

@@ -73,6 +73,68 @@ function aiAssessment(item) {
   return `AIの参考判定　${labels[item.verdict]}${checked ? '（' + formatDate(checked) + ' 確認）' : ''}　${item.reason}`;
 }
 
+const activityRecheckSlots = ['0', '1', '2', '3', '4'];
+const recentActivityRechecks = new Set();
+
+async function requestActivityRecheck(event) {
+  const user = await signInForTags();
+  const { db, fs } = await connectCommunity();
+  const owner = fs.doc(db, 'evidenceReviewOwners', event.id, 'accounts', user.uid);
+  const slots = activityRecheckSlots.map((slot) => fs.doc(db, 'activityRecheckLimits', user.uid, 'slots', slot));
+  return fs.runTransaction(db, async (tx) => {
+    const [submission, ...recent] = await Promise.all([tx.get(owner), ...slots.map((slot) => tx.get(slot))]);
+    const now = Date.now();
+    const slot = recent.findIndex((snapshot) => !snapshot.exists() ||
+      now - snapshot.data().requestedAt.toMillis() >= 60000);
+    if (slot < 0) {
+      const earliest = Math.min(...recent.map((snapshot) => snapshot.data().requestedAt.toMillis()));
+      return { wait: Math.max(1, Math.ceil((earliest + 60000 - now) / 1000)) };
+    }
+    const proposalId = submission.data()?.reviewId || '';
+    const requestId = proposalId || event.id;
+    const requestedAt = fs.serverTimestamp();
+    tx.set(slots[slot], { requestedAt, requestId });
+    tx.set(fs.doc(db, 'activityRecheckRequests', requestId), {
+      eventId: event.id, proposalId, slot: activityRecheckSlots[slot], requestedAt,
+    });
+    return { attached: Boolean(proposalId) };
+  });
+}
+
+function activityRecheckControl(event) {
+  if (!communityAvailable || activityState(event) !== 'absent' || !officialLink(event.official_url)) return [];
+  const latest = loadedSchoolCatalog?.activityRechecks?.[event.id];
+  const pending = recentActivityRechecks.has(event.id);
+  const status = element('p', { class: 'quiet', 'aria-live': 'polite' }, [
+    pending ? 'AI再確認を受け付けました。' : '1分に5回まで。投稿済みの出典や引用はAIにも送ります。',
+  ]);
+  const action = button('AIに体験授業の再確認を依頼', 'secondary compact', async () => {
+    action.disabled = true;
+    try {
+      const result = await requestActivityRecheck(event);
+      if (result.wait) {
+        status.textContent = `再確認の上限に達しました。約${result.wait}秒後にもう一度お試しください。`;
+        return;
+      }
+      recentActivityRechecks.add(event.id);
+      status.textContent = result.attached
+        ? '提出済みの根拠を添えて受け付けました。次回以降の自動確認で結果が反映されます。'
+        : '受け付けました。次回以降の自動確認で結果が反映されます。';
+    } catch (error) {
+      status.textContent = error.code === 'permission-denied'
+        ? '再確認を受け付けられませんでした。表示を更新し、少し待ってからお試しください。'
+        : '再確認を送れませんでした。Googleログインと接続をご確認ください。';
+    } finally {
+      action.disabled = false;
+    }
+  });
+  const result = latest ? element('div', { class: 'activity-recheck-result' }, [
+    element('p', { class: 'quiet' }, [`AIの再確認（参考）　${choicesForActivity[latest.activity] || choicesForActivity.unknown}`]),
+    ...(latest.evidence ? evidenceItems([latest.evidence], 'event-evidence') : []),
+  ]) : null;
+  return [element('div', { class: 'activity-recheck' }, [...(result ? [result] : []), action, status])];
+}
+
 async function verificationCatalog() {
   if (loadedSchoolCatalog) return loadedSchoolCatalog;
   const [calendar, directory] = await Promise.all([catalogJson('events'), catalogJson('schools')]);
@@ -206,7 +268,7 @@ async function openVerification(event, school, field, assessment, itemId) {
     ...(event.benefits?.length ? [evidenceItems(event.benefits, 'event-evidence')] : []),
     ...(field !== 'evidence' ? officialPreview(event.official_url) : []),
     ...(field === 'event' ? [button('体験授業の有無・訂正を提案', 'primary compact',
-      () => openEvidenceSubmission(event, school))] : []),
+      () => openEvidenceSubmission(event, school)), ...activityRecheckControl(event)] : []),
     info,
     element('p', { class: 'quiet' }, [aiAssessment(assessment || assessments?.[key])]),
     actions, message,
