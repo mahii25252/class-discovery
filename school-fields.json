@@ -1,0 +1,7346 @@
+{
+  "D101310100119": [
+    "humanities"
+  ],
+  "D101310700104": [
+    "sports"
+  ],
+  "D101320300107": [
+    "sports"
+  ],
+  "D101320400106": [
+    "humanities"
+  ],
+  "D101322400031": [
+    "engineering",
+    "humanities",
+    "sports"
+  ],
+  "D101323400100": [
+    "humanities"
+  ],
+  "D103310000109": [
+    "engineering",
+    "business"
+  ],
+  "D104212020059": [
+    "food",
+    "engineering",
+    "nature"
+  ],
+  "D104391030031": [
+    "it",
+    "design",
+    "sports",
+    "music"
+  ],
+  "D104392120012": [
+    "beauty"
+  ],
+  "D106320151022": [
+    "it",
+    "medical",
+    "food"
+  ],
+  "D106320151040": [
+    "engineering"
+  ],
+  "D108220100033": [
+    "music"
+  ],
+  "D108221600018": [
+    "design"
+  ],
+  "D108221600036": [
+    "it"
+  ],
+  "D108222000058": [
+    "it",
+    "engineering"
+  ],
+  "D108252100018": [
+    "engineering"
+  ],
+  "D108320100095": [
+    "it",
+    "design"
+  ],
+  "D108320400010": [
+    "medical",
+    "beauty",
+    "food",
+    "sports"
+  ],
+  "D108321700024": [
+    "medical",
+    "care",
+    "sports",
+    "music"
+  ],
+  "D108336400016": [
+    "it"
+  ],
+  "D110210000308": [
+    "design",
+    "sports",
+    "music"
+  ],
+  "D111110000014": [
+    "humanities"
+  ],
+  "D111210000067": [
+    "food",
+    "nature"
+  ],
+  "D111210000138": [
+    "food",
+    "engineering",
+    "nature"
+  ],
+  "D111210000165": [
+    "it",
+    "business"
+  ],
+  "D111210000174": [
+    "food",
+    "engineering",
+    "nature"
+  ],
+  "D111210000183": [
+    "it",
+    "engineering"
+  ],
+  "D111210000209": [
+    "humanities"
+  ],
+  "D111210000263": [
+    "it",
+    "engineering"
+  ],
+  "D111210000316": [
+    "business"
+  ],
+  "D111210000414": [
+    "business"
+  ],
+  "D111210000423": [
+    "it",
+    "engineering"
+  ],
+  "D111210000432": [
+    "humanities"
+  ],
+  "D111210000478": [
+    "engineering",
+    "nature"
+  ],
+  "D111210000487": [
+    "engineering"
+  ],
+  "D111210000520": [
+    "it",
+    "engineering",
+    "nature"
+  ],
+  "D111210000566": [
+    "care",
+    "beauty"
+  ],
+  "D111210000575": [
+    "humanities"
+  ],
+  "D111210000619": [
+    "care"
+  ],
+  "D111210000708": [
+    "sports"
+  ],
+  "D111210000762": [
+    "it"
+  ],
+  "D111210000780": [
+    "humanities"
+  ],
+  "D111210000842": [
+    "humanities"
+  ],
+  "D111210000904": [
+    "humanities"
+  ],
+  "D111210001057": [
+    "sports"
+  ],
+  "D111210001066": [
+    "humanities"
+  ],
+  "D111210001299": [
+    "design",
+    "music"
+  ],
+  "D111210001315": [
+    "it",
+    "engineering"
+  ],
+  "D111210001324": [
+    "it",
+    "business"
+  ],
+  "D111210001333": [
+    "design",
+    "humanities",
+    "music"
+  ],
+  "D111210001351": [
+    "humanities"
+  ],
+  "D111210001379": [
+    "it",
+    "nature"
+  ],
+  "D111210001413": [
+    "design"
+  ],
+  "D111220000057": [
+    "sports"
+  ],
+  "D111310900020": [
+    "design",
+    "medical",
+    "humanities",
+    "sports"
+  ],
+  "D111321000017": [
+    "food"
+  ],
+  "D111321500012": [
+    "humanities",
+    "sports"
+  ],
+  "D111321900018": [
+    "humanities"
+  ],
+  "D111322500010": [
+    "sports"
+  ],
+  "D111332600018": [
+    "sports"
+  ],
+  "D111332700017": [
+    "sports"
+  ],
+  "D111332700026": [
+    "food",
+    "engineering"
+  ],
+  "D112210000306": [
+    "nature"
+  ],
+  "D112210000592": [
+    "beauty",
+    "food"
+  ],
+  "D112210000805": [
+    "it",
+    "business",
+    "nature"
+  ],
+  "D112210001289": [
+    "business"
+  ],
+  "D112310000082": [
+    "it"
+  ],
+  "D112310000304": [
+    "it",
+    "design",
+    "beauty",
+    "music"
+  ],
+  "D112310000368": [
+    "humanities"
+  ],
+  "D113299901157": [
+    "business"
+  ],
+  "D113299901166": [
+    "business",
+    "humanities"
+  ],
+  "D113299903173": [
+    "business"
+  ],
+  "D113299904127": [
+    "business",
+    "humanities"
+  ],
+  "D113299904163": [
+    "care",
+    "food"
+  ],
+  "D113299905171": [
+    "engineering"
+  ],
+  "D113299906232": [
+    "engineering"
+  ],
+  "D113299906241": [
+    "engineering"
+  ],
+  "D113299906250": [
+    "food",
+    "nature"
+  ],
+  "D113299906269": [
+    "engineering",
+    "business"
+  ],
+  "D113299907053": [
+    "humanities"
+  ],
+  "D113299907106": [
+    "care",
+    "sports"
+  ],
+  "D113299907179": [
+    "it",
+    "design",
+    "engineering"
+  ],
+  "D113299907188": [
+    "it",
+    "design",
+    "engineering",
+    "business"
+  ],
+  "D113299908150": [
+    "engineering"
+  ],
+  "D113299909079": [
+    "humanities"
+  ],
+  "D113299909168": [
+    "engineering"
+  ],
+  "D113299910129": [
+    "it",
+    "engineering"
+  ],
+  "D113299911048": [
+    "humanities",
+    "nature"
+  ],
+  "D113310800038": [
+    "humanities"
+  ],
+  "D113311300022": [
+    "humanities"
+  ],
+  "D113311300077": [
+    "humanities"
+  ],
+  "D113311400030": [
+    "design",
+    "food",
+    "sports",
+    "music"
+  ],
+  "D113311400058": [
+    "medical",
+    "humanities"
+  ],
+  "D113320100061": [
+    "design",
+    "sports",
+    "music"
+  ],
+  "D113320100089": [
+    "humanities"
+  ],
+  "D113320900054": [
+    "care"
+  ],
+  "D113321100023": [
+    "care",
+    "humanities"
+  ],
+  "D114210010115": [
+    "humanities"
+  ],
+  "D114210010160": [
+    "engineering",
+    "business"
+  ],
+  "D114210010302": [
+    "design"
+  ],
+  "D114213010039": [
+    "it",
+    "engineering"
+  ],
+  "D114215010016": [
+    "food",
+    "business",
+    "nature"
+  ],
+  "D114220110079": [
+    "care"
+  ],
+  "D114220310022": [
+    "food",
+    "business",
+    "nature"
+  ],
+  "D114220510039": [
+    "engineering"
+  ],
+  "D114220610029": [
+    "business"
+  ],
+  "D114221210049": [
+    "sports"
+  ],
+  "D114221510019": [
+    "nature"
+  ],
+  "D114310000026": [
+    "humanities"
+  ],
+  "D114310000259": [
+    "sports"
+  ],
+  "D115322700014": [
+    "medical",
+    "humanities",
+    "sports"
+  ],
+  "D118310000077": [
+    "it",
+    "business"
+  ],
+  "D119310000021": [
+    "music"
+  ],
+  "D120220300044": [
+    "care",
+    "food",
+    "engineering",
+    "business"
+  ],
+  "D120321900017": [
+    "business",
+    "humanities"
+  ],
+  "D122310000142": [
+    "it",
+    "business"
+  ],
+  "D122310000179": [
+    "it",
+    "engineering",
+    "sports"
+  ],
+  "D122310000213": [
+    "it",
+    "business"
+  ],
+  "D122310000222": [
+    "care",
+    "business"
+  ],
+  "D122310000286": [
+    "it",
+    "design",
+    "food",
+    "business"
+  ],
+  "D122310000311": [
+    "design"
+  ],
+  "D122310000320": [
+    "humanities"
+  ],
+  "D122310000348": [
+    "care"
+  ],
+  "D122310000375": [
+    "design",
+    "music"
+  ],
+  "D122310000384": [
+    "medical",
+    "care",
+    "business"
+  ],
+  "D122310000437": [
+    "it",
+    "business"
+  ],
+  "D123210001446": [
+    "engineering"
+  ],
+  "D123210001678": [
+    "care",
+    "business"
+  ],
+  "D123310000089": [
+    "business"
+  ],
+  "D123310000294": [
+    "it",
+    "food",
+    "business"
+  ],
+  "D123310000515": [
+    "it"
+  ],
+  "D124310059024": [
+    "humanities",
+    "nature"
+  ],
+  "D125320200011": [
+    "business"
+  ],
+  "D125321300018": [
+    "medical"
+  ],
+  "D126310000095": [
+    "sports"
+  ],
+  "D126310000175": [
+    "sports"
+  ],
+  "D126310000184": [
+    "business"
+  ],
+  "D126310000246": [
+    "medical",
+    "humanities"
+  ],
+  "D126310000291": [
+    "medical"
+  ],
+  "D126310000335": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "food",
+    "sports",
+    "nature"
+  ],
+  "D126310000380": [
+    "design"
+  ],
+  "D127210000700": [
+    "nature"
+  ],
+  "D127210001479": [
+    "engineering"
+  ],
+  "D127210001576": [
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "D127210001601": [
+    "humanities"
+  ],
+  "D127210001610": [
+    "engineering"
+  ],
+  "D127310000049": [
+    "it",
+    "medical",
+    "care",
+    "food",
+    "business",
+    "sports"
+  ],
+  "D127310000058": [
+    "music"
+  ],
+  "D127310000067": [
+    "humanities"
+  ],
+  "D127310000110": [
+    "sports"
+  ],
+  "D127310000147": [
+    "medical",
+    "care"
+  ],
+  "D127310000209": [
+    "humanities"
+  ],
+  "D127310000281": [
+    "care",
+    "beauty",
+    "food",
+    "sports"
+  ],
+  "D127310000290": [
+    "design",
+    "medical",
+    "care",
+    "food",
+    "humanities",
+    "music"
+  ],
+  "D127310000316": [
+    "design",
+    "medical",
+    "care"
+  ],
+  "D127310000334": [
+    "humanities",
+    "sports"
+  ],
+  "D127310000389": [
+    "humanities"
+  ],
+  "D127310000432": [
+    "medical",
+    "care"
+  ],
+  "D127310000469": [
+    "sports"
+  ],
+  "D127310000487": [
+    "care"
+  ],
+  "D127310000628": [
+    "medical",
+    "sports"
+  ],
+  "D127310000664": [
+    "it",
+    "design",
+    "care",
+    "sports",
+    "nature"
+  ],
+  "D127310000753": [
+    "it",
+    "business",
+    "sports"
+  ],
+  "D127310000762": [
+    "it",
+    "design",
+    "medical",
+    "care"
+  ],
+  "D127310000799": [
+    "sports"
+  ],
+  "D127310000806": [
+    "sports"
+  ],
+  "D127310000860": [
+    "sports"
+  ],
+  "D127310000879": [
+    "it",
+    "business"
+  ],
+  "D127310000888": [
+    "design",
+    "business",
+    "sports"
+  ],
+  "D127310000897": [
+    "sports"
+  ],
+  "D127310000922": [
+    "it",
+    "humanities",
+    "sports"
+  ],
+  "D127310000977": [
+    "it",
+    "engineering"
+  ],
+  "D127310001066": [
+    "it"
+  ],
+  "D127310001084": [
+    "it",
+    "medical",
+    "care",
+    "beauty",
+    "food",
+    "business"
+  ],
+  "D128310000100": [
+    "humanities"
+  ],
+  "D128310000146": [
+    "medical",
+    "care",
+    "beauty",
+    "food"
+  ],
+  "D128310000173": [
+    "business"
+  ],
+  "D128310000208": [
+    "medical",
+    "care"
+  ],
+  "D128310000244": [
+    "care",
+    "sports",
+    "music"
+  ],
+  "D128310000342": [
+    "care"
+  ],
+  "D128310000459": [
+    "sports"
+  ],
+  "D128310000495": [
+    "sports"
+  ],
+  "D128310000556": [
+    "humanities",
+    "sports"
+  ],
+  "D129210000307": [
+    "sports"
+  ],
+  "D130310000099": [
+    "design",
+    "music"
+  ],
+  "D130310000106": [
+    "sports"
+  ],
+  "D133310000130": [
+    "medical",
+    "humanities"
+  ],
+  "D135310000227": [
+    "sports"
+  ],
+  "D136236800010": [
+    "nature"
+  ],
+  "D139310000072": [
+    "humanities"
+  ],
+  "D140213000128": [
+    "care",
+    "beauty",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "D140310000060": [
+    "medical"
+  ],
+  "D140320300039": [
+    "medical",
+    "humanities"
+  ],
+  "D140320500019": [
+    "medical"
+  ],
+  "D143310000236": [
+    "humanities",
+    "music"
+  ],
+  "D144210000111": [
+    "design",
+    "music"
+  ],
+  "D146310000064": [
+    "it",
+    "business"
+  ],
+  "D213299900031": [
+    "humanities"
+  ],
+  "F101310100178": [
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F101310100187": [
+    "it",
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F101310100196": [
+    "it",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F101310100203": [
+    "it",
+    "design",
+    "medical",
+    "engineering",
+    "humanities"
+  ],
+  "F101310100230": [
+    "medical",
+    "care"
+  ],
+  "F101310100258": [
+    "design",
+    "care",
+    "engineering",
+    "business"
+  ],
+  "F101310100267": [
+    "it",
+    "design",
+    "medical",
+    "business"
+  ],
+  "F101310100276": [
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F101310100285": [
+    "design",
+    "care",
+    "beauty",
+    "humanities",
+    "sports",
+    "music"
+  ],
+  "F101310100310": [
+    "medical",
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F101310100329": [
+    "medical",
+    "food"
+  ],
+  "F101310100338": [
+    "it"
+  ],
+  "F101310100374": [
+    "medical"
+  ],
+  "F101310100383": [
+    "business"
+  ],
+  "F102310100621": [
+    "medical",
+    "care",
+    "humanities"
+  ],
+  "F102310100658": [
+    "medical",
+    "business",
+    "humanities"
+  ],
+  "F102310100667": [
+    "medical"
+  ],
+  "F103310100764": [
+    "business"
+  ],
+  "F103310100782": [
+    "medical"
+  ],
+  "F104310100898": [
+    "it",
+    "care",
+    "engineering",
+    "business",
+    "humanities"
+  ],
+  "F104310100905": [
+    "it",
+    "design",
+    "engineering",
+    "business",
+    "nature"
+  ],
+  "F104310100923": [
+    "medical"
+  ],
+  "F104310100941": [
+    "design",
+    "care",
+    "food",
+    "business",
+    "humanities",
+    "music"
+  ],
+  "F104310100950": [
+    "it",
+    "care",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F104310100969": [
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F104310100978": [
+    "it",
+    "medical",
+    "care",
+    "engineering",
+    "business",
+    "humanities"
+  ],
+  "F105310101093": [
+    "it",
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F105310101100": [
+    "medical",
+    "care"
+  ],
+  "F107310101313": [
+    "medical"
+  ],
+  "F107310101322": [
+    "medical",
+    "care"
+  ],
+  "F107310101331": [
+    "care",
+    "business"
+  ],
+  "F107310101340": [
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F108110101423": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "engineering",
+    "business",
+    "humanities",
+    "sports",
+    "nature"
+  ],
+  "F108310101456": [
+    "medical",
+    "care",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "F108310101474": [
+    "medical",
+    "care",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "F108310101492": [
+    "it",
+    "business",
+    "humanities"
+  ],
+  "F108310101508": [
+    "sports"
+  ],
+  "F108310111971": [
+    "medical"
+  ],
+  "F109110101556": [
+    "it",
+    "design",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F110310101764": [
+    "humanities",
+    "sports"
+  ],
+  "F111310101978": [
+    "it",
+    "medical",
+    "beauty",
+    "food",
+    "business",
+    "sports"
+  ],
+  "F111310101996": [
+    "care",
+    "humanities"
+  ],
+  "F111310102003": [
+    "it",
+    "design",
+    "engineering"
+  ],
+  "F111310102021": [
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F111310102030": [
+    "it",
+    "design",
+    "business",
+    "humanities",
+    "sports",
+    "music"
+  ],
+  "F111310102049": [
+    "medical",
+    "food"
+  ],
+  "F111310102058": [
+    "medical",
+    "care",
+    "business"
+  ],
+  "F111310102067": [
+    "it",
+    "design",
+    "care",
+    "food",
+    "humanities",
+    "sports"
+  ],
+  "F111310102101": [
+    "music"
+  ],
+  "F111310102129": [
+    "it",
+    "design",
+    "engineering"
+  ],
+  "F111310102138": [
+    "medical",
+    "business",
+    "humanities"
+  ],
+  "F111310102147": [
+    "medical"
+  ],
+  "F111310102165": [
+    "it",
+    "design",
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F111310102183": [
+    "food"
+  ],
+  "F111310102860": [
+    "it",
+    "design",
+    "care",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "F112310102379": [
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F112310102388": [
+    "humanities"
+  ],
+  "F112310102413": [
+    "design",
+    "medical",
+    "care",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "F112310102459": [
+    "business",
+    "humanities"
+  ],
+  "F112310102468": [
+    "it",
+    "engineering",
+    "business",
+    "humanities"
+  ],
+  "F112310102477": [
+    "medical",
+    "care",
+    "beauty",
+    "food",
+    "humanities"
+  ],
+  "F112310102486": [
+    "sports"
+  ],
+  "F112310102501": [
+    "it",
+    "business",
+    "humanities"
+  ],
+  "F112310102510": [
+    "it",
+    "medical",
+    "business",
+    "humanities"
+  ],
+  "F112310102538": [
+    "it",
+    "design",
+    "medical"
+  ],
+  "F112310102547": [
+    "humanities"
+  ],
+  "F112310102565": [
+    "it",
+    "design",
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F112310102574": [
+    "medical",
+    "sports"
+  ],
+  "F112310102583": [
+    "medical",
+    "care",
+    "humanities"
+  ],
+  "F112310102592": [
+    "medical"
+  ],
+  "F113110102728": [
+    "humanities"
+  ],
+  "F113310102859": [
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F113310102902": [
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F113310102920": [
+    "it",
+    "design",
+    "care",
+    "engineering",
+    "business",
+    "humanities",
+    "nature",
+    "music"
+  ],
+  "F113310102948": [
+    "it",
+    "design",
+    "care",
+    "beauty",
+    "food",
+    "humanities",
+    "nature"
+  ],
+  "F113310102966": [
+    "it",
+    "medical",
+    "nature"
+  ],
+  "F113310102975": [
+    "design",
+    "medical",
+    "care",
+    "beauty",
+    "food",
+    "engineering",
+    "business",
+    "humanities"
+  ],
+  "F113310103000": [
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F113310103082": [
+    "design",
+    "care",
+    "beauty",
+    "food",
+    "engineering",
+    "business",
+    "humanities"
+  ],
+  "F113310103108": [
+    "design",
+    "beauty"
+  ],
+  "F113310103135": [
+    "care",
+    "humanities"
+  ],
+  "F113310103162": [
+    "it",
+    "design",
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F113310103199": [
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F113310103233": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "food",
+    "engineering",
+    "business",
+    "humanities",
+    "sports",
+    "nature",
+    "music"
+  ],
+  "F113310103260": [
+    "design",
+    "care",
+    "food"
+  ],
+  "F113310103279": [
+    "medical"
+  ],
+  "F113310103297": [
+    "it",
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F113310103359": [
+    "it",
+    "medical",
+    "nature"
+  ],
+  "F113310103377": [
+    "business",
+    "music"
+  ],
+  "F113310103386": [
+    "business",
+    "humanities"
+  ],
+  "F113310103395": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "food",
+    "engineering",
+    "business",
+    "humanities",
+    "sports",
+    "nature",
+    "music"
+  ],
+  "F113310103439": [
+    "it",
+    "design",
+    "care",
+    "beauty",
+    "food",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F113310103457": [
+    "medical",
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F113310103527": [
+    "business",
+    "music"
+  ],
+  "F113310103536": [
+    "it",
+    "design",
+    "care",
+    "food",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F113310103545": [
+    "it",
+    "design",
+    "care",
+    "business",
+    "humanities",
+    "music"
+  ],
+  "F113310103554": [
+    "medical"
+  ],
+  "F113310103572": [
+    "it",
+    "care",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F113310103616": [
+    "it",
+    "design",
+    "engineering"
+  ],
+  "F113310103625": [
+    "medical"
+  ],
+  "F113310103634": [
+    "it",
+    "business"
+  ],
+  "F113310103661": [
+    "beauty",
+    "business"
+  ],
+  "F113310103670": [
+    "design",
+    "medical",
+    "care",
+    "food",
+    "engineering",
+    "business",
+    "humanities"
+  ],
+  "F113310103689": [
+    "it",
+    "business",
+    "humanities"
+  ],
+  "F113310103714": [
+    "it",
+    "design",
+    "care",
+    "business",
+    "humanities",
+    "nature",
+    "music"
+  ],
+  "F113310103723": [
+    "care",
+    "humanities"
+  ],
+  "F113310103750": [
+    "it",
+    "humanities"
+  ],
+  "F113310103769": [
+    "it",
+    "medical",
+    "care",
+    "engineering",
+    "business",
+    "humanities",
+    "sports",
+    "nature"
+  ],
+  "F113310103778": [
+    "business",
+    "humanities"
+  ],
+  "F113310103787": [
+    "sports"
+  ],
+  "F113310103830": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F113310103849": [
+    "design",
+    "beauty",
+    "engineering"
+  ],
+  "F113310103867": [
+    "design",
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F113310103894": [
+    "business",
+    "humanities"
+  ],
+  "F113310103956": [
+    "business"
+  ],
+  "F113310103965": [
+    "business"
+  ],
+  "F113310103983": [
+    "it",
+    "design"
+  ],
+  "F113310104018": [
+    "food"
+  ],
+  "F113310104081": [
+    "business"
+  ],
+  "F113310104125": [
+    "it",
+    "business",
+    "sports"
+  ],
+  "F113310104143": [
+    "medical"
+  ],
+  "F113310104170": [
+    "medical",
+    "care",
+    "humanities",
+    "sports",
+    "nature"
+  ],
+  "F113310104198": [
+    "it",
+    "medical",
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F114210104625": [
+    "medical",
+    "care",
+    "food"
+  ],
+  "F114310104669": [
+    "medical",
+    "humanities"
+  ],
+  "F114310104678": [
+    "care",
+    "humanities",
+    "music"
+  ],
+  "F114310104687": [
+    "it",
+    "business",
+    "sports"
+  ],
+  "F114310104721": [
+    "food",
+    "nature"
+  ],
+  "F114310104730": [
+    "medical"
+  ],
+  "F114310104749": [
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F114310104767": [
+    "it",
+    "design",
+    "care",
+    "beauty",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "F114310104776": [
+    "design",
+    "music"
+  ],
+  "F114310104801": [
+    "business",
+    "music"
+  ],
+  "F114310104810": [
+    "medical",
+    "engineering",
+    "humanities",
+    "sports"
+  ],
+  "F114310104829": [
+    "care",
+    "humanities"
+  ],
+  "F114310104856": [
+    "design"
+  ],
+  "F114310104865": [
+    "design"
+  ],
+  "F114310104892": [
+    "medical"
+  ],
+  "F114310104909": [
+    "beauty"
+  ],
+  "F114310104918": [
+    "business"
+  ],
+  "F115110105046": [
+    "it",
+    "medical",
+    "food",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F115210105099": [
+    "design",
+    "engineering"
+  ],
+  "F115310105104": [
+    "business"
+  ],
+  "F115310105113": [
+    "it",
+    "medical",
+    "care",
+    "food",
+    "business",
+    "sports"
+  ],
+  "F115310105122": [
+    "medical",
+    "care"
+  ],
+  "F115310105140": [
+    "it",
+    "business",
+    "sports"
+  ],
+  "F115310105195": [
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F115310105202": [
+    "it"
+  ],
+  "F115310105211": [
+    "medical",
+    "care"
+  ],
+  "F116310105345": [
+    "care",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F117110105400": [
+    "it",
+    "engineering"
+  ],
+  "F117310105497": [
+    "it",
+    "design",
+    "food",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F118310105637": [
+    "care",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "F118310105646": [
+    "medical",
+    "sports"
+  ],
+  "F120110105771": [
+    "it",
+    "medical",
+    "food",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F120310105820": [
+    "medical"
+  ],
+  "F120310105866": [
+    "medical"
+  ],
+  "F121310106016": [
+    "medical",
+    "business"
+  ],
+  "F121310106070": [
+    "medical",
+    "care",
+    "humanities",
+    "sports"
+  ],
+  "F121310106089": [
+    "medical"
+  ],
+  "F121310106098": [
+    "medical"
+  ],
+  "F122310106284": [
+    "care"
+  ],
+  "F122310106300": [
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F122310106337": [
+    "medical",
+    "care",
+    "humanities"
+  ],
+  "F123110106456": [
+    "it",
+    "engineering",
+    "nature"
+  ],
+  "F123310106513": [
+    "it",
+    "medical",
+    "care",
+    "nature"
+  ],
+  "F123310106602": [
+    "it",
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F123310106611": [
+    "medical",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F123310106675": [
+    "music"
+  ],
+  "F123310106728": [
+    "design",
+    "care",
+    "food",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F123310106826": [
+    "medical",
+    "engineering"
+  ],
+  "F123310106844": [
+    "medical"
+  ],
+  "F123310106862": [
+    "care",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "F123310106880": [
+    "medical"
+  ],
+  "F123310106899": [
+    "medical",
+    "food"
+  ],
+  "F123310106915": [
+    "medical"
+  ],
+  "F123310111883": [
+    "it",
+    "design",
+    "engineering"
+  ],
+  "F124110107141": [
+    "it",
+    "medical",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F124310107165": [
+    "it",
+    "design",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F124310107183": [
+    "it",
+    "medical",
+    "care",
+    "food",
+    "sports"
+  ],
+  "F125110107284": [
+    "it",
+    "business",
+    "humanities"
+  ],
+  "F125210107308": [
+    "design",
+    "medical",
+    "care",
+    "food",
+    "engineering",
+    "humanities",
+    "nature"
+  ],
+  "F125310107324": [
+    "medical"
+  ],
+  "F125310107351": [
+    "care",
+    "humanities",
+    "sports"
+  ],
+  "F125310107360": [
+    "medical"
+  ],
+  "F126110107407": [
+    "it",
+    "medical",
+    "care",
+    "food",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F126310107476": [
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F126310107485": [
+    "care",
+    "humanities"
+  ],
+  "F126310107494": [
+    "business",
+    "humanities"
+  ],
+  "F126310107500": [
+    "it",
+    "engineering",
+    "business",
+    "humanities",
+    "sports",
+    "nature"
+  ],
+  "F126310107555": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "engineering",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F126310107564": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "engineering",
+    "business",
+    "humanities",
+    "sports",
+    "nature",
+    "music"
+  ],
+  "F126310107573": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "food",
+    "business",
+    "humanities",
+    "music"
+  ],
+  "F126310107591": [
+    "care",
+    "humanities"
+  ],
+  "F126310107608": [
+    "medical",
+    "care",
+    "humanities"
+  ],
+  "F126310107644": [
+    "it",
+    "design",
+    "beauty",
+    "engineering",
+    "humanities",
+    "music"
+  ],
+  "F126310107653": [
+    "medical",
+    "sports",
+    "nature"
+  ],
+  "F126310107662": [
+    "it",
+    "design",
+    "care",
+    "beauty",
+    "engineering",
+    "humanities",
+    "music"
+  ],
+  "F126310107680": [
+    "design"
+  ],
+  "F126310107699": [
+    "it",
+    "design",
+    "business"
+  ],
+  "F126310107706": [
+    "medical"
+  ],
+  "F126310107733": [
+    "medical"
+  ],
+  "F127310107901": [
+    "it",
+    "design",
+    "medical",
+    "engineering",
+    "humanities",
+    "nature"
+  ],
+  "F127310107938": [
+    "care",
+    "engineering",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F127310107947": [
+    "design",
+    "medical",
+    "food",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F127310107974": [
+    "business",
+    "music"
+  ],
+  "F127310108063": [
+    "medical",
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F127310108125": [
+    "medical",
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F127310108134": [
+    "it",
+    "design",
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F127310108189": [
+    "medical",
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F127310108198": [
+    "medical",
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F127310108214": [
+    "business"
+  ],
+  "F127310108223": [
+    "medical",
+    "care",
+    "humanities"
+  ],
+  "F127310108232": [
+    "it",
+    "design",
+    "beauty",
+    "food",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F127310108269": [
+    "design",
+    "medical",
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F127310108358": [
+    "medical"
+  ],
+  "F127310108376": [
+    "medical"
+  ],
+  "F127310108394": [
+    "it",
+    "medical",
+    "care",
+    "engineering",
+    "business",
+    "humanities"
+  ],
+  "F127310108900": [
+    "it",
+    "design",
+    "medical"
+  ],
+  "F127310111898": [
+    "it",
+    "design",
+    "engineering"
+  ],
+  "F127310111969": [
+    "medical"
+  ],
+  "F128210108670": [
+    "humanities"
+  ],
+  "F128210108689": [
+    "medical"
+  ],
+  "F128310108712": [
+    "design",
+    "medical",
+    "care",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "F128310108776": [
+    "care",
+    "humanities",
+    "sports"
+  ],
+  "F128310108785": [
+    "medical",
+    "beauty",
+    "business"
+  ],
+  "F128310108794": [
+    "medical",
+    "care",
+    "food",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F128310108829": [
+    "it",
+    "care",
+    "engineering",
+    "business",
+    "humanities",
+    "sports",
+    "music"
+  ],
+  "F128310108838": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "food",
+    "engineering",
+    "business",
+    "humanities"
+  ],
+  "F128310108847": [
+    "it",
+    "design",
+    "care",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F128310108874": [
+    "medical",
+    "care",
+    "food",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F128310108892": [
+    "medical"
+  ],
+  "F128310108936": [
+    "it",
+    "design",
+    "beauty",
+    "engineering"
+  ],
+  "F128310108945": [
+    "medical",
+    "care",
+    "humanities",
+    "sports"
+  ],
+  "F128310108963": [
+    "it",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F129110109224": [
+    "it",
+    "engineering",
+    "nature"
+  ],
+  "F129310109257": [
+    "design",
+    "care",
+    "food",
+    "engineering",
+    "business",
+    "humanities"
+  ],
+  "F129310109266": [
+    "medical",
+    "care",
+    "humanities",
+    "sports"
+  ],
+  "F129310109275": [
+    "care",
+    "humanities"
+  ],
+  "F129310109284": [
+    "medical",
+    "care",
+    "humanities",
+    "music"
+  ],
+  "F130310111919": [
+    "medical"
+  ],
+  "F133110109503": [
+    "it",
+    "medical",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F133210109510": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "food",
+    "engineering"
+  ],
+  "F133210109529": [
+    "medical",
+    "care"
+  ],
+  "F133310109572": [
+    "it",
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F133310109607": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "food",
+    "business",
+    "sports"
+  ],
+  "F133310109616": [
+    "medical",
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F133310109643": [
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F133310109652": [
+    "it",
+    "medical",
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F133310109661": [
+    "medical"
+  ],
+  "F134310109857": [
+    "it",
+    "design",
+    "medical",
+    "food",
+    "engineering",
+    "nature"
+  ],
+  "F134310109919": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "food",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F134310109946": [
+    "medical",
+    "care",
+    "humanities",
+    "sports",
+    "music"
+  ],
+  "F134310109964": [
+    "medical"
+  ],
+  "F135210111961": [
+    "it",
+    "medical",
+    "care",
+    "business",
+    "sports"
+  ],
+  "F135310110121": [
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F135310110149": [
+    "care",
+    "humanities"
+  ],
+  "F137310110334": [
+    "care",
+    "business",
+    "humanities",
+    "sports",
+    "music"
+  ],
+  "F138110110382": [
+    "it",
+    "medical",
+    "care",
+    "food",
+    "engineering",
+    "business",
+    "humanities",
+    "sports",
+    "nature"
+  ],
+  "F138310110404": [
+    "it",
+    "medical",
+    "business",
+    "humanities"
+  ],
+  "F138310110413": [
+    "medical",
+    "care",
+    "humanities",
+    "sports"
+  ],
+  "F139310110537": [
+    "medical"
+  ],
+  "F139310110556": [
+    "medical"
+  ],
+  "F140310110641": [
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F140310110703": [
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F140310110712": [
+    "medical"
+  ],
+  "F140310110721": [
+    "care",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "F140310110767": [
+    "it",
+    "beauty",
+    "business"
+  ],
+  "F140310110776": [
+    "it",
+    "design",
+    "engineering",
+    "humanities"
+  ],
+  "F140310110785": [
+    "medical"
+  ],
+  "F140310110794": [
+    "care",
+    "humanities"
+  ],
+  "F140310110810": [
+    "medical",
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F140310110856": [
+    "medical"
+  ],
+  "F140310110874": [
+    "medical"
+  ],
+  "F142310111247": [
+    "humanities"
+  ],
+  "F143310111335": [
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F143310111362": [
+    "music"
+  ],
+  "F144310111441": [
+    "design",
+    "medical",
+    "care",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "F145110111523": [
+    "it",
+    "medical",
+    "engineering",
+    "business",
+    "humanities",
+    "nature"
+  ],
+  "F145310111556": [
+    "care",
+    "food",
+    "humanities",
+    "nature"
+  ],
+  "F146110111639": [
+    "sports"
+  ],
+  "F146310111671": [
+    "medical",
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F147310111787": [
+    "it",
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F147310111803": [
+    "business",
+    "humanities"
+  ],
+  "F201310100426": [
+    "care"
+  ],
+  "F201310100514": [
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F202310100693": [
+    "care",
+    "food"
+  ],
+  "F202310100719": [
+    "medical",
+    "food"
+  ],
+  "F203310100816": [
+    "care"
+  ],
+  "F204310100995": [
+    "care"
+  ],
+  "F204310101039": [
+    "medical"
+  ],
+  "F205310101127": [
+    "food"
+  ],
+  "F205310101136": [
+    "care"
+  ],
+  "F207310101394": [
+    "care",
+    "food"
+  ],
+  "F210310101889": [
+    "care",
+    "business"
+  ],
+  "F210310101923": [
+    "it",
+    "care",
+    "humanities"
+  ],
+  "F211310102217": [
+    "care"
+  ],
+  "F211310102226": [
+    "care"
+  ],
+  "F211310102271": [
+    "care",
+    "beauty",
+    "business",
+    "humanities"
+  ],
+  "F211310102299": [
+    "beauty",
+    "business",
+    "humanities"
+  ],
+  "F211310102315": [
+    "food",
+    "sports"
+  ],
+  "F212310102617": [
+    "care"
+  ],
+  "F212310102626": [
+    "care",
+    "food"
+  ],
+  "F212310102644": [
+    "care"
+  ],
+  "F212310102653": [
+    "care"
+  ],
+  "F212310102662": [
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F213310104204": [
+    "music"
+  ],
+  "F213310104222": [
+    "beauty",
+    "humanities"
+  ],
+  "F213310104231": [
+    "business",
+    "humanities"
+  ],
+  "F213310104240": [
+    "care"
+  ],
+  "F213310104295": [
+    "design"
+  ],
+  "F213310104339": [
+    "medical",
+    "care",
+    "food"
+  ],
+  "F213310104348": [
+    "beauty",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "F213310104384": [
+    "medical",
+    "food"
+  ],
+  "F213310104393": [
+    "care",
+    "business"
+  ],
+  "F213310104400": [
+    "music"
+  ],
+  "F213310104473": [
+    "care",
+    "humanities",
+    "sports"
+  ],
+  "F213310104482": [
+    "care"
+  ],
+  "F214310104917": [
+    "care"
+  ],
+  "F214310104971": [
+    "care",
+    "humanities"
+  ],
+  "F214310105033": [
+    "it",
+    "design",
+    "care",
+    "beauty",
+    "food",
+    "business"
+  ],
+  "F215310105256": [
+    "care",
+    "business"
+  ],
+  "F215310105283": [
+    "medical"
+  ],
+  "F215310105292": [
+    "medical"
+  ],
+  "F216310105362": [
+    "it",
+    "care",
+    "food",
+    "business"
+  ],
+  "F220310105883": [
+    "medical",
+    "care",
+    "food"
+  ],
+  "F220310105892": [
+    "food"
+  ],
+  "F220310105945": [
+    "care",
+    "humanities"
+  ],
+  "F221310106131": [
+    "humanities"
+  ],
+  "F221310106168": [
+    "engineering"
+  ],
+  "F221310106177": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "music"
+  ],
+  "F221310106202": [
+    "medical"
+  ],
+  "F222310106407": [
+    "care"
+  ],
+  "F223310107012": [
+    "beauty",
+    "food",
+    "business",
+    "music"
+  ],
+  "F223310107067": [
+    "care",
+    "food"
+  ],
+  "F223310107085": [
+    "care"
+  ],
+  "F223310107101": [
+    "care",
+    "business"
+  ],
+  "F224210107219": [
+    "design",
+    "care",
+    "food",
+    "engineering",
+    "business",
+    "humanities"
+  ],
+  "F224310107235": [
+    "care",
+    "business"
+  ],
+  "F225310107396": [
+    "care",
+    "business"
+  ],
+  "F226310107830": [
+    "design"
+  ],
+  "F227310108419": [
+    "care"
+  ],
+  "F227310108516": [
+    "care",
+    "beauty",
+    "music"
+  ],
+  "F227310108552": [
+    "care"
+  ],
+  "F227310108561": [
+    "medical",
+    "care",
+    "business"
+  ],
+  "F227310108589": [
+    "care",
+    "business"
+  ],
+  "F227310108598": [
+    "care",
+    "beauty",
+    "business"
+  ],
+  "F228310109051": [
+    "care"
+  ],
+  "F228310109140": [
+    "care"
+  ],
+  "F228310109159": [
+    "care",
+    "food"
+  ],
+  "F229310109318": [
+    "design"
+  ],
+  "F229310109336": [
+    "medical",
+    "care",
+    "humanities"
+  ],
+  "F233210109680": [
+    "design",
+    "care",
+    "beauty"
+  ],
+  "F233310109731": [
+    "it",
+    "care",
+    "business"
+  ],
+  "F233310109759": [
+    "care",
+    "food"
+  ],
+  "F233310109768": [
+    "medical",
+    "care"
+  ],
+  "F234310110014": [
+    "care",
+    "beauty",
+    "food",
+    "business"
+  ],
+  "F235310110184": [
+    "design",
+    "care",
+    "music"
+  ],
+  "F235310110193": [
+    "care"
+  ],
+  "F236310110290": [
+    "engineering"
+  ],
+  "F237310110351": [
+    "it",
+    "design",
+    "care",
+    "food",
+    "business"
+  ],
+  "F237310111939": [
+    "business"
+  ],
+  "F238310110458": [
+    "care"
+  ],
+  "F238310110476": [
+    "business"
+  ],
+  "F240310110926": [
+    "business"
+  ],
+  "F240310110962": [
+    "care",
+    "food",
+    "humanities",
+    "music"
+  ],
+  "F240310110971": [
+    "it",
+    "care",
+    "business"
+  ],
+  "F240310110999": [
+    "care",
+    "beauty",
+    "food",
+    "business"
+  ],
+  "F242310111264": [
+    "it",
+    "care",
+    "food",
+    "business"
+  ],
+  "F244310111477": [
+    "nature"
+  ],
+  "F244310111495": [
+    "design",
+    "care",
+    "beauty",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "F244310111501": [
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F245310111608": [
+    "it",
+    "design",
+    "care",
+    "business",
+    "humanities"
+  ],
+  "F246310111705": [
+    "care",
+    "food",
+    "humanities"
+  ],
+  "F246310111714": [
+    "care"
+  ],
+  "G120110105966": [
+    "it",
+    "engineering"
+  ],
+  "H101220400118": [
+    "nature"
+  ],
+  "H101242900019": [
+    "care"
+  ],
+  "H101310100012": [
+    "food"
+  ],
+  "H101310100049": [
+    "beauty"
+  ],
+  "H101310100058": [
+    "food"
+  ],
+  "H101310100067": [
+    "it"
+  ],
+  "H101310100076": [
+    "medical"
+  ],
+  "H101310100110": [
+    "medical",
+    "care"
+  ],
+  "H101310100138": [
+    "it",
+    "engineering",
+    "nature"
+  ],
+  "H101310100156": [
+    "design",
+    "engineering",
+    "business"
+  ],
+  "H101310100165": [
+    "it",
+    "design",
+    "beauty"
+  ],
+  "H101310100174": [
+    "nature"
+  ],
+  "H101310100236": [
+    "design",
+    "music"
+  ],
+  "H101310100263": [
+    "food"
+  ],
+  "H101310100272": [
+    "medical"
+  ],
+  "H101310100307": [
+    "beauty"
+  ],
+  "H101310100334": [
+    "medical"
+  ],
+  "H101310100343": [
+    "design",
+    "music"
+  ],
+  "H101310100370": [
+    "beauty",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "H101310100389": [
+    "design",
+    "music"
+  ],
+  "H101310100398": [
+    "it",
+    "design"
+  ],
+  "H101310200020": [
+    "it",
+    "design",
+    "engineering"
+  ],
+  "H101310200048": [
+    "medical",
+    "business"
+  ],
+  "H101310200066": [
+    "medical"
+  ],
+  "H101310300038": [
+    "engineering",
+    "nature"
+  ],
+  "H101310400019": [
+    "it"
+  ],
+  "H101310400028": [
+    "business"
+  ],
+  "H101310500027": [
+    "design",
+    "music"
+  ],
+  "H101310600053": [
+    "business"
+  ],
+  "H101310600071": [
+    "medical"
+  ],
+  "H101310700016": [
+    "medical"
+  ],
+  "H101320200092": [
+    "medical"
+  ],
+  "H101320400027": [
+    "beauty"
+  ],
+  "H101320400045": [
+    "medical"
+  ],
+  "H101320400054": [
+    "medical"
+  ],
+  "H101320400081": [
+    "it",
+    "business"
+  ],
+  "H101320400107": [
+    "medical"
+  ],
+  "H101320500026": [
+    "care"
+  ],
+  "H101320500044": [
+    "food"
+  ],
+  "H101320700033": [
+    "food"
+  ],
+  "H101320700060": [
+    "it",
+    "medical",
+    "care",
+    "business"
+  ],
+  "H101322400014": [
+    "engineering",
+    "business"
+  ],
+  "H101323000016": [
+    "it",
+    "design",
+    "engineering",
+    "business"
+  ],
+  "H101323100015": [
+    "it",
+    "design",
+    "medical",
+    "engineering",
+    "sports",
+    "nature"
+  ],
+  "H101323100024": [
+    "nature"
+  ],
+  "H101345800011": [
+    "medical",
+    "care",
+    "business",
+    "humanities"
+  ],
+  "H101369200017": [
+    "it"
+  ],
+  "H102310000012": [
+    "beauty"
+  ],
+  "H102310000021": [
+    "medical"
+  ],
+  "H102310000049": [
+    "business"
+  ],
+  "H102310000067": [
+    "care"
+  ],
+  "H102310000110": [
+    "beauty"
+  ],
+  "H102310000165": [
+    "beauty"
+  ],
+  "H103320100019": [
+    "medical"
+  ],
+  "H103320100037": [
+    "beauty"
+  ],
+  "H103320100082": [
+    "business"
+  ],
+  "H103320100215": [
+    "beauty"
+  ],
+  "H103320100242": [
+    "food"
+  ],
+  "H103320600014": [
+    "care"
+  ],
+  "H103320900011": [
+    "medical"
+  ],
+  "H104391010018": [
+    "business"
+  ],
+  "H104391010027": [
+    "it",
+    "design",
+    "music"
+  ],
+  "H104391010054": [
+    "beauty",
+    "business",
+    "humanities"
+  ],
+  "H104391010072": [
+    "engineering"
+  ],
+  "H104391010081": [
+    "design"
+  ],
+  "H104391010090": [
+    "beauty"
+  ],
+  "H104391010125": [
+    "engineering"
+  ],
+  "H104391010143": [
+    "beauty",
+    "food",
+    "business"
+  ],
+  "H104391010152": [
+    "it",
+    "care",
+    "business"
+  ],
+  "H104391010161": [
+    "nature"
+  ],
+  "H104391010189": [
+    "it",
+    "business"
+  ],
+  "H104391010205": [
+    "business"
+  ],
+  "H104391010214": [
+    "medical"
+  ],
+  "H104391010223": [
+    "care"
+  ],
+  "H104391010241": [
+    "it",
+    "business"
+  ],
+  "H104391010250": [
+    "business"
+  ],
+  "H104391010269": [
+    "beauty"
+  ],
+  "H104391010303": [
+    "medical",
+    "care",
+    "business"
+  ],
+  "H104391010312": [
+    "beauty",
+    "business",
+    "humanities"
+  ],
+  "H104391020016": [
+    "beauty"
+  ],
+  "H104391030032": [
+    "medical",
+    "food",
+    "sports"
+  ],
+  "H104391030050": [
+    "medical"
+  ],
+  "H104391030069": [
+    "it",
+    "design"
+  ],
+  "H104391030078": [
+    "music"
+  ],
+  "H104391040021": [
+    "beauty"
+  ],
+  "H104391040030": [
+    "medical",
+    "sports"
+  ],
+  "H104391050019": [
+    "medical"
+  ],
+  "H104392110015": [
+    "engineering",
+    "business"
+  ],
+  "H105320100026": [
+    "it",
+    "business",
+    "nature"
+  ],
+  "H105320100035": [
+    "care"
+  ],
+  "H105320100044": [
+    "beauty"
+  ],
+  "H105320100062": [
+    "medical"
+  ],
+  "H105320100071": [
+    "it",
+    "business"
+  ],
+  "H105320100115": [
+    "beauty"
+  ],
+  "H105320200105": [
+    "medical"
+  ],
+  "H106320171083": [
+    "medical"
+  ],
+  "H107320281052": [
+    "medical"
+  ],
+  "H107320381024": [
+    "business"
+  ],
+  "H107320381042": [
+    "medical"
+  ],
+  "H107320381104": [
+    "food"
+  ],
+  "H107320381131": [
+    "medical",
+    "care",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "H107320381202": [
+    "beauty"
+  ],
+  "H108320100014": [
+    "design",
+    "beauty",
+    "engineering"
+  ],
+  "H108320100023": [
+    "medical"
+  ],
+  "H108320100032": [
+    "food"
+  ],
+  "H108320100078": [
+    "music"
+  ],
+  "H108320100096": [
+    "design",
+    "engineering"
+  ],
+  "H108320100121": [
+    "engineering"
+  ],
+  "H108320100130": [
+    "beauty"
+  ],
+  "H108320100149": [
+    "medical"
+  ],
+  "H108320100210": [
+    "food",
+    "nature"
+  ],
+  "H108320100229": [
+    "care"
+  ],
+  "H108320200040": [
+    "medical"
+  ],
+  "H108320300049": [
+    "it",
+    "design",
+    "care",
+    "engineering",
+    "business"
+  ],
+  "H108320300110": [
+    "nature"
+  ],
+  "H108320400011": [
+    "medical",
+    "food"
+  ],
+  "H108320400039": [
+    "business",
+    "humanities"
+  ],
+  "H108321900014": [
+    "medical",
+    "food"
+  ],
+  "H108322000020": [
+    "it",
+    "design",
+    "beauty",
+    "business"
+  ],
+  "H108322000048": [
+    "engineering"
+  ],
+  "H108322000057": [
+    "nature"
+  ],
+  "H108322700014": [
+    "design",
+    "care",
+    "beauty",
+    "music"
+  ],
+  "H109310000015": [
+    "design",
+    "sports",
+    "music"
+  ],
+  "H109310000140": [
+    "care"
+  ],
+  "H109310000177": [
+    "medical",
+    "care"
+  ],
+  "H109310000186": [
+    "medical"
+  ],
+  "H109310000293": [
+    "beauty"
+  ],
+  "H109310000300": [
+    "beauty"
+  ],
+  "H109310000337": [
+    "nature"
+  ],
+  "H109310000346": [
+    "design",
+    "engineering"
+  ],
+  "H109310000364": [
+    "medical"
+  ],
+  "H109310000373": [
+    "engineering"
+  ],
+  "H109310000391": [
+    "it",
+    "design",
+    "business"
+  ],
+  "H109310000426": [
+    "design",
+    "engineering"
+  ],
+  "H109310000471": [
+    "beauty"
+  ],
+  "H109310000523": [
+    "medical"
+  ],
+  "H109310000560": [
+    "it"
+  ],
+  "H110310000021": [
+    "engineering"
+  ],
+  "H110310000067": [
+    "medical"
+  ],
+  "H110310000076": [
+    "business"
+  ],
+  "H110310000085": [
+    "beauty"
+  ],
+  "H110310000129": [
+    "medical",
+    "sports"
+  ],
+  "H110310000138": [
+    "medical",
+    "care",
+    "business"
+  ],
+  "H110310000156": [
+    "design",
+    "engineering"
+  ],
+  "H110310000227": [
+    "medical"
+  ],
+  "H110310000236": [
+    "medical",
+    "care",
+    "business"
+  ],
+  "H110310000245": [
+    "it",
+    "design"
+  ],
+  "H110310000263": [
+    "beauty"
+  ],
+  "H110310000343": [
+    "it",
+    "design",
+    "engineering",
+    "business"
+  ],
+  "H110310000361": [
+    "medical"
+  ],
+  "H110310000414": [
+    "medical"
+  ],
+  "H110310000450": [
+    "care"
+  ],
+  "H110310000469": [
+    "nature"
+  ],
+  "H110310000478": [
+    "engineering"
+  ],
+  "H110310000487": [
+    "medical"
+  ],
+  "H110310000511": [
+    "medical",
+    "care"
+  ],
+  "H110310000646": [
+    "medical"
+  ],
+  "H111310300027": [
+    "it",
+    "design",
+    "business"
+  ],
+  "H111310300081": [
+    "medical",
+    "care",
+    "food"
+  ],
+  "H111310300125": [
+    "beauty"
+  ],
+  "H111310300143": [
+    "medical"
+  ],
+  "H111310300152": [
+    "it",
+    "design"
+  ],
+  "H111310300198": [
+    "beauty"
+  ],
+  "H111310400017": [
+    "medical"
+  ],
+  "H111320100028": [
+    "medical"
+  ],
+  "H111320100055": [
+    "medical"
+  ],
+  "H111320600014": [
+    "design",
+    "nature"
+  ],
+  "H111320800021": [
+    "medical"
+  ],
+  "H111320800094": [
+    "food"
+  ],
+  "H111320900039": [
+    "medical",
+    "care"
+  ],
+  "H111321700020": [
+    "care"
+  ],
+  "H111321800029": [
+    "medical"
+  ],
+  "H111321900019": [
+    "medical"
+  ],
+  "H111321900037": [
+    "medical"
+  ],
+  "H111321900046": [
+    "medical"
+  ],
+  "H111322400012": [
+    "medical"
+  ],
+  "H111323700017": [
+    "medical"
+  ],
+  "H111324000012": [
+    "medical"
+  ],
+  "H111324500026": [
+    "engineering"
+  ],
+  "H111330100018": [
+    "engineering"
+  ],
+  "H111332600019": [
+    "medical"
+  ],
+  "H112210000030": [
+    "medical"
+  ],
+  "H112210000049": [
+    "medical"
+  ],
+  "H112310000029": [
+    "beauty",
+    "business"
+  ],
+  "H112310000038": [
+    "care"
+  ],
+  "H112310000047": [
+    "beauty"
+  ],
+  "H112310000056": [
+    "it",
+    "business"
+  ],
+  "H112310000083": [
+    "medical"
+  ],
+  "H112310000127": [
+    "beauty"
+  ],
+  "H112310000136": [
+    "food"
+  ],
+  "H112310000163": [
+    "it",
+    "design",
+    "engineering"
+  ],
+  "H112310000216": [
+    "care"
+  ],
+  "H112310000225": [
+    "nature"
+  ],
+  "H112310000252": [
+    "it",
+    "business"
+  ],
+  "H112310000261": [
+    "it",
+    "design"
+  ],
+  "H112310000485": [
+    "it"
+  ],
+  "H112310000519": [
+    "it",
+    "food"
+  ],
+  "H112310000537": [
+    "care"
+  ],
+  "H112310000564": [
+    "business"
+  ],
+  "H112310000591": [
+    "food"
+  ],
+  "H112310000653": [
+    "beauty"
+  ],
+  "H112310000724": [
+    "nature"
+  ],
+  "H112310000751": [
+    "nature"
+  ],
+  "H112310000760": [
+    "medical"
+  ],
+  "H112310000804": [
+    "engineering"
+  ],
+  "H112310000813": [
+    "medical"
+  ],
+  "H112310000868": [
+    "engineering"
+  ],
+  "H112310000877": [
+    "engineering"
+  ],
+  "H112310000886": [
+    "medical"
+  ],
+  "H112310000895": [
+    "medical"
+  ],
+  "H112310000902": [
+    "it",
+    "design",
+    "beauty",
+    "business"
+  ],
+  "H112310000920": [
+    "care",
+    "business"
+  ],
+  "H112310000948": [
+    "medical"
+  ],
+  "H112310000984": [
+    "medical"
+  ],
+  "H112310000993": [
+    "medical"
+  ],
+  "H113211100018": [
+    "medical"
+  ],
+  "H113211300016": [
+    "medical"
+  ],
+  "H113220500015": [
+    "medical"
+  ],
+  "H113220600014": [
+    "medical"
+  ],
+  "H113310100143": [
+    "design"
+  ],
+  "H113310100205": [
+    "beauty"
+  ],
+  "H113310100241": [
+    "business"
+  ],
+  "H113310100250": [
+    "it",
+    "care",
+    "business"
+  ],
+  "H113310200026": [
+    "beauty"
+  ],
+  "H113310200035": [
+    "medical"
+  ],
+  "H113310200044": [
+    "humanities"
+  ],
+  "H113310300034": [
+    "beauty"
+  ],
+  "H113310300043": [
+    "design",
+    "music"
+  ],
+  "H113310300061": [
+    "beauty"
+  ],
+  "H113310400024": [
+    "it",
+    "design",
+    "beauty",
+    "humanities"
+  ],
+  "H113310400051": [
+    "beauty"
+  ],
+  "H113310400060": [
+    "beauty"
+  ],
+  "H113310400088": [
+    "beauty"
+  ],
+  "H113310400097": [
+    "medical"
+  ],
+  "H113310400104": [
+    "medical"
+  ],
+  "H113310400113": [
+    "design"
+  ],
+  "H113310400122": [
+    "it",
+    "design",
+    "engineering"
+  ],
+  "H113310400177": [
+    "medical"
+  ],
+  "H113310400195": [
+    "medical"
+  ],
+  "H113310400211": [
+    "medical"
+  ],
+  "H113310400220": [
+    "design",
+    "engineering"
+  ],
+  "H113310400266": [
+    "beauty",
+    "business"
+  ],
+  "H113310400275": [
+    "design",
+    "beauty"
+  ],
+  "H113310400293": [
+    "business"
+  ],
+  "H113310400300": [
+    "business"
+  ],
+  "H113310400328": [
+    "music"
+  ],
+  "H113310400337": [
+    "beauty",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "H113310400391": [
+    "beauty"
+  ],
+  "H113310400408": [
+    "it",
+    "design"
+  ],
+  "H113310400417": [
+    "care"
+  ],
+  "H113310400426": [
+    "design"
+  ],
+  "H113310400435": [
+    "design",
+    "music"
+  ],
+  "H113310400453": [
+    "medical",
+    "care"
+  ],
+  "H113310400462": [
+    "beauty"
+  ],
+  "H113310400480": [
+    "medical"
+  ],
+  "H113310400514": [
+    "humanities"
+  ],
+  "H113310400541": [
+    "beauty"
+  ],
+  "H113310500023": [
+    "it",
+    "design",
+    "medical",
+    "care",
+    "engineering"
+  ],
+  "H113310500050": [
+    "music"
+  ],
+  "H113310500087": [
+    "design"
+  ],
+  "H113310500103": [
+    "medical"
+  ],
+  "H113310600022": [
+    "beauty"
+  ],
+  "H113310600031": [
+    "food"
+  ],
+  "H113310600059": [
+    "business",
+    "humanities"
+  ],
+  "H113310600068": [
+    "food"
+  ],
+  "H113310600077": [
+    "business"
+  ],
+  "H113310700012": [
+    "design"
+  ],
+  "H113310700021": [
+    "it",
+    "business"
+  ],
+  "H113310700049": [
+    "medical"
+  ],
+  "H113310700058": [
+    "nature"
+  ],
+  "H113310700067": [
+    "nature"
+  ],
+  "H113310700076": [
+    "business"
+  ],
+  "H113310700085": [
+    "business",
+    "sports"
+  ],
+  "H113310800039": [
+    "care",
+    "sports"
+  ],
+  "H113310900010": [
+    "beauty"
+  ],
+  "H113310900092": [
+    "engineering"
+  ],
+  "H113311100016": [
+    "care"
+  ],
+  "H113311100043": [
+    "medical"
+  ],
+  "H113311100105": [
+    "medical",
+    "beauty",
+    "food",
+    "engineering",
+    "nature"
+  ],
+  "H113311200060": [
+    "food"
+  ],
+  "H113311200104": [
+    "engineering"
+  ],
+  "H113311200113": [
+    "medical"
+  ],
+  "H113311200122": [
+    "medical"
+  ],
+  "H113311300023": [
+    "music"
+  ],
+  "H113311300041": [
+    "beauty"
+  ],
+  "H113311300050": [
+    "design",
+    "beauty"
+  ],
+  "H113311300096": [
+    "music"
+  ],
+  "H113311300103": [
+    "design",
+    "beauty"
+  ],
+  "H113311300112": [
+    "design",
+    "care",
+    "food",
+    "business"
+  ],
+  "H113311300121": [
+    "beauty",
+    "business"
+  ],
+  "H113311300130": [
+    "business",
+    "music"
+  ],
+  "H113311300158": [
+    "music"
+  ],
+  "H113311300167": [
+    "food"
+  ],
+  "H113311300176": [
+    "design"
+  ],
+  "H113311300185": [
+    "beauty"
+  ],
+  "H113311300229": [
+    "medical"
+  ],
+  "H113311300238": [
+    "medical"
+  ],
+  "H113311300247": [
+    "it",
+    "beauty",
+    "business",
+    "sports",
+    "nature"
+  ],
+  "H113311300265": [
+    "beauty"
+  ],
+  "H113311300274": [
+    "medical"
+  ],
+  "H113311300309": [
+    "design",
+    "engineering"
+  ],
+  "H113311300318": [
+    "design"
+  ],
+  "H113311300345": [
+    "business",
+    "music"
+  ],
+  "H113311300372": [
+    "music"
+  ],
+  "H113311300381": [
+    "nature"
+  ],
+  "H113311300390": [
+    "beauty"
+  ],
+  "H113311400022": [
+    "food"
+  ],
+  "H113311400031": [
+    "beauty"
+  ],
+  "H113311400040": [
+    "beauty",
+    "business"
+  ],
+  "H113311400059": [
+    "beauty"
+  ],
+  "H113311400068": [
+    "nature"
+  ],
+  "H113311400077": [
+    "beauty"
+  ],
+  "H113311400086": [
+    "engineering"
+  ],
+  "H113311400111": [
+    "business",
+    "music"
+  ],
+  "H113311400139": [
+    "music"
+  ],
+  "H113311400157": [
+    "business"
+  ],
+  "H113311400166": [
+    "it",
+    "design",
+    "engineering",
+    "nature"
+  ],
+  "H113311400193": [
+    "food"
+  ],
+  "H113311500012": [
+    "design"
+  ],
+  "H113311500021": [
+    "care"
+  ],
+  "H113311500049": [
+    "care"
+  ],
+  "H113311500058": [
+    "design",
+    "music"
+  ],
+  "H113311500076": [
+    "nature"
+  ],
+  "H113311500085": [
+    "medical"
+  ],
+  "H113311600020": [
+    "food"
+  ],
+  "H113311600048": [
+    "food"
+  ],
+  "H113311600084": [
+    "it",
+    "medical",
+    "engineering"
+  ],
+  "H113311600093": [
+    "food"
+  ],
+  "H113311600100": [
+    "food"
+  ],
+  "H113311600119": [
+    "beauty"
+  ],
+  "H113311600128": [
+    "medical",
+    "care",
+    "business"
+  ],
+  "H113311600146": [
+    "business",
+    "humanities"
+  ],
+  "H113311600155": [
+    "design"
+  ],
+  "H113311600164": [
+    "beauty",
+    "business",
+    "humanities"
+  ],
+  "H113311600173": [
+    "beauty",
+    "business"
+  ],
+  "H113311600208": [
+    "it",
+    "business"
+  ],
+  "H113311600226": [
+    "beauty"
+  ],
+  "H113311600235": [
+    "design",
+    "engineering"
+  ],
+  "H113311600244": [
+    "care"
+  ],
+  "H113311600299": [
+    "beauty",
+    "business"
+  ],
+  "H113311600360": [
+    "it",
+    "design",
+    "music"
+  ],
+  "H113311700010": [
+    "nature"
+  ],
+  "H113311700029": [
+    "design",
+    "engineering"
+  ],
+  "H113311700047": [
+    "nature"
+  ],
+  "H113311800037": [
+    "beauty"
+  ],
+  "H113311800046": [
+    "care"
+  ],
+  "H113311900081": [
+    "medical"
+  ],
+  "H113311900107": [
+    "medical"
+  ],
+  "H113312000015": [
+    "design"
+  ],
+  "H113312000024": [
+    "medical"
+  ],
+  "H113312000033": [
+    "it",
+    "design",
+    "care",
+    "business",
+    "sports"
+  ],
+  "H113312100032": [
+    "care"
+  ],
+  "H113312200022": [
+    "medical"
+  ],
+  "H113312200059": [
+    "engineering"
+  ],
+  "H113312300012": [
+    "design",
+    "beauty",
+    "business"
+  ],
+  "H113312300021": [
+    "it",
+    "design",
+    "music"
+  ],
+  "H113312300058": [
+    "beauty"
+  ],
+  "H113312300067": [
+    "beauty"
+  ],
+  "H113312300101": [
+    "design",
+    "music"
+  ],
+  "H113312300110": [
+    "it",
+    "medical",
+    "beauty",
+    "business"
+  ],
+  "H113312300129": [
+    "food"
+  ],
+  "H113312300138": [
+    "medical",
+    "care",
+    "sports"
+  ],
+  "H113312300147": [
+    "beauty"
+  ],
+  "H113312300174": [
+    "medical",
+    "care"
+  ],
+  "H113312300183": [
+    "sports"
+  ],
+  "H113312300192": [
+    "music"
+  ],
+  "H113312300209": [
+    "nature"
+  ],
+  "H113320100026": [
+    "engineering"
+  ],
+  "H113320100044": [
+    "beauty"
+  ],
+  "H113320100080": [
+    "food"
+  ],
+  "H113320200089": [
+    "food"
+  ],
+  "H113320200098": [
+    "medical"
+  ],
+  "H113320300015": [
+    "food"
+  ],
+  "H113320300060": [
+    "food"
+  ],
+  "H113320400032": [
+    "care",
+    "business"
+  ],
+  "H113320500013": [
+    "medical",
+    "care"
+  ],
+  "H113320700011": [
+    "medical"
+  ],
+  "H113320900019": [
+    "food"
+  ],
+  "H113320900028": [
+    "food"
+  ],
+  "H113320900046": [
+    "beauty"
+  ],
+  "H113321000025": [
+    "medical"
+  ],
+  "H113321000043": [
+    "food"
+  ],
+  "H113321200014": [
+    "medical"
+  ],
+  "H113321400012": [
+    "beauty"
+  ],
+  "H113321400021": [
+    "music"
+  ],
+  "H113321500011": [
+    "medical",
+    "care"
+  ],
+  "H113322400029": [
+    "design"
+  ],
+  "H114220310014": [
+    "medical"
+  ],
+  "H114310000018": [
+    "beauty",
+    "business"
+  ],
+  "H114310000027": [
+    "medical"
+  ],
+  "H114310000063": [
+    "food"
+  ],
+  "H114310000090": [
+    "design",
+    "engineering"
+  ],
+  "H114310000134": [
+    "it",
+    "business"
+  ],
+  "H114310000143": [
+    "medical"
+  ],
+  "H114310000161": [
+    "it",
+    "design",
+    "engineering",
+    "business"
+  ],
+  "H114310000189": [
+    "medical"
+  ],
+  "H114310000214": [
+    "design",
+    "beauty",
+    "humanities"
+  ],
+  "H114310000269": [
+    "it",
+    "design",
+    "business"
+  ],
+  "H114310000287": [
+    "music"
+  ],
+  "H114310000296": [
+    "beauty"
+  ],
+  "H114310000349": [
+    "engineering"
+  ],
+  "H114310000358": [
+    "care"
+  ],
+  "H114310000367": [
+    "food"
+  ],
+  "H114310000394": [
+    "design"
+  ],
+  "H114310000410": [
+    "business",
+    "sports"
+  ],
+  "H114310000429": [
+    "it",
+    "design",
+    "music"
+  ],
+  "H114310000438": [
+    "medical"
+  ],
+  "H114310000483": [
+    "medical",
+    "care"
+  ],
+  "H114310000508": [
+    "medical"
+  ],
+  "H114310000535": [
+    "medical"
+  ],
+  "H114310000553": [
+    "engineering"
+  ],
+  "H114310000562": [
+    "it",
+    "business"
+  ],
+  "H114310000580": [
+    "medical"
+  ],
+  "H114310000624": [
+    "nature"
+  ],
+  "H114310000633": [
+    "beauty"
+  ],
+  "H114313000012": [
+    "business",
+    "humanities"
+  ],
+  "H114313000030": [
+    "engineering"
+  ],
+  "H114315000053": [
+    "medical"
+  ],
+  "H114320100016": [
+    "business"
+  ],
+  "H114320100025": [
+    "food"
+  ],
+  "H114320100034": [
+    "medical"
+  ],
+  "H114320300023": [
+    "care"
+  ],
+  "H114320300041": [
+    "business"
+  ],
+  "H114320400013": [
+    "beauty"
+  ],
+  "H114320500021": [
+    "design",
+    "nature"
+  ],
+  "H114320500030": [
+    "medical"
+  ],
+  "H114320600011": [
+    "food"
+  ],
+  "H114320600039": [
+    "medical"
+  ],
+  "H114320600048": [
+    "medical"
+  ],
+  "H114320700010": [
+    "medical"
+  ],
+  "H114321000015": [
+    "nature"
+  ],
+  "H114321100014": [
+    "beauty"
+  ],
+  "H114321200040": [
+    "medical"
+  ],
+  "H114321300021": [
+    "business"
+  ],
+  "H114321800017": [
+    "medical"
+  ],
+  "H114321800026": [
+    "medical",
+    "nature"
+  ],
+  "H115210000019": [
+    "nature"
+  ],
+  "H115310000017": [
+    "care"
+  ],
+  "H115310000035": [
+    "beauty",
+    "business"
+  ],
+  "H115310000044": [
+    "food"
+  ],
+  "H115310000071": [
+    "it"
+  ],
+  "H115310000080": [
+    "it",
+    "medical",
+    "beauty",
+    "business"
+  ],
+  "H115310000106": [
+    "nature"
+  ],
+  "H115310000133": [
+    "care",
+    "business"
+  ],
+  "H115310000151": [
+    "care",
+    "humanities"
+  ],
+  "H115310000179": [
+    "it",
+    "care",
+    "business",
+    "sports"
+  ],
+  "H115310000197": [
+    "it",
+    "business"
+  ],
+  "H115310000204": [
+    "food"
+  ],
+  "H115310000213": [
+    "care",
+    "business"
+  ],
+  "H115310000222": [
+    "design",
+    "engineering"
+  ],
+  "H115310000231": [
+    "business"
+  ],
+  "H115310000240": [
+    "nature"
+  ],
+  "H115310000259": [
+    "design"
+  ],
+  "H115310000268": [
+    "beauty",
+    "business"
+  ],
+  "H115310000286": [
+    "it",
+    "medical",
+    "business"
+  ],
+  "H115310000302": [
+    "beauty",
+    "business"
+  ],
+  "H115310000311": [
+    "engineering"
+  ],
+  "H115310000320": [
+    "food",
+    "business"
+  ],
+  "H115310000339": [
+    "food"
+  ],
+  "H115310000357": [
+    "design",
+    "music"
+  ],
+  "H115310000393": [
+    "food",
+    "nature"
+  ],
+  "H115310000400": [
+    "medical"
+  ],
+  "H115310000419": [
+    "humanities"
+  ],
+  "H115310000428": [
+    "care",
+    "beauty",
+    "business"
+  ],
+  "H115310000455": [
+    "medical",
+    "care"
+  ],
+  "H115310000464": [
+    "medical"
+  ],
+  "H115310000473": [
+    "nature"
+  ],
+  "H115320200032": [
+    "food"
+  ],
+  "H115320200041": [
+    "food"
+  ],
+  "H115320200050": [
+    "it",
+    "business"
+  ],
+  "H115320200069": [
+    "care"
+  ],
+  "H115320200078": [
+    "it",
+    "business"
+  ],
+  "H115320200087": [
+    "care"
+  ],
+  "H115320200103": [
+    "beauty"
+  ],
+  "H115320200112": [
+    "care"
+  ],
+  "H115320200121": [
+    "beauty"
+  ],
+  "H115320400021": [
+    "it",
+    "medical",
+    "business"
+  ],
+  "H115321700017": [
+    "sports"
+  ],
+  "H115321700026": [
+    "sports",
+    "nature"
+  ],
+  "H115322200029": [
+    "it",
+    "business"
+  ],
+  "H115322400027": [
+    "engineering"
+  ],
+  "H116320180062": [
+    "beauty"
+  ],
+  "H116320180071": [
+    "beauty"
+  ],
+  "H116320180106": [
+    "medical"
+  ],
+  "H116320180115": [
+    "care"
+  ],
+  "H116320180124": [
+    "business"
+  ],
+  "H116320180151": [
+    "engineering"
+  ],
+  "H116320180160": [
+    "beauty"
+  ],
+  "H116320180179": [
+    "medical",
+    "care"
+  ],
+  "H116320680012": [
+    "medical",
+    "sports"
+  ],
+  "H116321180015": [
+    "it",
+    "design",
+    "medical",
+    "beauty",
+    "engineering",
+    "business",
+    "humanities"
+  ],
+  "H117320100013": [
+    "beauty"
+  ],
+  "H117320100059": [
+    "food"
+  ],
+  "H117320100077": [
+    "medical"
+  ],
+  "H117320100086": [
+    "it",
+    "business",
+    "humanities"
+  ],
+  "H117320100120": [
+    "food"
+  ],
+  "H117320100193": [
+    "medical"
+  ],
+  "H117320200021": [
+    "medical"
+  ],
+  "H117320200030": [
+    "medical"
+  ],
+  "H118310000041": [
+    "beauty"
+  ],
+  "H118310000149": [
+    "care",
+    "business",
+    "humanities"
+  ],
+  "H118310000158": [
+    "medical",
+    "care"
+  ],
+  "H119210000015": [
+    "design"
+  ],
+  "H119310000102": [
+    "medical"
+  ],
+  "H119310000120": [
+    "business"
+  ],
+  "H119310000139": [
+    "it",
+    "design"
+  ],
+  "H119310000148": [
+    "beauty"
+  ],
+  "H119310000175": [
+    "food"
+  ],
+  "H120220700014": [
+    "medical"
+  ],
+  "H120220900012": [
+    "medical"
+  ],
+  "H120320100018": [
+    "care"
+  ],
+  "H120320100045": [
+    "it",
+    "design",
+    "medical",
+    "beauty",
+    "business"
+  ],
+  "H120320100063": [
+    "food"
+  ],
+  "H120320100107": [
+    "design",
+    "beauty"
+  ],
+  "H120320100116": [
+    "design"
+  ],
+  "H120320100134": [
+    "medical",
+    "care",
+    "sports"
+  ],
+  "H120320200026": [
+    "it",
+    "design",
+    "beauty",
+    "food",
+    "business"
+  ],
+  "H120320200035": [
+    "it",
+    "engineering"
+  ],
+  "H120320300025": [
+    "it",
+    "design",
+    "engineering",
+    "business"
+  ],
+  "H120320300052": [
+    "business",
+    "humanities"
+  ],
+  "H120320600013": [
+    "it",
+    "engineering"
+  ],
+  "H120321500021": [
+    "care"
+  ],
+  "H120321500030": [
+    "medical"
+  ],
+  "H121320100044": [
+    "food"
+  ],
+  "H121320100071": [
+    "beauty"
+  ],
+  "H121320100124": [
+    "it",
+    "business"
+  ],
+  "H121320100133": [
+    "business"
+  ],
+  "H121320200034": [
+    "it",
+    "design",
+    "business"
+  ],
+  "H121320500013": [
+    "engineering",
+    "business"
+  ],
+  "H121340400012": [
+    "medical",
+    "care"
+  ],
+  "H122310000018": [
+    "it",
+    "care",
+    "food",
+    "business"
+  ],
+  "H122310000027": [
+    "beauty",
+    "business"
+  ],
+  "H122310000036": [
+    "business"
+  ],
+  "H122310000081": [
+    "medical",
+    "food"
+  ],
+  "H122310000090": [
+    "beauty"
+  ],
+  "H122310000125": [
+    "beauty"
+  ],
+  "H122310000134": [
+    "medical"
+  ],
+  "H122310000223": [
+    "it",
+    "design",
+    "care",
+    "engineering",
+    "business"
+  ],
+  "H122310000241": [
+    "design",
+    "beauty",
+    "business"
+  ],
+  "H122310000250": [
+    "beauty"
+  ],
+  "H122310000269": [
+    "food"
+  ],
+  "H122310000278": [
+    "beauty"
+  ],
+  "H122310000296": [
+    "business"
+  ],
+  "H122310000303": [
+    "it",
+    "business"
+  ],
+  "H122310000321": [
+    "it",
+    "design",
+    "engineering",
+    "music"
+  ],
+  "H122310000349": [
+    "engineering"
+  ],
+  "H122310000358": [
+    "business"
+  ],
+  "H122310000367": [
+    "beauty",
+    "business"
+  ],
+  "H122310000376": [
+    "business"
+  ],
+  "H122310000385": [
+    "medical",
+    "care"
+  ],
+  "H122310000401": [
+    "beauty",
+    "business",
+    "humanities"
+  ],
+  "H122310000429": [
+    "medical"
+  ],
+  "H122310000438": [
+    "food"
+  ],
+  "H122310000456": [
+    "medical",
+    "beauty",
+    "business",
+    "sports"
+  ],
+  "H122310000465": [
+    "nature"
+  ],
+  "H122310000517": [
+    "engineering"
+  ],
+  "H122310000571": [
+    "it",
+    "business"
+  ],
+  "H122310000633": [
+    "beauty",
+    "business"
+  ],
+  "H122310000651": [
+    "design",
+    "beauty"
+  ],
+  "H122310000713": [
+    "medical",
+    "business"
+  ],
+  "H122310000722": [
+    "business"
+  ],
+  "H122310000740": [
+    "medical",
+    "sports"
+  ],
+  "H122310000839": [
+    "engineering"
+  ],
+  "H122310000848": [
+    "nature"
+  ],
+  "H123310000026": [
+    "beauty"
+  ],
+  "H123310000044": [
+    "medical"
+  ],
+  "H123310000053": [
+    "food"
+  ],
+  "H123310000071": [
+    "beauty"
+  ],
+  "H123310000099": [
+    "care"
+  ],
+  "H123310000115": [
+    "business",
+    "humanities"
+  ],
+  "H123310000142": [
+    "food"
+  ],
+  "H123310000151": [
+    "medical"
+  ],
+  "H123310000213": [
+    "food"
+  ],
+  "H123310000259": [
+    "food"
+  ],
+  "H123310000311": [
+    "it",
+    "business"
+  ],
+  "H123310000320": [
+    "medical"
+  ],
+  "H123310000339": [
+    "care"
+  ],
+  "H123310000357": [
+    "it",
+    "design",
+    "beauty"
+  ],
+  "H123310000366": [
+    "design",
+    "music"
+  ],
+  "H123310000393": [
+    "beauty"
+  ],
+  "H123310000437": [
+    "food"
+  ],
+  "H123310000446": [
+    "beauty"
+  ],
+  "H123310000482": [
+    "design"
+  ],
+  "H123310000491": [
+    "beauty"
+  ],
+  "H123310000543": [
+    "design"
+  ],
+  "H123310000561": [
+    "medical",
+    "care"
+  ],
+  "H123310000623": [
+    "medical",
+    "care",
+    "food",
+    "sports"
+  ],
+  "H123310000712": [
+    "it",
+    "design",
+    "business",
+    "humanities"
+  ],
+  "H123310000721": [
+    "nature"
+  ],
+  "H123310000785": [
+    "medical"
+  ],
+  "H123310000801": [
+    "beauty"
+  ],
+  "H123310000829": [
+    "beauty"
+  ],
+  "H123310000838": [
+    "food"
+  ],
+  "H123310000936": [
+    "beauty"
+  ],
+  "H123310000945": [
+    "care"
+  ],
+  "H123310000954": [
+    "medical"
+  ],
+  "H123310001061": [
+    "medical",
+    "beauty",
+    "business"
+  ],
+  "H123310001132": [
+    "medical"
+  ],
+  "H123310001141": [
+    "it",
+    "beauty",
+    "food",
+    "business"
+  ],
+  "H123310001150": [
+    "beauty"
+  ],
+  "H123310001196": [
+    "engineering"
+  ],
+  "H123310001230": [
+    "food"
+  ],
+  "H123310001249": [
+    "beauty",
+    "business"
+  ],
+  "H123310001258": [
+    "design"
+  ],
+  "H123310001285": [
+    "beauty",
+    "business",
+    "humanities"
+  ],
+  "H123310001294": [
+    "beauty"
+  ],
+  "H123310001374": [
+    "it",
+    "design",
+    "engineering",
+    "nature"
+  ],
+  "H123310001383": [
+    "beauty",
+    "business"
+  ],
+  "H123310001392": [
+    "business"
+  ],
+  "H123310001418": [
+    "business"
+  ],
+  "H123310001427": [
+    "it",
+    "business"
+  ],
+  "H123310001454": [
+    "beauty",
+    "business",
+    "humanities"
+  ],
+  "H123310001463": [
+    "medical",
+    "sports"
+  ],
+  "H123310001481": [
+    "medical"
+  ],
+  "H123310001490": [
+    "nature"
+  ],
+  "H123310001515": [
+    "medical"
+  ],
+  "H123310001560": [
+    "food"
+  ],
+  "H123310001613": [
+    "care"
+  ],
+  "H123310001631": [
+    "beauty"
+  ],
+  "H124320285048": [
+    "beauty"
+  ],
+  "H124320285084": [
+    "medical"
+  ],
+  "H124320285093": [
+    "food"
+  ],
+  "H124320285119": [
+    "medical",
+    "care"
+  ],
+  "H124320385056": [
+    "beauty"
+  ],
+  "H124320385065": [
+    "medical"
+  ],
+  "H125320100077": [
+    "medical"
+  ],
+  "H125320800016": [
+    "medical"
+  ],
+  "H125321300028": [
+    "design"
+  ],
+  "H126310000041": [
+    "food",
+    "business"
+  ],
+  "H126310000069": [
+    "care"
+  ],
+  "H126310000078": [
+    "engineering"
+  ],
+  "H126310000185": [
+    "beauty"
+  ],
+  "H126310000256": [
+    "beauty"
+  ],
+  "H126310000283": [
+    "design",
+    "beauty"
+  ],
+  "H126310000327": [
+    "medical"
+  ],
+  "H126310000363": [
+    "engineering"
+  ],
+  "H126310000372": [
+    "beauty",
+    "business"
+  ],
+  "H126310000390": [
+    "care"
+  ],
+  "H126310000407": [
+    "care"
+  ],
+  "H126310000425": [
+    "nature"
+  ],
+  "H126310000434": [
+    "food"
+  ],
+  "H126310000443": [
+    "beauty"
+  ],
+  "H126310000489": [
+    "it",
+    "business"
+  ],
+  "H126310000498": [
+    "medical",
+    "business",
+    "sports"
+  ],
+  "H126310000513": [
+    "medical"
+  ],
+  "H126310000522": [
+    "beauty"
+  ],
+  "H126310000531": [
+    "medical"
+  ],
+  "H126310000540": [
+    "nature"
+  ],
+  "H126310000577": [
+    "care",
+    "business"
+  ],
+  "H126310000595": [
+    "it",
+    "design"
+  ],
+  "H127310000013": [
+    "engineering"
+  ],
+  "H127310000022": [
+    "it",
+    "design"
+  ],
+  "H127310000031": [
+    "engineering",
+    "nature"
+  ],
+  "H127310000040": [
+    "design",
+    "beauty",
+    "business"
+  ],
+  "H127310000059": [
+    "business"
+  ],
+  "H127310000102": [
+    "design",
+    "beauty",
+    "business"
+  ],
+  "H127310000139": [
+    "business",
+    "humanities"
+  ],
+  "H127310000193": [
+    "medical"
+  ],
+  "H127310000219": [
+    "design",
+    "engineering"
+  ],
+  "H127310000246": [
+    "beauty"
+  ],
+  "H127310000273": [
+    "design",
+    "music"
+  ],
+  "H127310000291": [
+    "medical"
+  ],
+  "H127310000308": [
+    "medical"
+  ],
+  "H127310000344": [
+    "beauty"
+  ],
+  "H127310000399": [
+    "beauty"
+  ],
+  "H127310000433": [
+    "beauty"
+  ],
+  "H127310000451": [
+    "it",
+    "design",
+    "business"
+  ],
+  "H127310000497": [
+    "business"
+  ],
+  "H127310000503": [
+    "medical"
+  ],
+  "H127310000512": [
+    "medical",
+    "sports"
+  ],
+  "H127310000585": [
+    "medical"
+  ],
+  "H127310000665": [
+    "medical",
+    "care"
+  ],
+  "H127310000683": [
+    "medical"
+  ],
+  "H127310000709": [
+    "engineering"
+  ],
+  "H127310000754": [
+    "medical"
+  ],
+  "H127310000763": [
+    "medical"
+  ],
+  "H127310000772": [
+    "engineering"
+  ],
+  "H127310000781": [
+    "food"
+  ],
+  "H127310000790": [
+    "medical"
+  ],
+  "H127310000861": [
+    "medical"
+  ],
+  "H127310000870": [
+    "it",
+    "engineering",
+    "business"
+  ],
+  "H127310000889": [
+    "medical"
+  ],
+  "H127310000905": [
+    "engineering",
+    "business"
+  ],
+  "H127310000923": [
+    "care"
+  ],
+  "H127310000950": [
+    "design",
+    "music"
+  ],
+  "H127310000996": [
+    "medical"
+  ],
+  "H127310001049": [
+    "it"
+  ],
+  "H127310001067": [
+    "design"
+  ],
+  "H127310001094": [
+    "medical",
+    "nature"
+  ],
+  "H127310001129": [
+    "it",
+    "medical",
+    "care",
+    "beauty",
+    "business",
+    "sports"
+  ],
+  "H127310001174": [
+    "medical"
+  ],
+  "H127310001192": [
+    "business",
+    "humanities"
+  ],
+  "H127310001236": [
+    "beauty"
+  ],
+  "H127310001272": [
+    "it",
+    "design"
+  ],
+  "H127310001281": [
+    "it",
+    "design",
+    "humanities",
+    "music"
+  ],
+  "H127310001307": [
+    "it",
+    "design"
+  ],
+  "H127310001343": [
+    "medical"
+  ],
+  "H127310001352": [
+    "it",
+    "medical",
+    "humanities",
+    "sports",
+    "nature"
+  ],
+  "H127310001370": [
+    "business",
+    "music"
+  ],
+  "H127310001389": [
+    "it",
+    "design"
+  ],
+  "H127310001405": [
+    "it",
+    "business"
+  ],
+  "H127310001414": [
+    "music"
+  ],
+  "H127310001423": [
+    "it",
+    "design",
+    "engineering",
+    "business",
+    "humanities"
+  ],
+  "H127310001432": [
+    "medical",
+    "humanities",
+    "sports"
+  ],
+  "H127310001441": [
+    "engineering"
+  ],
+  "H127310001450": [
+    "nature"
+  ],
+  "H127310001469": [
+    "it",
+    "business"
+  ],
+  "H127310001478": [
+    "business"
+  ],
+  "H127310001502": [
+    "care"
+  ],
+  "H127310001511": [
+    "medical",
+    "care"
+  ],
+  "H127310001520": [
+    "it",
+    "design",
+    "music"
+  ],
+  "H127310001575": [
+    "care"
+  ],
+  "H127310001600": [
+    "care"
+  ],
+  "H127310001619": [
+    "medical",
+    "care"
+  ],
+  "H127310001628": [
+    "it",
+    "design"
+  ],
+  "H127310001682": [
+    "medical"
+  ],
+  "H127310001691": [
+    "medical"
+  ],
+  "H127310001735": [
+    "medical",
+    "business",
+    "sports"
+  ],
+  "H127310001762": [
+    "medical"
+  ],
+  "H127310001780": [
+    "beauty"
+  ],
+  "H127310001799": [
+    "beauty"
+  ],
+  "H127310001815": [
+    "beauty"
+  ],
+  "H127310001842": [
+    "care",
+    "business",
+    "nature"
+  ],
+  "H127310001879": [
+    "it",
+    "business"
+  ],
+  "H127310001888": [
+    "business"
+  ],
+  "H127310001897": [
+    "beauty"
+  ],
+  "H127310001913": [
+    "music"
+  ],
+  "H127310001922": [
+    "medical"
+  ],
+  "H127310001959": [
+    "nature"
+  ],
+  "H127310001977": [
+    "beauty"
+  ],
+  "H127310001986": [
+    "design"
+  ],
+  "H127310001995": [
+    "nature"
+  ],
+  "H127310002002": [
+    "medical"
+  ],
+  "H127310002057": [
+    "beauty"
+  ],
+  "H127310002093": [
+    "it",
+    "design",
+    "music"
+  ],
+  "H127310002100": [
+    "design",
+    "music"
+  ],
+  "H127310002128": [
+    "medical"
+  ],
+  "H127310002146": [
+    "nature"
+  ],
+  "H127310002191": [
+    "music"
+  ],
+  "H127310002226": [
+    "business",
+    "music"
+  ],
+  "H127310002235": [
+    "nature"
+  ],
+  "H127310002306": [
+    "medical"
+  ],
+  "H128210000023": [
+    "medical"
+  ],
+  "H128310000012": [
+    "it",
+    "design",
+    "engineering",
+    "business",
+    "humanities",
+    "music"
+  ],
+  "H128310000021": [
+    "medical"
+  ],
+  "H128310000030": [
+    "care"
+  ],
+  "H128310000101": [
+    "beauty"
+  ],
+  "H128310000110": [
+    "medical"
+  ],
+  "H128310000138": [
+    "beauty"
+  ],
+  "H128310000218": [
+    "business",
+    "humanities"
+  ],
+  "H128310000254": [
+    "beauty"
+  ],
+  "H128310000272": [
+    "beauty"
+  ],
+  "H128310000361": [
+    "food"
+  ],
+  "H128310000414": [
+    "it",
+    "design",
+    "business"
+  ],
+  "H128310000487": [
+    "engineering"
+  ],
+  "H128310000511": [
+    "it",
+    "design",
+    "engineering",
+    "humanities"
+  ],
+  "H128310000584": [
+    "beauty"
+  ],
+  "H128310000593": [
+    "medical",
+    "sports"
+  ],
+  "H128310000619": [
+    "food"
+  ],
+  "H128310000655": [
+    "medical"
+  ],
+  "H128310000664": [
+    "beauty"
+  ],
+  "H128310000717": [
+    "business"
+  ],
+  "H128310000726": [
+    "nature"
+  ],
+  "H128310000735": [
+    "business",
+    "humanities"
+  ],
+  "H128310000833": [
+    "medical"
+  ],
+  "H128310000842": [
+    "music"
+  ],
+  "H128310000913": [
+    "it",
+    "design",
+    "business",
+    "sports"
+  ],
+  "H128310000922": [
+    "care"
+  ],
+  "H129210000022": [
+    "medical"
+  ],
+  "H129310000020": [
+    "care"
+  ],
+  "H129310000048": [
+    "medical"
+  ],
+  "H129310000084": [
+    "beauty"
+  ],
+  "H129310000217": [
+    "medical"
+  ],
+  "H129310000235": [
+    "medical"
+  ],
+  "H129310000244": [
+    "medical"
+  ],
+  "H129310000271": [
+    "medical"
+  ],
+  "H130210000056": [
+    "medical"
+  ],
+  "H130310000116": [
+    "beauty"
+  ],
+  "H130310000125": [
+    "care"
+  ],
+  "H130310000170": [
+    "beauty"
+  ],
+  "H130310000189": [
+    "medical",
+    "humanities",
+    "sports"
+  ],
+  "H131310000099": [
+    "it",
+    "business"
+  ],
+  "H131310000179": [
+    "medical",
+    "care",
+    "business",
+    "sports"
+  ],
+  "H132320100032": [
+    "food"
+  ],
+  "H132320100041": [
+    "beauty"
+  ],
+  "H132320100050": [
+    "it",
+    "care",
+    "engineering",
+    "business",
+    "nature"
+  ],
+  "H132320100112": [
+    "medical"
+  ],
+  "H132320200157": [
+    "medical"
+  ],
+  "H132320300076": [
+    "it",
+    "business"
+  ],
+  "H132320300101": [
+    "care"
+  ],
+  "H132320300192": [
+    "medical"
+  ],
+  "H132334300095": [
+    "it",
+    "design",
+    "business"
+  ],
+  "H133310000015": [
+    "beauty"
+  ],
+  "H133310000033": [
+    "engineering",
+    "nature"
+  ],
+  "H133310000051": [
+    "medical"
+  ],
+  "H133310000088": [
+    "design",
+    "beauty"
+  ],
+  "H133310000104": [
+    "medical",
+    "care"
+  ],
+  "H133310000113": [
+    "beauty"
+  ],
+  "H133310000122": [
+    "medical"
+  ],
+  "H133310000140": [
+    "food"
+  ],
+  "H133310000159": [
+    "it",
+    "design",
+    "care",
+    "beauty",
+    "food",
+    "business",
+    "nature"
+  ],
+  "H133310000168": [
+    "it",
+    "design",
+    "care",
+    "beauty",
+    "business"
+  ],
+  "H133310000177": [
+    "it",
+    "design",
+    "food",
+    "engineering",
+    "music"
+  ],
+  "H133310000220": [
+    "design",
+    "business"
+  ],
+  "H133310000248": [
+    "medical"
+  ],
+  "H133310000257": [
+    "beauty"
+  ],
+  "H133310000300": [
+    "design",
+    "beauty"
+  ],
+  "H133310000373": [
+    "beauty"
+  ],
+  "H133310000417": [
+    "medical"
+  ],
+  "H133310000444": [
+    "engineering"
+  ],
+  "H133310000514": [
+    "medical",
+    "care",
+    "sports"
+  ],
+  "H134310000014": [
+    "it",
+    "beauty",
+    "business",
+    "nature"
+  ],
+  "H134310000050": [
+    "it",
+    "design",
+    "business",
+    "music"
+  ],
+  "H134310000096": [
+    "business"
+  ],
+  "H134310000130": [
+    "business"
+  ],
+  "H134310000149": [
+    "it",
+    "design",
+    "engineering",
+    "music"
+  ],
+  "H134310000194": [
+    "it"
+  ],
+  "H134310000265": [
+    "beauty"
+  ],
+  "H134310000274": [
+    "medical",
+    "care"
+  ],
+  "H134310000292": [
+    "medical",
+    "care"
+  ],
+  "H134310000327": [
+    "medical",
+    "sports"
+  ],
+  "H134310000336": [
+    "business"
+  ],
+  "H134310000381": [
+    "engineering"
+  ],
+  "H134310000461": [
+    "care"
+  ],
+  "H134310000489": [
+    "food"
+  ],
+  "H134310000498": [
+    "medical"
+  ],
+  "H134310000504": [
+    "beauty"
+  ],
+  "H134310000522": [
+    "medical"
+  ],
+  "H134310000531": [
+    "it",
+    "design",
+    "business",
+    "nature"
+  ],
+  "H134310000540": [
+    "care",
+    "beauty",
+    "business"
+  ],
+  "H134310000559": [
+    "medical",
+    "sports"
+  ],
+  "H134310000611": [
+    "engineering"
+  ],
+  "H135310000120": [
+    "it",
+    "design",
+    "beauty",
+    "business",
+    "nature"
+  ],
+  "H135310000139": [
+    "medical"
+  ],
+  "H135310000157": [
+    "medical"
+  ],
+  "H135310000237": [
+    "beauty"
+  ],
+  "H135310000264": [
+    "medical",
+    "care"
+  ],
+  "H135310000291": [
+    "medical"
+  ],
+  "H135310000335": [
+    "beauty"
+  ],
+  "H135310000353": [
+    "food"
+  ],
+  "H135310000362": [
+    "business"
+  ],
+  "H135310000424": [
+    "medical"
+  ],
+  "H136320100029": [
+    "medical"
+  ],
+  "H136320100047": [
+    "medical",
+    "care"
+  ],
+  "H136320100056": [
+    "medical"
+  ],
+  "H136320100065": [
+    "it",
+    "design",
+    "medical",
+    "beauty",
+    "food",
+    "business"
+  ],
+  "H136320100092": [
+    "nature"
+  ],
+  "H136330100019": [
+    "medical"
+  ],
+  "H137320100046": [
+    "beauty"
+  ],
+  "H137320100082": [
+    "design"
+  ],
+  "H137320100091": [
+    "it",
+    "business"
+  ],
+  "H137320100117": [
+    "care",
+    "business"
+  ],
+  "H137320100126": [
+    "beauty"
+  ],
+  "H137320100135": [
+    "medical"
+  ],
+  "H137320100144": [
+    "engineering"
+  ],
+  "H137320100171": [
+    "nature"
+  ],
+  "H137320100180": [
+    "medical",
+    "care",
+    "business"
+  ],
+  "H137338600016": [
+    "medical",
+    "sports"
+  ],
+  "H138320100081": [
+    "it",
+    "business"
+  ],
+  "H138320100090": [
+    "medical",
+    "care"
+  ],
+  "H138320100107": [
+    "business"
+  ],
+  "H138320100116": [
+    "beauty"
+  ],
+  "H138320100125": [
+    "it",
+    "design"
+  ],
+  "H138320100134": [
+    "nature"
+  ],
+  "H138320100161": [
+    "beauty"
+  ],
+  "H138320100170": [
+    "medical",
+    "business"
+  ],
+  "H138320100189": [
+    "beauty",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "H138320100198": [
+    "food"
+  ],
+  "H138320200017": [
+    "medical"
+  ],
+  "H138320500032": [
+    "medical"
+  ],
+  "H138320500050": [
+    "medical"
+  ],
+  "H138321300023": [
+    "medical",
+    "care"
+  ],
+  "H138321500012": [
+    "medical"
+  ],
+  "H139310000019": [
+    "food"
+  ],
+  "H139310000055": [
+    "beauty"
+  ],
+  "H139310000108": [
+    "care"
+  ],
+  "H139310000126": [
+    "care"
+  ],
+  "H139310000144": [
+    "medical"
+  ],
+  "H139310000206": [
+    "business",
+    "humanities"
+  ],
+  "H139310000233": [
+    "nature"
+  ],
+  "H140310000098": [
+    "it",
+    "business"
+  ],
+  "H140310000141": [
+    "it"
+  ],
+  "H140310000203": [
+    "beauty"
+  ],
+  "H140310000221": [
+    "medical",
+    "care",
+    "business",
+    "sports"
+  ],
+  "H140310000249": [
+    "engineering"
+  ],
+  "H140310000285": [
+    "medical"
+  ],
+  "H140310000294": [
+    "medical"
+  ],
+  "H140310000347": [
+    "beauty"
+  ],
+  "H140313000038": [
+    "business",
+    "humanities"
+  ],
+  "H140313000065": [
+    "medical"
+  ],
+  "H140313000074": [
+    "engineering"
+  ],
+  "H140313000118": [
+    "it",
+    "beauty",
+    "business",
+    "nature"
+  ],
+  "H140313000127": [
+    "beauty",
+    "food",
+    "business",
+    "humanities"
+  ],
+  "H140313000154": [
+    "medical",
+    "business"
+  ],
+  "H140313000172": [
+    "engineering"
+  ],
+  "H140313000225": [
+    "it",
+    "design",
+    "business"
+  ],
+  "H140313000270": [
+    "design",
+    "music"
+  ],
+  "H140313000323": [
+    "medical",
+    "sports"
+  ],
+  "H140313000369": [
+    "beauty"
+  ],
+  "H140313000485": [
+    "it"
+  ],
+  "H140313000500": [
+    "design",
+    "beauty",
+    "business"
+  ],
+  "H140313000528": [
+    "food"
+  ],
+  "H140313000555": [
+    "food"
+  ],
+  "H140313000564": [
+    "it"
+  ],
+  "H140313000582": [
+    "care",
+    "business"
+  ],
+  "H140313000591": [
+    "business"
+  ],
+  "H140313000617": [
+    "beauty",
+    "business"
+  ],
+  "H140313000644": [
+    "design"
+  ],
+  "H140313000680": [
+    "medical"
+  ],
+  "H140313000715": [
+    "beauty"
+  ],
+  "H140313000724": [
+    "music"
+  ],
+  "H140313000742": [
+    "engineering",
+    "business"
+  ],
+  "H140313000804": [
+    "medical"
+  ],
+  "H140313000822": [
+    "it"
+  ],
+  "H140313000840": [
+    "business"
+  ],
+  "H140320300067": [
+    "beauty"
+  ],
+  "H140320500047": [
+    "medical"
+  ],
+  "H140321600017": [
+    "food"
+  ],
+  "H140321600026": [
+    "food"
+  ],
+  "H140321900014": [
+    "engineering"
+  ],
+  "H140354400029": [
+    "medical"
+  ],
+  "H140362100016": [
+    "care"
+  ],
+  "H140362100025": [
+    "medical"
+  ],
+  "H141320100077": [
+    "it",
+    "business"
+  ],
+  "H141320100139": [
+    "beauty"
+  ],
+  "H141320100157": [
+    "beauty"
+  ],
+  "H141320300011": [
+    "medical",
+    "care"
+  ],
+  "H141320600027": [
+    "medical"
+  ],
+  "H142310000096": [
+    "medical"
+  ],
+  "H142310000158": [
+    "medical"
+  ],
+  "H142310000238": [
+    "business"
+  ],
+  "H142310000292": [
+    "medical",
+    "care",
+    "sports"
+  ],
+  "H142310000336": [
+    "medical",
+    "care"
+  ],
+  "H143310000022": [
+    "medical",
+    "care",
+    "business"
+  ],
+  "H143310000059": [
+    "food"
+  ],
+  "H143310000068": [
+    "engineering"
+  ],
+  "H143310000095": [
+    "medical"
+  ],
+  "H143310000273": [
+    "it",
+    "design",
+    "beauty",
+    "business"
+  ],
+  "H143310000282": [
+    "beauty"
+  ],
+  "H143310000291": [
+    "humanities"
+  ],
+  "H143310000326": [
+    "design",
+    "beauty",
+    "engineering"
+  ],
+  "H143310000399": [
+    "beauty"
+  ],
+  "H143310000415": [
+    "care"
+  ],
+  "H143310000424": [
+    "medical"
+  ],
+  "H143310000479": [
+    "nature"
+  ],
+  "H144310000030": [
+    "medical"
+  ],
+  "H144310000165": [
+    "food"
+  ],
+  "H144310000218": [
+    "it"
+  ],
+  "H144310000227": [
+    "it",
+    "design",
+    "engineering"
+  ],
+  "H144310000254": [
+    "medical"
+  ],
+  "H144310000307": [
+    "care",
+    "food"
+  ],
+  "H144310000316": [
+    "business"
+  ],
+  "H144310000370": [
+    "food"
+  ],
+  "H144310000441": [
+    "medical",
+    "business"
+  ],
+  "H145320186267": [
+    "medical"
+  ],
+  "H145320186347": [
+    "it",
+    "business"
+  ],
+  "H145320186356": [
+    "beauty"
+  ],
+  "H145320186481": [
+    "nature"
+  ],
+  "H145320186506": [
+    "beauty"
+  ],
+  "H145320186613": [
+    "care",
+    "business"
+  ],
+  "H145320486335": [
+    "medical"
+  ],
+  "H145320486460": [
+    "care",
+    "sports"
+  ],
+  "H145320886279": [
+    "medical"
+  ],
+  "H146310000065": [
+    "medical",
+    "food",
+    "sports"
+  ],
+  "H146310000109": [
+    "design",
+    "engineering"
+  ],
+  "H146310000163": [
+    "medical"
+  ],
+  "H146310000172": [
+    "it"
+  ],
+  "H146310000181": [
+    "it",
+    "design",
+    "business"
+  ],
+  "H146310000207": [
+    "medical",
+    "care"
+  ],
+  "H146310000243": [
+    "medical",
+    "care"
+  ],
+  "H146310000270": [
+    "humanities"
+  ],
+  "H146310000305": [
+    "medical",
+    "care"
+  ],
+  "H146310000314": [
+    "beauty",
+    "business"
+  ],
+  "H146310000323": [
+    "beauty"
+  ],
+  "H146310000332": [
+    "medical"
+  ],
+  "H146310000387": [
+    "medical"
+  ],
+  "H147320100017": [
+    "food"
+  ],
+  "H147320100035": [
+    "it",
+    "business",
+    "humanities"
+  ],
+  "H147320100106": [
+    "business"
+  ],
+  "H147320100197": [
+    "it",
+    "business",
+    "humanities"
+  ],
+  "H147320100231": [
+    "business",
+    "humanities"
+  ],
+  "H147320100286": [
+    "it",
+    "design",
+    "business",
+    "music"
+  ],
+  "H147320500013": [
+    "engineering"
+  ],
+  "H147320500031": [
+    "business"
+  ],
+  "H147320500040": [
+    "medical",
+    "sports"
+  ],
+  "H147320800010": [
+    "food"
+  ],
+  "H147320800074": [
+    "business"
+  ],
+  "H147332600017": [
+    "care",
+    "business"
+  ],
+  "H147332600026": [
+    "beauty"
+  ],
+  "H147332600035": [
+    "it",
+    "engineering",
+    "nature"
+  ],
+  "D111210001422": [
+    "business"
+  ],
+  "D111321400022": [
+    "it"
+  ],
+  "D112210000020": [
+    "food",
+    "care",
+    "humanities"
+  ],
+  "D112310000554": [
+    "nature",
+    "business"
+  ],
+  "D113310100026": [
+    "humanities"
+  ],
+  "D113310500086": [
+    "it",
+    "business"
+  ],
+  "D113310600021": [
+    "music"
+  ],
+  "D113311200069": [
+    "humanities"
+  ],
+  "D113311200130": [
+    "humanities"
+  ],
+  "D113311700019": [
+    "business"
+  ],
+  "D113312000023": [
+    "humanities"
+  ],
+  "D113312100022": [
+    "design"
+  ],
+  "D114210010197": [
+    "medical",
+    "care"
+  ],
+  "D114310000240": [
+    "humanities"
+  ],
+  "D114320800018": [
+    "humanities"
+  ],
+  "D120320200016": [
+    "business"
+  ],
+  "D122310000115": [
+    "humanities"
+  ],
+  "D122310000259": [
+    "humanities"
+  ],
+  "D122310000277": [
+    "it",
+    "food",
+    "care"
+  ],
+  "D122310000428": [
+    "sports"
+  ],
+  "D123210000223": [
+    "humanities",
+    "care",
+    "it",
+    "business",
+    "food"
+  ],
+  "D123210000875": [
+    "medical",
+    "care",
+    "food",
+    "it",
+    "business"
+  ],
+  "D123210001400": [
+    "business"
+  ],
+  "D124210050301": [
+    "sports"
+  ],
+  "D126310000326": [
+    "care",
+    "sports"
+  ],
+  "D127210000256": [
+    "humanities"
+  ],
+  "D127210001326": [
+    "nature",
+    "business",
+    "care"
+  ],
+  "D127210001399": [
+    "music",
+    "food"
+  ],
+  "D127210001451": [
+    "business"
+  ],
+  "D127310001048": [
+    "humanities"
+  ],
+  "D128310000057": [
+    "humanities"
+  ],
+  "D128310000235": [
+    "sports"
+  ],
+  "D128310000538": [
+    "it",
+    "design",
+    "sports",
+    "humanities",
+    "engineering"
+  ],
+  "D129210000441": [
+    "nature"
+  ],
+  "D129310000056": [
+    "design"
+  ],
+  "D130310000053": [
+    "sports"
+  ],
+  "D133310000078": [
+    "business"
+  ],
+  "D133310000265": [
+    "humanities"
+  ],
+  "D135310000156": [
+    "humanities"
+  ],
+  "D140320600018": [
+    "business"
+  ],
+  "F101310100150": [
+    "humanities",
+    "care",
+    "business"
+  ],
+  "F101310100169": [
+    "business",
+    "humanities"
+  ],
+  "F101310100212": [
+    "nature",
+    "food",
+    "it"
+  ],
+  "F101310100356": [
+    "medical",
+    "food"
+  ],
+  "F101310100365": [
+    "medical",
+    "care"
+  ],
+  "F102110100572": [
+    "humanities",
+    "business",
+    "medical",
+    "care",
+    "engineering",
+    "it",
+    "nature",
+    "food"
+  ],
+  "F104310100914": [
+    "care",
+    "humanities",
+    "medical",
+    "business"
+  ],
+  "F106310101207": [
+    "design",
+    "humanities",
+    "engineering",
+    "business"
+  ],
+  "F109310101570": [
+    "business",
+    "humanities",
+    "sports",
+    "care",
+    "it"
+  ],
+  "F111310102094": [
+    "business",
+    "medical",
+    "food",
+    "it",
+    "humanities"
+  ],
+  "F111310102192": [
+    "medical",
+    "food"
+  ],
+  "F112310102397": [
+    "humanities",
+    "it",
+    "sports"
+  ],
+  "F112310102422": [
+    "business",
+    "humanities",
+    "it"
+  ],
+  "F113310103171": [
+    "humanities",
+    "care",
+    "design",
+    "it"
+  ],
+  "F113310103331": [
+    "medical",
+    "nature"
+  ],
+  "F113310103340": [
+    "engineering",
+    "it",
+    "medical",
+    "business",
+    "nature"
+  ],
+  "F113310103411": [
+    "medical"
+  ],
+  "F113310103448": [
+    "sports",
+    "care"
+  ],
+  "F113310103698": [
+    "humanities",
+    "business",
+    "care",
+    "sports",
+    "engineering",
+    "design",
+    "music",
+    "it",
+    "nature"
+  ],
+  "F113310103705": [
+    "music",
+    "care",
+    "it",
+    "business"
+  ],
+  "F113310103821": [
+    "nature",
+    "food"
+  ],
+  "F113310103858": [
+    "engineering",
+    "humanities",
+    "business",
+    "it",
+    "design",
+    "care",
+    "nature"
+  ],
+  "F113310103947": [
+    "medical"
+  ],
+  "F113310104063": [
+    "care",
+    "humanities",
+    "business"
+  ],
+  "F114210104616": [
+    "nature",
+    "it",
+    "humanities",
+    "business",
+    "medical"
+  ],
+  "F114310104703": [
+    "it"
+  ],
+  "F114310104847": [
+    "care",
+    "humanities"
+  ],
+  "F114310104883": [
+    "medical"
+  ],
+  "F115110105055": [
+    "engineering",
+    "it",
+    "nature"
+  ],
+  "F115310105220": [
+    "nature",
+    "food",
+    "business"
+  ],
+  "F120210105813": [
+    "care",
+    "business",
+    "it"
+  ],
+  "F120310105857": [
+    "medical",
+    "care"
+  ],
+  "F121310106025": [
+    "business",
+    "it",
+    "sports",
+    "medical"
+  ],
+  "F122110106233": [
+    "medical"
+  ],
+  "F122310106293": [
+    "humanities",
+    "care",
+    "business"
+  ],
+  "F123310106620": [
+    "business",
+    "it",
+    "humanities"
+  ],
+  "F123310106700": [
+    "design",
+    "engineering"
+  ],
+  "F124310107209": [
+    "medical"
+  ],
+  "F126210107441": [
+    "humanities",
+    "care",
+    "nature",
+    "food",
+    "engineering",
+    "it"
+  ],
+  "F126310107519": [
+    "humanities",
+    "care",
+    "food",
+    "design",
+    "it",
+    "business"
+  ],
+  "F126310107626": [
+    "humanities",
+    "care",
+    "business",
+    "engineering",
+    "it",
+    "nature",
+    "food"
+  ],
+  "F126310107724": [
+    "design",
+    "engineering"
+  ],
+  "F127310107929": [
+    "music",
+    "humanities",
+    "care",
+    "food"
+  ],
+  "F127310108143": [
+    "humanities",
+    "it",
+    "design",
+    "care",
+    "food",
+    "medical"
+  ],
+  "F127310108303": [
+    "food",
+    "care",
+    "humanities",
+    "medical"
+  ],
+  "F127310108321": [
+    "medical"
+  ],
+  "F127310108385": [
+    "medical"
+  ],
+  "F128310108730": [
+    "humanities",
+    "business",
+    "care",
+    "medical",
+    "food"
+  ],
+  "F128310108767": [
+    "humanities",
+    "care",
+    "beauty",
+    "design"
+  ],
+  "F128310108981": [
+    "medical"
+  ],
+  "F134210109813": [
+    "it",
+    "engineering",
+    "humanities",
+    "design"
+  ],
+  "F134310109955": [
+    "medical",
+    "food",
+    "care",
+    "sports",
+    "business"
+  ],
+  "F134310109973": [
+    "medical",
+    "care",
+    "humanities"
+  ],
+  "F135310110096": [
+    "humanities",
+    "business",
+    "care"
+  ],
+  "F139210110511": [
+    "humanities",
+    "medical",
+    "care",
+    "food"
+  ],
+  "F140110110574": [
+    "engineering",
+    "it"
+  ],
+  "F140210110607": [
+    "humanities",
+    "business",
+    "engineering",
+    "nature",
+    "it"
+  ],
+  "F142110111189": [
+    "humanities",
+    "medical",
+    "it",
+    "engineering",
+    "nature",
+    "business",
+    "food"
+  ],
+  "F143310111371": [
+    "medical"
+  ],
+  "F145310111574": [
+    "humanities",
+    "care"
+  ],
+  "F145310111583": [
+    "medical",
+    "care",
+    "sports",
+    "nature"
+  ],
+  "F147210111752": [
+    "design",
+    "music"
+  ],
+  "F201310100435": [
+    "care",
+    "business",
+    "it"
+  ],
+  "F201310100471": [
+    "care",
+    "humanities"
+  ],
+  "F207310101367": [
+    "food",
+    "care",
+    "music",
+    "humanities"
+  ],
+  "F208310101534": [
+    "care"
+  ],
+  "F209310101640": [
+    "care",
+    "food",
+    "business",
+    "humanities",
+    "sports"
+  ],
+  "F211310102244": [
+    "care",
+    "food"
+  ],
+  "F213310104507": [
+    "beauty",
+    "business"
+  ],
+  "F216310105371": [
+    "medical",
+    "care"
+  ],
+  "F223310106996": [
+    "food",
+    "care",
+    "humanities",
+    "business"
+  ],
+  "F226310107821": [
+    "it",
+    "business",
+    "care",
+    "humanities"
+  ],
+  "F228310109097": [
+    "care",
+    "humanities"
+  ],
+  "F240310111024": [
+    "food",
+    "care",
+    "business"
+  ],
+  "F240310111079": [
+    "care",
+    "music",
+    "design"
+  ],
+  "F240310111097": [
+    "medical"
+  ],
+  "G124310107270": [
+    "engineering",
+    "it"
+  ],
+  "H101310100094": [
+    "beauty"
+  ],
+  "H101310100290": [
+    "nature"
+  ],
+  "H101310100405": [
+    "medical"
+  ],
+  "H101310200011": [
+    "beauty",
+    "design",
+    "business"
+  ],
+  "H101310300010": [
+    "food"
+  ],
+  "H101310300047": [
+    "it",
+    "design"
+  ],
+  "H101310600044": [
+    "food"
+  ],
+  "H101323400012": [
+    "medical"
+  ],
+  "H102310000058": [
+    "beauty"
+  ],
+  "H103320100064": [
+    "it",
+    "business",
+    "design",
+    "engineering"
+  ],
+  "H103320100091": [
+    "humanities",
+    "business",
+    "beauty"
+  ],
+  "H103320100108": [
+    "care",
+    "business",
+    "sports"
+  ],
+  "H103320100153": [
+    "nature"
+  ],
+  "H103320100162": [
+    "business"
+  ],
+  "H103320100224": [
+    "food"
+  ],
+  "H103320100233": [
+    "medical",
+    "care"
+  ],
+  "H104391010107": [
+    "it",
+    "design",
+    "music",
+    "engineering",
+    "business"
+  ],
+  "H104391010116": [
+    "medical"
+  ],
+  "H104391010198": [
+    "engineering",
+    "design",
+    "it"
+  ],
+  "H104391020123": [
+    "nature",
+    "business"
+  ],
+  "H104391030014": [
+    "medical"
+  ],
+  "H104391030023": [
+    "design"
+  ],
+  "H106320171047": [
+    "beauty"
+  ],
+  "H106320571025": [
+    "it",
+    "business"
+  ],
+  "H107320381060": [
+    "medical"
+  ],
+  "H107320581031": [
+    "care"
+  ],
+  "H108320500029": [
+    "nature"
+  ],
+  "H109210000026": [
+    "nature",
+    "business"
+  ],
+  "H109310000444": [
+    "nature"
+  ],
+  "H109310000480": [
+    "food"
+  ],
+  "H110310000352": [
+    "medical"
+  ],
+  "H110310000370": [
+    "medical",
+    "business"
+  ],
+  "H111310600015": [
+    "medical"
+  ],
+  "H111320300035": [
+    "medical"
+  ],
+  "H111320800076": [
+    "medical"
+  ],
+  "H111321700011": [
+    "engineering"
+  ],
+  "H112310000092": [
+    "engineering"
+  ],
+  "H112310000118": [
+    "beauty"
+  ],
+  "H112310000341": [
+    "food"
+  ],
+  "H112310000449": [
+    "beauty"
+  ],
+  "H112310000706": [
+    "care"
+  ],
+  "H113310100036": [
+    "humanities",
+    "business"
+  ],
+  "H113310100081": [
+    "design",
+    "beauty",
+    "engineering"
+  ],
+  "H113310100170": [
+    "humanities",
+    "business"
+  ],
+  "H113310100287": [
+    "design",
+    "nature",
+    "beauty",
+    "business"
+  ],
+  "H113310100296": [
+    "business",
+    "humanities"
+  ],
+  "H113310400131": [
+    "beauty"
+  ],
+  "H113310400186": [
+    "food"
+  ],
+  "H113310400239": [
+    "food"
+  ],
+  "H113310400499": [
+    "music",
+    "engineering",
+    "design"
+  ],
+  "H113310700094": [
+    "medical"
+  ],
+  "H113310800011": [
+    "beauty",
+    "design"
+  ],
+  "H113311100025": [
+    "food"
+  ],
+  "H113311100114": [
+    "medical"
+  ],
+  "H113311200015": [
+    "food"
+  ],
+  "H113311200042": [
+    "food"
+  ],
+  "H113311300014": [
+    "engineering",
+    "design"
+  ],
+  "H113311300069": [
+    "food"
+  ],
+  "H113311300210": [
+    "design",
+    "beauty",
+    "engineering"
+  ],
+  "H113311400148": [
+    "medical"
+  ],
+  "H113311400200": [
+    "food"
+  ],
+  "H113311600039": [
+    "beauty",
+    "design",
+    "business"
+  ],
+  "H113311600182": [
+    "design"
+  ],
+  "H113311700056": [
+    "medical"
+  ],
+  "H113311800064": [
+    "medical"
+  ],
+  "H113311900116": [
+    "medical"
+  ],
+  "H113312300030": [
+    "care"
+  ],
+  "H113312300165": [
+    "design",
+    "it"
+  ],
+  "H113320200034": [
+    "food"
+  ],
+  "H113320200043": [
+    "medical",
+    "sports"
+  ],
+  "H113320300033": [
+    "business",
+    "it",
+    "humanities"
+  ],
+  "H113320900082": [
+    "medical",
+    "sports",
+    "care",
+    "beauty"
+  ],
+  "H113322400010": [
+    "food"
+  ],
+  "H114310000036": [
+    "engineering",
+    "design"
+  ],
+  "H114310000385": [
+    "medical"
+  ],
+  "H114310000465": [
+    "medical"
+  ],
+  "H114315000017": [
+    "business",
+    "it"
+  ],
+  "H114321200068": [
+    "care",
+    "humanities"
+  ],
+  "H115310000053": [
+    "beauty"
+  ],
+  "H115310000142": [
+    "humanities",
+    "business"
+  ],
+  "H115310000188": [
+    "music"
+  ],
+  "H115320200096": [
+    "medical"
+  ],
+  "H115320200130": [
+    "care"
+  ],
+  "H121320100062": [
+    "beauty"
+  ],
+  "H122310000811": [
+    "care"
+  ],
+  "H123310000017": [
+    "medical"
+  ],
+  "H123310000419": [
+    "beauty",
+    "design",
+    "business"
+  ],
+  "H123310000428": [
+    "music"
+  ],
+  "H123310000507": [
+    "it",
+    "design",
+    "music",
+    "engineering"
+  ],
+  "H123310000552": [
+    "business",
+    "it"
+  ],
+  "H123310000892": [
+    "beauty",
+    "medical"
+  ],
+  "H123310001267": [
+    "nature",
+    "business",
+    "it",
+    "beauty"
+  ],
+  "H123310001588": [
+    "medical"
+  ],
+  "H124320185030": [
+    "beauty"
+  ],
+  "H126310000452": [
+    "humanities"
+  ],
+  "H127310000120": [
+    "care"
+  ],
+  "H127310000237": [
+    "beauty"
+  ],
+  "H127310000317": [
+    "engineering",
+    "it",
+    "design",
+    "music"
+  ],
+  "H127310000353": [
+    "design",
+    "it",
+    "beauty"
+  ],
+  "H127310000718": [
+    "humanities",
+    "business",
+    "beauty"
+  ],
+  "H127310000736": [
+    "medical"
+  ],
+  "H127310000834": [
+    "it",
+    "design",
+    "engineering"
+  ],
+  "H127310000941": [
+    "medical"
+  ],
+  "H127310001085": [
+    "business",
+    "it",
+    "nature",
+    "beauty",
+    "design"
+  ],
+  "H127310001138": [
+    "beauty"
+  ],
+  "H127310001209": [
+    "it",
+    "design",
+    "music",
+    "business"
+  ],
+  "H127310001218": [
+    "business",
+    "beauty",
+    "humanities"
+  ],
+  "H127310001245": [
+    "engineering",
+    "design"
+  ],
+  "H127310001254": [
+    "medical"
+  ],
+  "H127310001334": [
+    "food"
+  ],
+  "H127310001557": [
+    "care"
+  ],
+  "H127310001673": [
+    "nature"
+  ],
+  "H127310001726": [
+    "medical"
+  ],
+  "H127310001931": [
+    "beauty"
+  ],
+  "H127310001940": [
+    "music",
+    "design",
+    "it"
+  ],
+  "H128310000058": [
+    "it",
+    "design",
+    "business",
+    "humanities"
+  ],
+  "H128310000281": [
+    "food"
+  ],
+  "H128310000432": [
+    "engineering",
+    "humanities"
+  ],
+  "H128310000708": [
+    "medical",
+    "care",
+    "beauty"
+  ],
+  "H129310000280": [
+    "medical",
+    "care"
+  ],
+  "H132320100130": [
+    "medical"
+  ],
+  "H133310000097": [
+    "medical"
+  ],
+  "H133310000284": [
+    "beauty"
+  ],
+  "H133310000293": [
+    "medical"
+  ],
+  "H133310000364": [
+    "medical"
+  ],
+  "H133310000462": [
+    "medical"
+  ],
+  "H134310000032": [
+    "food"
+  ],
+  "H134310000041": [
+    "beauty",
+    "design"
+  ],
+  "H135310000077": [
+    "medical"
+  ],
+  "H137320100037": [
+    "medical"
+  ],
+  "H137320800012": [
+    "care"
+  ],
+  "H138320500041": [
+    "medical"
+  ],
+  "H139310000037": [
+    "it",
+    "business"
+  ],
+  "H140310000089": [
+    "medical"
+  ],
+  "H140310000276": [
+    "medical"
+  ],
+  "H140313000010": [
+    "engineering"
+  ],
+  "H140313000350": [
+    "nature"
+  ],
+  "H140313000608": [
+    "beauty",
+    "design"
+  ],
+  "H140313000671": [
+    "beauty"
+  ],
+  "H141320100068": [
+    "it"
+  ],
+  "H141320100086": [
+    "medical"
+  ],
+  "H141320200030": [
+    "business",
+    "it"
+  ],
+  "H141320300039": [
+    "medical"
+  ],
+  "H142310000078": [
+    "food"
+  ],
+  "H142310000121": [
+    "medical"
+  ],
+  "H142310000185": [
+    "medical",
+    "care",
+    "business"
+  ],
+  "H142310000318": [
+    "it",
+    "business"
+  ],
+  "H143310000031": [
+    "engineering"
+  ],
+  "H145320186230": [
+    "medical"
+  ],
+  "H147320100160": [
+    "care",
+    "humanities"
+  ],
+  "H147320100188": [
+    "engineering",
+    "design"
+  ],
+  "H147320100259": [
+    "humanities"
+  ],
+  "H147320800038": [
+    "design",
+    "engineering"
+  ],
+  "H147321100051": [
+    "business"
+  ],
+  "H147331400011": [
+    "medical",
+    "sports",
+    "care",
+    "business"
+  ],
+  "D113299902138": [
+    "it"
+  ]
+}

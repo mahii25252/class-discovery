@@ -72,7 +72,7 @@ def research(fields, schools, homes, registered, swept):
         return intro + "確認に使える公式案内がありませんでした。管理者が内容を確認します。"
     summary.extend(["公式の開催案内候補", "", *[f'- <{row["url"]}>' for row in sources[:4]], ""])
     now = japanese_now()
-    state, _ = collect_school(school, sources[:4], {}, None, now.date(), now)
+    state, _ = collect_school(school, sources[:4], {}, now.date(), now)
     events = state.get("events", [])
     if events:
         summary.append("確認できた開催日（最大10件）")

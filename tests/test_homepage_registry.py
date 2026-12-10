@@ -1,7 +1,6 @@
 from unittest import TestCase
 
 from collector.homepage_registry import classify_url, match_manabi, prefecture_stem, published_url, same_school
-from collector.homepage_selection import choose, prepare
 
 
 SCHOOL = {
@@ -38,20 +37,3 @@ class HomepageRegistryTests(TestCase):
 
     def test_closed_school_notice_is_not_verified_as_homepage(self):
         self.assertFalse(same_school(SCHOOL, ["岡山朝日高等学校 閉校のお知らせ"], SCHOOL["address"]))
-
-    def test_sarashina_can_only_choose_supplied_urls(self):
-        class Model:
-            def complete(self, payload):
-                return {"selections": [
-                    {"code": SCHOOL["code"], "index": 0},
-                    {"code": "unknown", "index": 0},
-                ]}
-
-        batch = prepare([{
-            "code": SCHOOL["code"], "hits": [
-                {"title": "透過トークン付きURL", "url": "https://example.com/?session=abc"},
-                {"title": SCHOOL["name"], "url": "https://www.asahi.okayama-c.ed.jp/"},
-            ],
-        }], {SCHOOL["code"]: SCHOOL})
-        self.assertEqual(len(batch[0]["options"]), 1)
-        self.assertEqual(choose(Model(), batch), {SCHOOL["code"]: "https://www.asahi.okayama-c.ed.jp/"})

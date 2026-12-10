@@ -1,0 +1,14 @@
+{
+  "bad": [
+    "https://njc-web.net/calendar/action~agenda/request_format~json/cat_ids~24/",
+    "https://njc-web.net/calendar/action~agenda/request_format~json/cat_ids~25/",
+    "https://www.kitasato-u.ac.jp/jp/goukaku/go-kitasato/index.html",
+    "https://www.kitasato-u.ac.jp/jp/goukaku/go-kitasato/open-campus/index.html",
+    "https://www.kitasato-u.ac.jp/jp/goukaku/graduate_ad/system/schedule.html",
+    "https://www.tcaeco.ac.jp/event/e-briefing_application.html",
+    "https://www.tcaeco.ac.jp/event/e-briefing_online.html",
+    "https://www.tcaeco.ac.jp/event/e-briefing_university_society2.html",
+    "https://www.tcaeco.ac.jp/event/e-general_admission_info_session.html",
+    "https://www.tcaeco.ac.jp/event/e-parsonal.html"
+  ]
+}

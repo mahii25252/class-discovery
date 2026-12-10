@@ -1,8 +1,11 @@
 """Short excerpts and field tags based on published event descriptions."""
 
 import re
+import unicodedata
 
-FIELD_TERMS = {
+MAX_PUBLIC_TEXT = 40
+# Keep the existing evidence rules for excerpt selection and automatic approvals.
+EVIDENCE_FIELD_TERMS = {
     "it": r"プログラミング|情報処理|情報工学|データサイエンス|ゲーム制作|AI体験|ITエンジニア|Web制作",
     "design": r"デザイン|イラスト|アニメーション|グラフィック|建築|映像制作|デッサン|美術",
     "medical": r"看護|歯科|医療|臨床|薬学|理学療法|作業療法|リハビリ|救急救命|言語聴覚",
@@ -16,7 +19,17 @@ FIELD_TERMS = {
     "nature": r"動物|ペット|農業|農学|畜産|植物|水族館|トリマー|獣医|環境科学",
     "music": r"音楽|声優|演劇|ダンス|舞台|ボーカル|楽器|音響",
 }
+FIELD_TERMS = {
+    **EVIDENCE_FIELD_TERMS,
+    "it": EVIDENCE_FIELD_TERMS["it"] + r"|e[ ・-]?スポーツ",
+    "design": EVIDENCE_FIELD_TERMS["design"] + r"|(?<![A-Za-z0-9])(?:[23]D)?CG(?![A-Za-z0-9])",
+    "medical": EVIDENCE_FIELD_TERMS["medical"] + r"|鍼灸|柔道整復|放射線",
+    "food": EVIDENCE_FIELD_TERMS["food"] + r"|シェフ|ラーメン(?!\s*(?:構造|工法))|和食",
+    "sports": EVIDENCE_FIELD_TERMS["sports"].replace("スポーツ", r"(?<!e)(?<!e[ ・-])スポーツ", 1),
+    "nature": EVIDENCE_FIELD_TERMS["nature"] + r"|(?<!画像)(?<!写真)(?<!動画)トリミング",
+}
 FIELD_RULES = {key: re.compile(pattern, re.I) for key, pattern in FIELD_TERMS.items()}
+EVIDENCE_FIELD_RULES = {key: re.compile(pattern, re.I) for key, pattern in EVIDENCE_FIELD_TERMS.items()}
 ACTIVITY = re.compile(r"体験授業|授業体験|体験実習|模擬授業|模擬講義|模擬実習|体験講座|体験レッスン|実技体験|実習体験|実験体験|ミニ講義|ミニ授業|ワークショップ|制作体験|試乗体験|を(?:作る|つくる|作り|つくり|作って|つくって|(?:制作|製作|調理|組み立て|操作|実践|体験)(?:し|する|でき))|に(?:挑戦|触れる|触れて)")
 ACTIVITY_HEADING = re.compile(r"^(?:体験授業|実習|模擬授業|体験メニュー|体験内容|体験プログラム|体験授業メニュー|体験講座|体験レッスン|授業内容|体験実習|学科別プログラム|模擬講義|模擬実習|ミニ講義|ミニ授業)(?:\s*[:：])?$")
 GENERIC = re.compile(r"^(?:\d{1,2}:\d{2}\s*)?(?:(?:学科別|当日|入学|特別|ミニ|授業|学科|参加|コース別|選べる)\s*)?(?:オープンキャンパス|体験授業|模擬授業|ミニ講義|体験実習|ワークショップ)(?:\s*(?:・|、|/|／|&|＆|＋|と|や|および)?\s*(?:説明会|学校説明会?|学科説明会?|入試説明会?|施設見学|個別相談|見学|質疑応答|学校紹介|体験授業|模擬授業|体験実習|学科見学))*[。！!\s:：]*$")
@@ -78,7 +91,7 @@ def metadata(lines, url):
             conditions = [later for later, _ in lines[index + 1:index + 4] if CONDITION.search(later)]
             text = " ".join([line, *conditions])
             record = {"kind": kind, "text": text, "url": url}
-            if len(text) <= 460 and record not in benefits:
+            if short_public_text(text) and record not in benefits:
                 benefits.append(record)
             continue
         detail = DATE_PREFIX.sub("", line).strip(" :：・●■◆▶")
@@ -86,13 +99,14 @@ def metadata(lines, url):
         if explicit_label:
             detail = detail[explicit_label.end():].strip()
         scoped = under_activity or bool(explicit_label)
-        if ((6 if scoped else 10) <= len(detail) <= 160
+        named_field = scoped and len(detail) < 6 and evidence_fields(detail)
+        if (len(detail) <= MAX_PUBLIC_TEXT and ((6 if scoped else 10) <= len(detail) or named_field)
             and not GENERIC.fullmatch(detail) and not NO_ACTIVITY.search(line)
             and not NO_PROGRAM_CONTENT.search(detail) and not PROGRAM_BOILERPLATE.search(detail)
             and not ACTIVITY_HEADING.fullmatch(detail)
             and re.search(r"[ぁ-んァ-ヶ一-龯A-Za-z]", detail)
             and (ACTIVITY.search(detail) or scoped and not ADMIN.search(detail))
-            and (not PROMOTIONAL.search(detail) or fields_for(detail))
+            and (not PROMOTIONAL.search(detail) or evidence_fields(detail))
         ):
             record = {"text": detail, "url": url}
             if record not in descriptions:
@@ -101,8 +115,18 @@ def metadata(lines, url):
             **({"activity_absence": absence} if absence else {})}
 
 
+def short_public_text(text, names=None):
+    name = (names or {}).get(text, text)
+    return name if len(name) <= MAX_PUBLIC_TEXT and name.strip() else ""
+
+
 def fields_for(text):
+    text = unicodedata.normalize("NFKC", text)
     return [name for name, expression in FIELD_RULES.items() if expression.search(text)]
+
+
+def evidence_fields(text):
+    return [name for name, expression in EVIDENCE_FIELD_RULES.items() if expression.search(text)]
 
 
 def supported_tags(events, today):
@@ -114,8 +138,11 @@ def supported_tags(events, today):
         fields = set()
         for item in event.get("activities", ()):
             url = item["url"]
-            if url in source_urls and url.startswith("https://") and metadata([(item["text"], True)], url)["activities"]:
-                fields.update(fields_for(item["text"]))
+            text = short_public_text(item["text"])
+            if not text or url not in source_urls or not url.startswith("https://"):
+                continue
+            if metadata([(text, True)], url)["activities"]:
+                fields.update(evidence_fields(text))
         if fields:
             supported[event["id"]] = fields
     return supported
@@ -131,13 +158,16 @@ def event_metadata(items, title):
         if url := details.get("detail_url"):
             details_urls[url] = None
         for entry in details.get("activities", []):
-            if not any(saved["text"] == entry["text"] for saved in activities):
+            if short_public_text(entry["text"]) and not any(saved["text"] == entry["text"] for saved in activities):
                 activities.append(entry)
         for entry in details.get("benefits", []):
-            if not any(saved["kind"] == entry["kind"] and saved["text"] == entry["text"] for saved in benefits):
+            if short_public_text(entry["text"]) and not any(
+                saved["kind"] == entry["kind"] and saved["text"] == entry["text"] for saved in benefits
+            ):
                 benefits.append(entry)
         for entry in details.get("ocr_activities", []):
-            ocr.setdefault(entry["text"], entry)
+            if short_public_text(entry["text"]):
+                ocr.setdefault(entry["text"], entry)
     fields = fields_for(" ".join([title, *(item["text"] for item in activities)]))
     return {
         **({"activities": activities[:3]} if activities else {}),

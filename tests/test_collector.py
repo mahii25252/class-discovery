@@ -1,18 +1,17 @@
 import csv
 from datetime import date, datetime
 import io
-import json
 import unittest
 from urllib.error import HTTPError
 from unittest.mock import patch
 
 from collector.__main__ import (
-    JAPAN, RECHECK_BLOCKERS, archived_events, collect_school, event_records, model_selection, official_text_selection,
+    JAPAN, archived_events, collect_school, event_records, official_text_selection,
     published_status, shard_for,
 )
 from collector.registry import parse_csv
 from collector.sources import PublicHTML, collect_page, date_spans
-from collector.transport import Sarashina, SourceError, check_destination
+from collector.transport import SourceError, check_destination
 
 TODAY = date(2026, 12, 5)
 SCHOOL = {"code": "H133310000168", "name": "架空専門学校", "kind": "vocational_school"}
@@ -26,18 +25,6 @@ def candidates(html, source=CALENDAR):
     parser.close()
     parser.flush()
     return [{**row, "id": str(i)} for i, row in enumerate(collect_page(parser, source, source["url"], TODAY))]
-
-
-class FakeModel:
-    calls = 0
-
-    def extract(self, school, items):
-        self.calls += 1
-        return [{
-            "id": item["id"],
-            "title": "根拠にないイベント名",
-            "deadline_indexes": list(range(len(item["deadline_options"]))),
-        } for item in items]
 
 
 class CollectorTests(unittest.TestCase):
@@ -109,6 +96,7 @@ class CollectorTests(unittest.TestCase):
 
     def test_same_day_sessions_and_form_disagreement(self):
         rows = candidates("""
+        <h2>オープンキャンパス</h2>
         <p>開催日 2026/12/12(土) 10:00〜12:30</p>
         <p>開催日 2026/12/12(土) 14:00〜16:30</p>
         <p>開催日 2027/3/9(火) 10:00〜12:30</p>
@@ -116,7 +104,7 @@ class CollectorTests(unittest.TestCase):
         form = candidates('<select><option>12月12日(土) 10:00 オープンキャンパス</option></select>', FORM)[0]
         rows.append({**form, "id": "form"})
         by_day = {day: [item for item in rows if item["date"] == day] for day in {row["date"] for row in rows}}
-        selected = model_selection(SCHOOL, rows, FakeModel())
+        selected = official_text_selection(rows)
         events = event_records(SCHOOL, by_day, selected, TODAY, True)
         self.assertEqual([(event["time"], event["status"]) for event in events], [
             ("10:00〜12:30", "open"), ("14:00〜16:30", "needs_review"), ("10:00〜12:30", "needs_review"),
@@ -124,65 +112,36 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(events[0]["registration_url"], FORM["url"])
         self.assertEqual(events[0]["title"], "オープンキャンパス")
 
-    def test_api_is_skipped_without_a_source_change(self):
+    def test_unchanged_source_keeps_event_identity(self):
         fresh = candidates('<select><option>12月12日(土) 10:00 オープンキャンパス</option></select>', FORM)
-        model = FakeModel()
         now = datetime(2026, 12, 5, 12, tzinfo=JAPAN)
         with patch("collector.__main__.gather", return_value={"2026-12-12": fresh}):
-            first, result = collect_school(SCHOOL, [FORM], {}, model, TODAY, now)
+            first, result = collect_school(SCHOOL, [FORM], {}, TODAY, now)
             self.assertEqual(result, "updated")
-            second, result = collect_school(SCHOOL, [FORM], first, model, TODAY, now)
+            second, result = collect_school(SCHOOL, [FORM], first, TODAY, now)
         self.assertEqual(result, "unchanged")
         self.assertEqual(second["events"], first["events"])
-        self.assertEqual(model.calls, 1)
-        with patch("collector.__main__.gather", return_value={"2026-12-12": fresh}):
-            refreshed, result = collect_school(SCHOOL, [FORM], second, model, TODAY, now, force_model=True)
-        self.assertEqual(result, "updated")
-        self.assertTrue(refreshed["model_checked_now"])
-        self.assertEqual(model.calls, 2)
 
-    def test_forbidden_model_uses_only_explicit_official_events(self):
+    def test_rules_use_only_explicit_official_events(self):
         rows = candidates(
             "<h2>オープンキャンパス</h2><p>12月12日(土) 10:00 受付中</p>"
             "<h2>学内行事</h2><p>12月13日(日) 10:00</p>"
         )
         both_days = {row["date"]: [row] for row in rows}
-        model = Sarashina("test-key")
-        forbidden = HTTPError("https://api.sarashina.ai/", 403, "Forbidden", {}, None)
         now = datetime(2026, 12, 5, 12, tzinfo=JAPAN)
-        with patch("collector.__main__.gather", return_value=both_days), patch.object(
-            model, "complete", side_effect=forbidden
-        ) as complete:
-            first, result = collect_school(SCHOOL, [CALENDAR], {}, model, TODAY, now)
-            collect_school(SCHOOL, [CALENDAR], {}, model, TODAY, now)
+        with patch("collector.__main__.gather", return_value=both_days):
+            first, result = collect_school(SCHOOL, [CALENDAR], {}, TODAY, now)
         self.assertEqual(result, "updated")
-        self.assertEqual(first["model_error"], "sarashina_http_403")
         self.assertEqual([(event["date"], event["status"]) for event in first["events"]],
                          [("2026-12-12", "needs_review")])
-        self.assertEqual(complete.call_count, 1)
 
-    def test_only_sarashina_http_errors_stop_a_nationwide_recheck(self):
+    def test_school_source_http_failure_is_recorded(self):
         now = datetime(2026, 12, 5, 12, tzinfo=JAPAN)
-        rows = candidates('<p>開催日 12月12日(土) 10:00 オープンキャンパス</p>')
         source_error = HTTPError(CALENDAR["url"], 403, "Forbidden", {}, None)
         with source_error, patch("collector.__main__.gather", side_effect=source_error):
-            record, outcome = collect_school(SCHOOL, [CALENDAR], {}, FakeModel(), TODAY, now, force_model=True)
+            record, outcome = collect_school(SCHOOL, [CALENDAR], {}, TODAY, now)
         self.assertEqual(outcome, "failed")
         self.assertEqual(record["error"], "http_403")
-        self.assertNotIn(record["error"], RECHECK_BLOCKERS)
-        self.assertFalse(record["model_checked_now"])
-
-        for status in (401, 403, 429):
-            with self.subTest(status=status):
-                model = Sarashina("test-key")
-                api_error = HTTPError("https://api.sarashina.ai/", status, "API error", {}, None)
-                with api_error, patch.object(model, "complete", side_effect=api_error), patch(
-                    "collector.__main__.gather", return_value={"2026-12-12": rows}
-                ):
-                    record, _ = collect_school(SCHOOL, [CALENDAR], {}, model, TODAY, now, force_model=True)
-                problem = record.get("error") or record.get("model_error")
-                self.assertEqual(problem, f"sarashina_http_{status}")
-                self.assertIn(problem, RECHECK_BLOCKERS)
 
     def test_failed_refresh_keeps_old_data_but_drops_open_status(self):
         old = {
@@ -191,7 +150,7 @@ class CollectorTests(unittest.TestCase):
         }
         now = datetime(2026, 12, 5, 12, tzinfo=JAPAN)
         with patch("collector.__main__.gather", side_effect=SourceError("unexpected_redirect")):
-            updated, result = collect_school(SCHOOL, [FORM], old, FakeModel(), TODAY, now)
+            updated, result = collect_school(SCHOOL, [FORM], old, TODAY, now)
         self.assertEqual(result, "failed")
         self.assertEqual(updated["checked_at"], old["checked_at"])
         self.assertEqual(published_status(updated["events"][0], updated, now)["status"], "needs_review")
@@ -278,16 +237,9 @@ class PublishedRowsTests(unittest.TestCase):
         self.assertNotIn("form_time", records[1])
         self.assertEqual(records[1]["application_windows"][0]["deadline"], "2026-12-18 17:00")
 
-        model = Sarashina("test-key")
-        model_output = {"events": [{"id": options[0]["id"], "title": "", "time": "20:15", "deadline_indexes": [0]}]}
-        with patch.object(model, "complete", return_value=model_output) as complete:
-            selected = model_selection(SCHOOL, [options[0]], model)
-        payload = json.loads(complete.call_args.args[0]["messages"][1]["content"])
-        self.assertIsNone(payload["candidates"][0]["time"])
-        self.assertEqual(payload["candidates"][0]["form_time"], "17:45")
-        self.assertIn("17:45", payload["candidates"][0]["time_evidence"])
-        record, = event_records(SCHOOL, {"2026-12-09": [options[0]]}, selected, TODAY, False)
-        self.assertIsNone(record["time"])
+        self.assertIsNone(options[0]["time"])
+        self.assertEqual(options[0]["form_time"], "17:45")
+        self.assertIn("17:45", options[0]["time_evidence"])
 
     def test_timing_cues_prevent_swapping_clocks_or_joining_an_invalid_range(self):
         rows = candidates("""

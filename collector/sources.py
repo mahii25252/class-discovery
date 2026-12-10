@@ -1,13 +1,15 @@
 """Extract a bounded set of source-backed candidates from public HTML."""
 
 from datetime import date, timedelta
+from gzip import GzipFile
 from html.parser import HTMLParser
+from io import BytesIO
 import re
 import unicodedata
 from urllib.parse import urlsplit
 
 from .event_details import ACTIVITY_HEADING, CONDITION, SERIES, metadata
-from .transport import SourceError, read_public
+from .transport import MAX_PUBLIC_BYTES, SourceError, read_public
 
 BLOCKS = {"article", "section", "div", "p", "h1", "h2", "h3", "h4", "h5", "li", "tr", "dt", "dd", "br"}
 SKIP = {"script", "style", "nav", "footer", "noscript", "template", "svg"}
@@ -60,7 +62,10 @@ PHONE = re.compile(r"(?<!\d)0\d{1,4}-\d{1,4}-\d{4}(?!\d)")
 URL = re.compile(r"https?://\S+")
 
 
-def clean(raw):
+def clean(raw, *, keep_slot_numbers=False):
+    if keep_slot_numbers:
+        # NFKC otherwise turns numbered slot ① followed by 9:00 into 19:00.
+        raw = re.sub(r"[①-⑳]", lambda match: f" {ord(match[0]) - 0x245f}) ", raw)
     text = " ".join(unicodedata.normalize("NFKC", raw).split())
     return re.sub(r"(?<=\d)\s*:\s*(?=\d)", ":", URL.sub("", EMAIL.sub("", PHONE.sub("", text)))).strip()
 
@@ -70,12 +75,22 @@ class PublicHTML(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.blocks = []
         self.block_headings = []
+        self.block_paths = []
+        self.block_schedule_text = []
+        self.containers = []
+        self.container_id = 0
+        self.link_contexts = []
         self.table_rows = {}
+        self.table_cells = {}
+        self.table_schedule_text = {}
         self.table_counter = 0
         self.row_cells = []
+        self.row_spans = []
+        self.row_schedule_text = []
         self.cell_text = None
         self.headings = {}
         self.options = []
+        self.option_headings = []
         self.event_options = []
         self.event_select = None
         self.links = []
@@ -91,11 +106,14 @@ class PublicHTML(HTMLParser):
         self.option = None
 
     def flush(self):
-        text = clean(" ".join(self.parts))
+        raw = " ".join(self.parts)
+        text = clean(raw)
         headings = tuple(self.headings[key] for key in sorted(self.headings))
         if text and (not self.blocks or (self.blocks[-1], self.block_headings[-1]) != (text, headings)):
             self.blocks.append(text)
             self.block_headings.append(headings)
+            self.block_paths.append(tuple(key for _, key in self.containers))
+            self.block_schedule_text.append(clean(raw, keep_slot_numbers=True))
         self.parts.clear()
 
     def handle_starttag(self, tag, attributes):
@@ -106,6 +124,9 @@ class PublicHTML(HTMLParser):
             return
         if tag in BLOCKS and not self.in_row:
             self.flush()
+        if tag in {"main", "article", "section", "div", "li", "table", "tr", "dl"}:
+            self.container_id += 1
+            self.containers.append((tag, self.container_id))
         if tag == "a" and attrs.get("href"):
             self.anchor = (attrs["href"], [attrs.get("aria-label") or attrs.get("title") or ""])
         if tag == "img" and self.anchor and attrs.get("alt"):
@@ -120,8 +141,13 @@ class PublicHTML(HTMLParser):
         if tag == "tr":
             self.in_row = True
             self.row_cells = []
+            self.row_spans = []
+            self.row_schedule_text = []
         if tag in {"th", "td"} and self.in_row:
             self.cell_text = []
+            spans = [attrs.get(attr) or "1" for attr in ("rowspan", "colspan")]
+            self.row_spans.append(tuple(min(int(value), 100) if re.fullmatch(r"[1-9]\d{0,2}", value) else 1
+                                        for value in spans))
         if tag == "select":
             self.selects += 1
             name = attrs.get("name") or ""
@@ -149,6 +175,7 @@ class PublicHTML(HTMLParser):
             if value:
                 if self.in_select:
                     self.options.append(value)
+                    self.option_headings.append(tuple(self.headings[key] for key in sorted(self.headings)))
                 if self.event_select and self.event_select[1]:
                     self.event_options.append((value, self.event_select[0]))
             self.option = None
@@ -161,6 +188,7 @@ class PublicHTML(HTMLParser):
         if tag == "a" and self.anchor:
             href, parts = self.anchor
             self.links.append((href, clean(" ".join(parts))))
+            self.link_contexts.append((len(self.blocks), tuple(key for _, key in self.containers)))
             self.anchor = None
         if tag in {"option", "select"}:
             self.finish_option()
@@ -170,12 +198,16 @@ class PublicHTML(HTMLParser):
         if tag == "optgroup":
             self.disabled_group = False
         if tag in {"th", "td"} and self.cell_text is not None:
-            self.row_cells.append(clean(" ".join(self.cell_text)))
+            raw = " ".join(self.cell_text)
+            self.row_cells.append(clean(raw))
+            self.row_schedule_text.append(clean(raw, keep_slot_numbers=True))
             self.cell_text = None
         if tag == "tr" and self.in_row:
             self.in_row = False
             if self.row_cells:
                 self.table_rows[len(self.blocks)] = (self.table_counter, self.row_cells)
+                self.table_cells[len(self.blocks)] = self.row_spans
+                self.table_schedule_text[len(self.blocks)] = self.row_schedule_text
         if tag in HEADINGS:
             heading = clean(" ".join(self.parts))
             if heading:
@@ -184,6 +216,12 @@ class PublicHTML(HTMLParser):
                 self.headings[level] = heading
         if tag in BLOCKS and not self.in_row:
             self.flush()
+        for index in range(len(self.containers) - 1, -1, -1) if tag in {
+            "main", "article", "section", "div", "li", "table", "tr", "dl"
+        } else ():
+            if self.containers[index][0] == tag:
+                del self.containers[index:]
+                break
 
     def handle_data(self, value):
         if self.skip or not value.strip():
@@ -199,18 +237,26 @@ class PublicHTML(HTMLParser):
         self.parts.append(value)
 
 
-def read_html(source):
+def read_html(source, *, fetch=None, parser_factory=PublicHTML, decode_errors="strict"):
     host = urlsplit(source["url"]).hostname
     hosts = {host, *source.get("redirect_hosts", [])}
-    raw, charset, url = read_public(source["url"], hosts)
+    raw, charset, url = (fetch or read_public)(source["url"], hosts)
     if urlsplit(source["url"]).path.strip("/") and not urlsplit(url).path.strip("/"):
         raise SourceError("redirected_to_homepage")
-    parser = PublicHTML(source.get("select_name"))
+    parser = parser_factory(source.get("select_name"))
+    if raw.startswith(b"\x1f\x8b"):
+        try:
+            with GzipFile(fileobj=BytesIO(raw)) as compressed:
+                raw = compressed.read(MAX_PUBLIC_BYTES + 1)
+        except (EOFError, OSError) as error:
+            raise SourceError("invalid_gzip") from error
+        if len(raw) > MAX_PUBLIC_BYTES:
+            raise SourceError("source_too_large")
     for encoding in (charset, "utf-8-sig", "cp932"):
         if not encoding:
             continue
         try:
-            content = raw.decode(encoding)
+            content = raw.decode(encoding, errors=decode_errors)
             break
         except (LookupError, UnicodeDecodeError):
             continue
@@ -528,14 +574,28 @@ def collect_page(parser, source, url, today):
         line for line in lines if re.match(r"^※?\s*(?:各日|全日程|各回).{0,28}(?:前日|当日)まで", line)
     ] if source.get("common_deadlines") else []
     year_hint = None
+    table_labels = {}
+    page_title = parser.blocks[0][:160] if not form and parser.blocks else ""
     for index, line in enumerate(lines):
         table = table_rows.get(index)
+        cell_labels = []
+        if not form and (layout := parser.table_rows.get(index)):
+            table_id, cells = layout
+            if any(TABLE_DAY.fullmatch(cell) for cell in cells):
+                table_labels[table_id] = cells
+            elif not table and line == " ".join(filter(None, cells)):
+                cursor = 0
+                for cell, label in zip(cells, table_labels.get(table_id, ())):
+                    if cell:
+                        cell_labels.append((cursor, cursor + len(cell), label))
+                        cursor += len(cell) + 1
         if table:
             line = table[0]
         heading = YEAR_HEADER.fullmatch(line)
         if heading:
             year_hint = int(heading[1])
         heading_context = () if form else parser.block_headings[index]
+        headings = parser.option_headings[index] if form and index < len(parser.option_headings) else heading_context
         scope = next(
             (value for value in reversed(heading_context) if ADMISSIONS_SECTION.search(value) or EVENT.search(value)),
             "",
@@ -571,6 +631,14 @@ def collect_page(parser, source, url, today):
             and not EVENT_DATE_CUE.search(line)
         ):
             continue
+        nearby_label = ""
+        if not form and index and parser.block_headings[index - 1] == heading_context:
+            previous_line = lines[index - 1]
+            if YEAR_HEADER.fullmatch(previous_line) or (
+                len(previous_line) <= 40 and not re.search(r"\d|[。!?]", previous_line)
+                and not (EVENT.search(line) or EVENT_DATE_CUE.search(line))
+            ):
+                nearby_label = previous_line
         for offset, (start, end, event_date) in enumerate(spans):
             prefix = line[:start]
             latest_event = max((cue.start() for cue in EVENT_DATE_CUE.finditer(prefix)), default=-1)
@@ -629,6 +697,7 @@ def collect_page(parser, source, url, today):
                     if len(following) <= 250 and APPLICATION.search(following):
                         neighbors.append(following)
             venue = re.search(r"会場\s*[:：]\s*([^、。|]{2,42})", line)
+            label = next((label for a, b, label in cell_labels if a <= start < end <= b), nearby_label)
             candidate = {
                 "date": event_date.isoformat(),
                 "time": None,
@@ -645,6 +714,8 @@ def collect_page(parser, source, url, today):
                 **({"source_title": row_title} if row_title else {}),
                 **({"details": event_detail} if any(event_detail.values()) else {}),
                 "url": url,
+                "headings": headings,
+                "schedule_proof": [(line, headings, label, page_title, start, end, end + len(local), offset == 0)],
             }
             if times:
                 raw_candidates.extend({**candidate, "time": start, "start": start, "time_evidence": evidence}
@@ -688,6 +759,8 @@ def embedded_form_candidates(parser, source, url, today):
             "form": True,
             "evidence": option[:260],
             "context": headings[-1][:100],
+            "headings": headings,
+            "schedule_proof": [(option, headings, "", "", 0, end, len(option), True)],
             "deadline_options": deadline_options(deadlines_by_section.get(headings, ()), day, today, url),
             "url": url,
         }

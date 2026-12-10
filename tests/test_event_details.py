@@ -1,8 +1,8 @@
 from datetime import date
 from unittest import TestCase
 
-from collector.__main__ import add_display_details
-from collector.event_details import event_metadata, metadata
+from collector.__main__ import add_display_details, public_events
+from collector.event_details import event_metadata, fields_for, metadata, supported_tags
 from collector.sources import PublicHTML, collect_page
 
 DAY = date(2026, 12, 5)
@@ -10,6 +10,34 @@ URL = "https://school.example/events"
 
 
 class EventDetailsTests(TestCase):
+    def test_new_keywords_classify_actual_programs(self):
+        for text, field in {
+            "シェフと和食を作ろう": "food",
+            "ラーメン作り": "food",
+            "鍼灸と柔道整復の体験": "medical",
+            "放射線技師の仕事": "medical",
+            "犬のトリミング": "nature",
+            "ｅスポーツ体験": "it",
+            "３ＤＣＧを制作": "design",
+            "声優のアフレコ体験": "music",
+        }.items():
+            with self.subTest(text=text):
+                self.assertEqual(fields_for(text), [field])
+
+    def test_generic_event_administration_does_not_imply_a_field(self):
+        for text in (
+            "学校情報と日程", "AIを活用した選抜方法の説明", "コース別説明会", "ACGとCGIの説明",
+            "写真トリミングの体験", "ラーメン構造の体験",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(fields_for(text), [])
+
+    def test_search_fields_do_not_expand_automatic_approval(self):
+        event = {"id": "example", "date": DAY.isoformat(), "status": "scheduled", "official_url": URL,
+                 "fields": ["food"], "activities": [{"text": "ラーメン作りを体験する", "url": URL}]}
+        self.assertEqual(fields_for(event["activities"][0]["text"]), ["food"])
+        self.assertEqual(supported_tags([event], DAY), {})
+
     def test_merges_public_program_and_eligibility_for_the_correct_day(self):
         p = PublicHTML()
         p.feed("""<h1>オープンキャンパス</h1>
@@ -27,6 +55,26 @@ class EventDetailsTests(TestCase):
         self.assertIn("ゲーム", choices[0]["activities"][0]["text"])
         self.assertIn("事前予約した高校生", choices[0]["benefits"][0]["text"])
         self.assertNotIn("benefits", choices[-1])
+
+    def test_long_rule_and_ocr_text_is_omitted_with_its_full_conditions(self):
+        activity = "プログラミングの体験授業で" + "説明と実習を行います。" * 4
+        benefit = "参加者全員に図書カードを進呈"
+        condition = "対象：事前予約して当日指定の受付窓口を訪れた高校生の方"
+        short = {"text": "ロボット制作", "url": URL}
+        lines = [(activity, True), (benefit, False), (condition, False), (short["text"], True)]
+        self.assertEqual(metadata(lines, URL), {"activities": [short], "benefits": []})
+        flyer = {**short, "image_url": URL + "/flyer.jpg"}
+        details = {"ocr_activities": [{**flyer, "text": activity}, flyer]}
+        self.assertEqual(event_metadata([{"details": details}], "")["ocr_activities"], [flyer])
+        saved = {"title": "学校説明会", "official_url": URL, "application_windows": [],
+                 "fields": ["it"], "activities": [{"text": activity, "url": URL}],
+                 "ocr_activities": details["ocr_activities"],
+                 "benefits": [{"kind": "gift", "text": benefit + " " + condition, "url": URL}]}
+        published, = public_events([saved])
+        self.assertEqual(published["ocr_activities"], [flyer])
+        self.assertNotIn("activities", published)
+        self.assertNotIn("benefits", published)
+        self.assertNotIn("fields", published)
 
     def test_bare_invitation_or_link_does_not_become_a_benefit_or_program(self):
         details = metadata([

@@ -11,6 +11,11 @@ function communityFields(event) {
   return communityAvailable ? approvedEventTags.get(event.id) || [] : event.fields || [];
 }
 
+function matchesEventField(event, school, field) {
+  return Boolean(event.fields?.includes(field) || approvedEventTags.get(event.id)?.includes(field) ||
+    (!event.fields?.length && school?.fields?.includes(field)));
+}
+
 function connectCommunity() {
   if (!communityConnection) {
     const sdk = 'https://www.gstatic.com/firebasejs/12.11.0/';

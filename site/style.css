@@ -214,8 +214,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 .quiet { font-size: .875rem; }
 
 .site-footer { border-top: 1px solid var(--border); }
-.footer-inner { display: flex; justify-content: space-between; gap: 12px; padding: 20px 0 24px; color: var(--muted); font-size: .8125rem; }
-.footer-inner span:first-child { color: var(--ink); font-weight: 700; }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 20px 0 24px; color: var(--muted); font-size: .8125rem; }
+.footer-about { max-width: 38rem; }
+.footer-about strong { color: var(--ink); }
+.footer-about p { margin: .25rem 0 0; }
 
 dialog {
   position: fixed;

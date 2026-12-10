@@ -155,7 +155,8 @@ function distinctActivities(event) {
   if (decision) {
     const school = loadedSchoolCatalog?.byCode.get(event.school_code);
     const url = evidenceUrl(decision.sourceUrl, event, school) || event.official_url;
-    return decision.activity === 'present' && decision.excerpt ? [{ text: decision.excerpt, url }] : [];
+    const text = decision.excerpt?.trim();
+    return decision.activity === 'present' && text && [...text].length <= 40 ? [{ text, url }] : [];
   }
   const seen = new Set();
   return (event.activities || []).filter(({ text }) => {
@@ -254,7 +255,7 @@ function scheduleEventRow(event, now, isExplore = false) {
         element('h3', { class: 'evidence-heading' }, ['参加特典・対象条件']),
         evidenceItems(event.benefits, 'event-evidence'),
       ] : []),
-      ...activityRecheckControl(event, school),
+      ...activityRecheckNotice(event),
       ...(communityAvailable ? [publicVisitExcerpts(event)] : []),
     ]),
     element('div', { class: 'schedule-actions' }, [
@@ -313,11 +314,12 @@ function renderSchoolCatalog() {
   catalogElements.period.closest('label').hidden = !showingEvents;
   const schoolsForField = field && !showingEvents
     ? new Set(loadedSchoolCatalog.events.filter((event) =>
-      event.date >= today && communityFields(event).includes(field)).map((event) => event.school_code))
+      event.date >= today && matchesEventField(event, loadedSchoolCatalog.byCode.get(event.school_code), field))
+      .map((event) => event.school_code))
     : null;
   const rows = showingEvents
     ? eventsForPeriod(catalogElements.period.value, today).filter((event) =>
-      (!field || communityFields(event).includes(field)) &&
+      (!field || matchesEventField(event, loadedSchoolCatalog.byCode.get(event.school_code), field)) &&
       matches(loadedSchoolCatalog.byCode.get(event.school_code),
         [event.title, ...[...distinctActivities(event), ...flyerActivities(event)].map((item) => item.text)].join(' ')))
     : loadedSchoolCatalog.schools.filter((school) =>
@@ -364,7 +366,7 @@ function renderExploreEvents() {
     return (past || event.status !== 'cancelled') &&
       (!region.value || school?.prefecture_code === region.value) &&
       (!kind.value || school?.kind === kind.value) &&
-      (!field.value || communityFields(event).includes(field.value)) &&
+      (!field.value || matchesEventField(event, school, field.value)) &&
       (!benefit.value || event.benefits?.some((item) => benefit.value === 'any' || item.kind === benefit.value)) &&
       (!content.value || (content.value === 'present' && ['present', 'extracted'].includes(activityState(event))) ||
         (content.value === 'flyer' && flyerActivities(event).length > 0) ||

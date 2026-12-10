@@ -458,13 +458,22 @@ function officialLink(value) {
   return null;
 }
 
-function requestIssue(request) {
+function newRepositoryIssue() {
   const repository = window.schoolSiteConfig?.repository;
-  if (!repository) {
+  return repository ? new URL('https://github.com/' + repository + '/issues/new') : null;
+}
+
+const publicationContact = newRepositoryIssue();
+if (publicationContact) {
+  document.querySelector('#publication-contact').href = publicationContact.href;
+}
+
+function requestIssue(request) {
+  const issue = newRepositoryIssue();
+  if (!issue) {
     notify('申請先を読み込めませんでした。ページを更新してください。');
     return;
   }
-  const issue = new URL('https://github.com/' + repository + '/issues/new');
   issue.searchParams.set('title', '掲載リクエスト ' + request.school);
   issue.searchParams.set('body', [
     '### 学校名', request.school, '', '### 都道府県', request.prefecture || '未記入', '',

@@ -41,16 +41,8 @@ on:
         description: Recheck only failed schools in the selected group
         default: false
         type: boolean
-      vpn_probe:
-        description: Test one authenticated Sarashina request through the VPN
-        default: false
-        type: boolean
-      sarashina_recheck:
-        description: Identifier for a fresh nationwide Sarashina recheck; reuse it to resume
-        default: ''
-        type: string
       only_roster:
-        description: Update the directory and feeds without requesting Sarashina
+        description: Update the directory and feeds without collecting school events
         default: false
         type: boolean
       school:
@@ -80,7 +72,7 @@ jobs:
       - name: Run collector tests
         run: python3 -m unittest discover -s tests -q
       - name: Install Japanese OCR
-        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.only_roster && !inputs.vpn_probe) }}
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.only_roster) }}
         continue-on-error: ${{ inputs.school == '' }}
         run: |
           sudo apt-get -q update
@@ -103,32 +95,9 @@ jobs:
             git -C "$CATALOG_DIR" switch --orphan "$CATALOG_BRANCH"
           fi
 
-      - name: Connect the Sarashina-only VPN
-        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.school == '' && (!inputs.only_roster || inputs.vpn_probe)) }}
-        env:
-          VPN_GATE_PROFILE: ${{ secrets.VPN_GATE_PROFILE }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! command -v openvpn >/dev/null; then
-            sudo apt-get -q update
-            sudo apt-get install -qy openvpn
-          fi
-          echo 'Sarashina and its VPN relay are no longer used.'
-        continue-on-error: true
-
-      - name: Verify authenticated Sarashina VPN
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.school == '' && (inputs.vpn_probe || inputs.sarashina_recheck != '') }}
-        env:
-          SARASHINA_API_KEY: ${{ '' }}
-        run: python3 -m scripts.probe_sarashina
-        continue-on-error: ${{ inputs.sarashina_recheck == '' }}
-
       - name: Update catalog and publish Pages and generate feeds
-        id: run-catalog
         shell: bash
         env:
-          SARASHINA_API_KEY: ${{ '' }}
           EVENT_NAME: ${{ github.event_name }}
           EVENT_CRON: ${{ github.event.schedule }}
           INPUT_ALL_SHARDS: ${{ inputs.all_shards }}
@@ -136,29 +105,16 @@ jobs:
           INPUT_REFRESH: ${{ inputs.refresh_roster }}
           INPUT_ONLY_ROSTER: ${{ inputs.only_roster }}
           INPUT_RETRY_FAILED: ${{ inputs.retry_failed }}
-          INPUT_SARASHINA_RECHECK: ${{ inputs.sarashina_recheck }}
           INPUT_SCHOOL: ${{ inputs.school }}
-          INPUT_VPN_PROBE: ${{ inputs.vpn_probe }}
         run: |
           set -euo pipefail
           arguments=(--data-dir "$CATALOG_DIR")
           if [[ -n "$INPUT_SCHOOL" ]]; then
-            if [[ ! "$INPUT_SCHOOL" =~ ^[A-Z][0-9]{12}$ || "$INPUT_ALL_SHARDS" == true || "$INPUT_ONLY_ROSTER" == true || -n "$INPUT_SARASHINA_RECHECK" || "$INPUT_RETRY_FAILED" == true || "$INPUT_VPN_PROBE" == true ]]; then
+            if [[ ! "$INPUT_SCHOOL" =~ ^[A-Z][0-9]{12}$ || "$INPUT_ALL_SHARDS" == true || "$INPUT_ONLY_ROSTER" == true || "$INPUT_RETRY_FAILED" == true ]]; then
               echo '::error::School collection requires one registered school code and no other collection mode.'
               exit 1
             fi
             arguments+=(--school "$INPUT_SCHOOL")
-          fi
-          if [[ -n "$INPUT_SARASHINA_RECHECK" ]]; then
-            if [[ "$INPUT_ALL_SHARDS" != true || "$INPUT_ONLY_ROSTER" == true || "$INPUT_RETRY_FAILED" == true ]]; then
-              echo '::error::The nationwide Sarashina recheck requires all_shards and normal collection.'
-              exit 1
-            fi
-            if [[ -z "$SARASHINA_API_KEY" || -z "${SARASHINA_VPN_INTERFACE:-}" ]]; then
-              echo '::error::An authenticated Sarashina connection is required for this recheck.'
-              exit 1
-            fi
-            arguments+=(--sarashina-recheck "$INPUT_SARASHINA_RECHECK")
           fi
           refresh=()
           if [[ "$INPUT_REFRESH" == true ]]; then refresh+=(--refresh-roster); fi
@@ -169,32 +125,16 @@ jobs:
           fi
           if [[ "$EVENT_NAME" == push || "$INPUT_ONLY_ROSTER" == true ]]; then
             arguments+=(--roster-only)
-          elif [[ -n "$INPUT_SCHOOL" ]]; then
-            arguments+=(--source-only)
-          elif [[ -z "$SARASHINA_API_KEY" || -z "${SARASHINA_VPN_INTERFACE:-}" ]]; then
-            echo '::warning::Sarashina VPN or API key is unavailable. Collecting clear dates from the registered official sources.'
-            arguments+=(--source-only)
           fi
           if [[ "$INPUT_RETRY_FAILED" == true ]]; then arguments+=(--retry-failed); fi
           if [[ "$EVENT_NAME" == workflow_dispatch && "$INPUT_ALL_SHARDS" == true && "$INPUT_ONLY_ROSTER" != true ]]; then
             for group in {0..11}; do
-              result=0
-              python3 -m collector "${arguments[@]}" "${refresh[@]}" --shard "$group" --budget-seconds 500 || result=$?
-              if [[ "$result" == 75 ]]; then
-                echo "blocked=true" >> "$GITHUB_OUTPUT"
-                break
-              elif [[ "$result" != 0 ]]; then
-                exit "$result"
-              fi
+              python3 -m collector "${arguments[@]}" "${refresh[@]}" --shard "$group" --budget-seconds 500
               refresh=()
             done
           else
             python3 -m collector "${arguments[@]}" "${refresh[@]}" --shard "$shard" --budget-seconds 6450
           fi
-
-      - name: Disconnect the Sarashina VPN
-        if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (!inputs.only_roster || inputs.vpn_probe))) }}
-        run: bash scripts/sarashina_vpn.sh stop
 
       - name: Publish updated catalog data
         shell: bash
@@ -208,10 +148,6 @@ jobs:
           if git -C "$CATALOG_DIR" diff --cached --quiet; then exit 0; fi
           git -C "$CATALOG_DIR" commit -m 'Update school event catalog'
           git -C "$CATALOG_DIR" push origin "HEAD:refs/heads/$CATALOG_BRANCH"
-
-      - name: Flag a stopped Sarashina recheck
-        if: steps.run-catalog.outputs.blocked == 'true'
-        run: echo '::warning::Sarashina stopped accepting requests. Completed schools were saved for a continuation.'
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6

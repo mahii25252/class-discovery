@@ -2,60 +2,91 @@
 
 import argparse
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta
+from contextlib import contextmanager
+from datetime import datetime, timedelta
 import fcntl
-import hashlib
 import json
 import os
 import re
+import signal
 from pathlib import Path
 import sys
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from zoneinfo import ZoneInfo
 
-from .community_review import MAX_PER_RUN, assess_activity_rechecks, assess_pending
 from .discovery import anchored_school_site, clean_url, school_branch, unscoped_group_site
-from .event_details import event_metadata, supported_tags
+from .event_details import FIELD_TERMS, event_metadata, fields_for, short_public_text, supported_tags
+from .event_records import (
+    JAPAN, application_windows, detail_urls, event_records, published_status, short_hash, timestamp,
+    unique_source_title,
+)
 from .programs import attach_linked_programs
 from .registry import load_sources, read_json, refresh_roster, write_json
+from .reviewed import (
+    DEFAULT_REVIEWED_FILE, collect_reviewed, load_reviewed, publish_reviewed, reviewed_state, start_time,
+)
+from .schedule import review_schedule
+from .schedule_html import bind_schedule_evidence, structured_candidates
 from .sources import EVENT, UNRELATED, collect_page, read_html
-from .transport import Sarashina, SourceError
+from .transport import PUBLIC_POLICIES, RobotsDenied, SourceError
+from .verified import (
+    SchoolRequests, fetch_candidates, rule_records, verified_priority, verified_publication, verified_recheck_sources,
+)
 
-JAPAN = ZoneInfo("Asia/Tokyo")
 SHARDS = 12
+MAX_BUDGET_SECONDS = 6_450
+QUIET_RECHECK_DAYS = 7
 EXTRACTOR_REVISION = 3
-FRESH_FOR_HOURS = 36
+NON_IDENTITY_FIELDS = {"details", "headings", "schedule_proof", "schedule_campus", "schedule_online",
+                       "schedule_reject", "schedule_junior_audience", "schedule_school_level",
+                       "schedule_partner_location"}
 ARCHIVE_DAYS = 365
-DEFAULT_TITLE = {"high_school": "オープンスクール", "secondary_school": "オープンスクール"}
 EVENT_DATE_LABEL = re.compile(r"開催(?:日|日時)|実施(?:日|日時)")
 DEFAULT_EVENT_CONTEXT = "公式のオープンキャンパス・学校見学案内"
-RECHECK_BLOCKERS = {
-    "sarashina_http_401", "sarashina_http_403", "sarashina_http_429", "sarashina_vpn_unreachable",
-}
 DEFAULT_SOURCE_FILE = Path(__file__).parents[1] / "school-sources.json"
+DEFAULT_SCHOOL_FIELDS = DEFAULT_SOURCE_FILE.with_name("school-fields.json")
 
 
 def japanese_now():
     return datetime.now(JAPAN)
 
 
-def timestamp(now):
-    return now.isoformat(timespec="seconds")
+class CollectionBudgetExceeded(Exception):
+    pass
 
 
-def short_hash(value):
-    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+@contextmanager
+def before_cutoff(cutoff):
+    def stop_collection(*_):
+        raise CollectionBudgetExceeded
+
+    remaining = cutoff - time.monotonic()
+    if remaining <= 0:
+        raise CollectionBudgetExceeded
+    handler = signal.signal(signal.SIGALRM, stop_collection)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, remaining)
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, handler)
 
 
 def shard_for(code):
     return int(short_hash(code)[:8], 16) % SHARDS
 
 
+class GatheredSchedule(defaultdict):
+    def __init__(self):
+        super().__init__(list)
+        self.structured = []
+
+
 def gather(sources, today, homepage=None):
     all_candidates = []
     pages = []
+    denied = None
     for source in sources:
         try:
             calendar = source["kind"] == "calendar"
@@ -69,49 +100,41 @@ def gather(sources, today, homepage=None):
                 if unscoped_group_site(final) or (school_branch(scope) and not anchored_school_site(scope, final)):
                     raise SourceError("school_branch_mismatch")
                 pages.append((final, page))
-            all_candidates.extend(collect_page(page, source, source["url"], today))
-        except (URLError, TimeoutError, SourceError):
+            rows = collect_page(page, source, source["url"], today)
+            all_candidates.extend(bind_schedule_evidence(rows, page) if calendar else rows)
+        except RobotsDenied as error:
+            denied = error
+        except SourceError as error:
+            if not source.get("optional") and not (calendar and str(error) == "no_readable_events"):
+                raise
+        except (URLError, TimeoutError):
             if not source.get("optional"):
                 raise
-    if not all_candidates:
-        raise SourceError("no_readable_events")
-    attach_linked_programs(pages, all_candidates, today, homepage, enable_ocr=True)
-    by_day = defaultdict(list)
-    candidates_by_hash = {
-        short_hash({key: value for key, value in item.items() if key != "details"}): item
-        for item in all_candidates
-    }
+    by_day = GatheredSchedule()
+    for url, page in pages:
+        by_day.structured.extend(bind_schedule_evidence(
+            structured_candidates(page, url, today), page))
+    if not all_candidates and not by_day.structured:
+        raise denied or SourceError("no_readable_events")
+    listed_days = {row["date"] for row in all_candidates if not row["form"]}
+
+    def read_linked_schedule(page, _source, url):
+        rows = [row for row in structured_candidates(page, url, today)
+                if row["start"] and row["date"] in listed_days]
+        by_day.structured.extend(bind_schedule_evidence(rows, page))
+
+    attach_linked_programs(pages, all_candidates, today, homepage, enable_ocr=True, on_page=read_linked_schedule)
+    candidates_by_hash = {}
+    for item in all_candidates:
+        signature = short_hash({k: v for k, v in item.items() if k not in NON_IDENTITY_FIELDS})
+        if previous := candidates_by_hash.get(signature):
+            item["schedule_proof"] = previous["schedule_proof"] + item["schedule_proof"]
+        candidates_by_hash[signature] = item
     for signature, item in sorted(candidates_by_hash.items()):
         by_day[item["date"]].append({**item, "id": signature[:20]})
     if len(candidates_by_hash) > 350:
         raise SourceError("candidate_limit_exceeded")
     return by_day
-
-
-def model_selection(school, candidates, model):
-    decisions = {}
-    lookup = {item["id"]: item for item in candidates}
-    for offset in range(0, len(candidates), 30):
-        chunk = candidates[offset:offset + 30]
-        allowed = {item["id"] for item in chunk}
-        output = model.extract(school, chunk)
-        if not isinstance(output, list):
-            raise SourceError("invalid_model_events")
-        for item in output:
-            if not isinstance(item, dict) or item.get("id") not in allowed or item["id"] in decisions:
-                raise SourceError("invalid_model_candidate")
-            original = lookup[item["id"]]
-            title = item.get("title")
-            indexes = item.get("deadline_indexes")
-            if not isinstance(title, str) or not isinstance(indexes, list):
-                raise SourceError("invalid_model_fields")
-            if any(type(i) is not int or not 0 <= i < len(original["deadline_options"]) for i in indexes):
-                raise SourceError("invalid_model_deadline")
-            decisions[item["id"]] = {
-                "title": title if 0 < len(title) <= 90 and title in original["evidence"] else "",
-                "windows": [original["deadline_options"][i] for i in dict.fromkeys(indexes)],
-            }
-    return decisions
 
 
 def official_text_selection(candidates):
@@ -135,110 +158,8 @@ def official_text_selection(candidates):
     return decisions
 
 
-def session_groups(items):
-    groups = []
-    # Attach date-only records only where the known time and venue give a unique match.
-    for item in sorted(items, key=lambda x: (x["start"] is None, x["venue"] is None)):
-        matches = [
-            group for group in groups
-            if all(not item[k] or not group[0][k] or item[k] == group[0][k] for k in ("start", "venue"))
-        ]
-        if len(matches) == 1:
-            matches[0].append(item)
-        elif not matches:
-            groups.append([item])
-    return groups
-
-
-def session_status(items, require_form):
-    claims = {item["status"] for item in items}
-    if "open" in claims and claims.intersection({"closed", "cancelled"}):
-        return "needs_review"
-    if "cancelled" in claims:
-        return "cancelled"
-    if "closed" in claims:
-        return "closed"
-    if any(item["form"] for item in items):
-        return "open"
-    if require_form:
-        return "needs_review"
-    return "open" if "open" in claims else "scheduled"
-
-
-def application_windows(options):
-    records = []
-    for option in options:
-        record = {key: value for key, value in option.items() if key != "evidence"}
-        if record not in records:
-            records.append(record)
-    for start in [item for item in records if item["condition"] == "opening_only"]:
-        matches = [
-            item for item in records if item["label"] == start["label"] and item["url"] == start["url"]
-            and item.get("deadline") and not item.get("opens_at") and start["opens_at"] <= item["deadline"]
-        ]
-        if len(matches) == 1 and sum(
-            item["condition"] == "opening_only" and item["label"] == start["label"] and item["url"] == start["url"]
-            for item in records
-        ) == 1:
-            matches[0]["opens_at"] = start["opens_at"]
-            records.remove(start)
-    return sorted(records, key=lambda item: (item.get("opens_at", ""), item["deadline"] or ""))
-
-
-def unique_source_title(rows):
-    titles = {row["source_title"] for row in rows if row.get("source_title")}
-    if not titles:
-        titles = {row["details"]["detail_title"] for row in rows if row.get("details", {}).get("detail_title")}
-    return next(iter(titles)) if len(titles) == 1 else ""
-
-
-def event_records(school, by_day, decisions, today, require_form):
-    records = []
-    for day, candidates in sorted(by_day.items()):
-        if day < today.isoformat():
-            continue
-        for items in session_groups(candidates):
-            accepted = [item for item in items if item["id"] in decisions or item["form"]]
-            if not accepted:
-                continue
-            status = session_status(items, require_form)
-            selections = [decisions[item["id"]] for item in accepted if item["id"] in decisions]
-            windows = application_windows(window for choice in selections for window in choice["windows"])
-            venue = next((item["venue"] for item in items if item["venue"]), None)
-            start = items[0]["start"]
-            title = unique_source_title(accepted) or next((choice["title"] for choice in selections if choice["title"]), "")
-            links = [item["url"] for item in items if not item["form"]]
-            forms = [item["url"] for item in items if item["form"]]
-            verified_urls = {item["url"] for item in accepted}
-            corroborating = [
-                item for item in items if item not in accepted and item.get("reception_time")
-                and item["url"] in verified_urls
-            ]
-            matching_sources = [*accepted, *corroborating]
-            time_fields = {}
-            for field in ("reception_time", "form_time"):
-                values = {item[field] for item in matching_sources if item.get(field)}
-                if len(values) == 1:
-                    time_fields[field] = values.pop()
-            confirmed_times = {item["time"] for item in accepted if item["time"]}
-            ranges = {time for time in confirmed_times if "〜" in time}
-            event_time = next(iter(ranges)) if len(ranges) == 1 else start if confirmed_times else None
-            records.append({
-                "id": short_hash([school["code"], day, start, venue])[:20],
-                "school_code": school["code"],
-                "date": day,
-                "time": event_time,
-                **time_fields,
-                "venue": venue,
-                "title": title or DEFAULT_TITLE.get(school["kind"], "オープンキャンパス"),
-                **event_metadata(matching_sources, title),
-                "status": status,
-                "official_url": (links or forms)[0],
-                "registration_url": forms[0] if forms else None,
-                "source_urls": list(dict.fromkeys([*links, *forms, *detail_urls(matching_sources)])),
-                "application_windows": windows,
-            })
-    return records
+def rejection_key(item):
+    return short_hash([item.get(key) for key in ("url", "date", "start", "venue", "form", "evidence", "headings")])
 
 
 def add_display_details(events, candidates, fetched_urls=None):
@@ -276,10 +197,6 @@ def add_display_details(events, candidates, fetched_urls=None):
     return enriched
 
 
-def detail_urls(rows):
-    return [row["details"]["detail_url"] for row in rows if row.get("details", {}).get("detail_url")]
-
-
 def error_code(error):
     if isinstance(error, HTTPError):
         return f"http_{error.code}"
@@ -292,81 +209,124 @@ def error_code(error):
     return "invalid_response"
 
 
-def collect_school(school, sources, previous, model, today, now, homepage=None, force_model=False):
+def add_rule_records(existing, extra):
+    combined = list(existing)
+    for event in extra:
+        related = [item for item in existing if item["date"] == event["date"]
+                   and set(item["source_urls"]).intersection(event["source_urls"])
+                   and (not item["venue"] or not event["venue"] or item["venue"] == event["venue"])]
+        start = (event["time"] or "").split("〜")[0]
+        matched = next((item for item in related if
+                        (item["time"] or item.get("form_time") or "").split("〜")[0] == start), None)
+        blank = next((item for item in related if not item["time"] and not item.get("form_time")), None)
+        if matched:
+            continue
+        if blank and start and blank in combined:
+            combined.remove(blank)
+            combined.append({**blank, "time": event["time"], "venue": event["venue"] or blank["venue"]})
+        elif start or not related:
+            combined.append(event)
+    return combined
+
+
+def review_school_schedule(school, events, candidates, today, *, allow_new=True, blocked=(), strict=False):
+    structured = getattr(candidates, "structured", ())
+    address = school.get("address", "")
+    reviewed = review_schedule(events, candidates, school["kind"], address)
+    if allow_new and structured:
+        allowed = [row for row in structured if rejection_key(row) not in blocked and not any(
+            rejection_key(other) in blocked and row["url"] == other["url"]
+            and (not row["start"] or not other["start"] or row["start"] == other["start"])
+            for other in candidates.get(row["date"], ())
+        )]
+        approved, decisions, _ = rule_records(school, allowed)
+        extra = event_records(school, approved, decisions, today, False)
+        split = {(day, row["url"]) for day, rows in approved.items() for row in rows if row.get("schedule_split")}
+        if split:
+            recorded = {(event["date"], event["official_url"], event["time"]) for event in extra}
+            reviewed["events"] = [event for event in reviewed["events"] if (
+                (event["date"], event.get("official_url")) not in split
+                or (event["date"], event.get("official_url"), event["time"]) in recorded
+            )]
+        for event in extra:
+            if event["status"] == "open":
+                event["status"] = "needs_review"
+        reviewed["events"] = add_rule_records(reviewed["events"], extra)
+    if strict:
+        rows = [row for day in candidates.values() for row in day]
+        approved, _, _ = rule_records(school, [row for row in (*rows, *structured)
+                                                 if rejection_key(row) not in blocked])
+        reviewed["events"] = [
+            event for event in reviewed["events"] if event["date"] < today.isoformat() or any(
+                row["url"] in event["source_urls"]
+                and (row["start"] or "") == start_time(event)
+                and (not row["venue"] or not event["venue"] or row["venue"] == event["venue"])
+                for row in approved[event["date"]]
+            )
+        ]
+    return reviewed
+
+
+def collect_school(school, sources, previous, today, now, homepage=None, *, strict=False):
     checked_at = timestamp(now)
-    model_checked = False
-    retained_recheck = {key: previous[key] for key in ("sarashina_recheck",) if key in previous}
+    candidates = {}
+    # Keep the exclusions and sessions accepted by earlier reviews in saved state.
+    memory = {key: previous[key] for key in ("model_rejections", "pending_model_rejections") if key in previous}
+    rejected = set(memory.get("model_rejections", ()))
+    pending = set(memory.get("pending_model_rejections", ()))
+    blocked_review = rejected | pending
+    saved = previous.get("events", [])
+    published = {event["id"] for event in saved if event.get("date", "") >= today.isoformat()}
+    keep_reviewed = previous.get("extraction_method") == "sarashina" and bool(published)
+    strict = strict and not keep_reviewed
     try:
         candidates = gather(sources, today, homepage)
         fingerprint_candidates = {
-            day: [{**{key: value for key, value in item.items() if key != "details"},
+            day: [{**{key: value for key, value in item.items() if key not in NON_IDENTITY_FIELDS},
                    **({"linked_source": url} if (url := item.get("details", {}).get("detail_url")) else {})}
                   for item in items] for day, items in candidates.items()
         }
         signature = short_hash([EXTRACTOR_REVISION, fingerprint_candidates])
-        if not force_model and previous.get("fingerprint") == signature and (
-            model is None or previous.get("extraction_method") != "official_text"
-        ):
-            events = add_display_details(previous.get("events", []), candidates)
+        if previous.get("fingerprint") == signature:
+            events = saved if keep_reviewed else add_display_details(saved, candidates)
             return {**previous, "checked_at": checked_at, "attempted_at": checked_at,
-                    "error": None, "events": events}, "unchanged"
+                    "error": None, **review_school_schedule(school, events, candidates, today,
+                                                           blocked=blocked_review, strict=strict)}, "unchanged"
+
         relevant = [item for day, items in candidates.items() if day >= today.isoformat() for item in items]
-        method = "sarashina" if model is not None and relevant else "official_text"
-        model_error = None
-        try:
-            decisions = model_selection(school, relevant, model) if method == "sarashina" else {}
-            model_checked = method == "sarashina"
-        except SourceError as error:
-            if str(error) not in {"sarashina_http_403", "sarashina_vpn_unreachable"}:
-                raise
-            method = "official_text"
-            model_error = str(error)
-        if method == "official_text":
-            decisions = official_text_selection(relevant)
+        decisions = official_text_selection(relevant)
         require_form = any(source["kind"] == "form" for source in sources)
         records = event_records(school, candidates, decisions, today, require_form)
-        ambiguous = bool(relevant and not records)
-        if ambiguous:
-            raise SourceError(model_error or "review_no_accepted_events")
-        if method == "official_text":
-            for record in records:
-                if not record["registration_url"] and record["status"] == "open":
-                    record["status"] = "needs_review"
+        if not records and relevant and not getattr(candidates, "structured", ()):
+            raise SourceError("review_no_accepted_events")
+        if blocked_review:
+            keys = {item["id"]: rejection_key(item) for item in relevant}
+            blocked = {item_id for item_id, key in keys.items() if key in rejected}
+            provisional = {item_id for item_id, key in keys.items() if key in pending}
+            records = event_records(school, candidates, decisions, today, require_form,
+                                    blocked, provisional, published)
+            if provisional and published and not records:
+                raise SourceError("review_no_accepted_events")
+        for record in records:
+            if not record["registration_url"] and record["status"] == "open":
+                record["status"] = "needs_review"
+        if keep_reviewed:
+            events = add_rule_records(saved, records)
+            return {**previous, "attempted_at": checked_at, "error": None,
+                    **review_school_schedule(school, events, candidates, today, blocked=blocked_review)}, "updated"
         return {
             "fingerprint": signature,
             "checked_at": checked_at,
             "attempted_at": checked_at,
             "error": None,
-            "extraction_method": method,
-            **retained_recheck,
-            **({"model_checked_now": model_checked} if force_model else {}),
-            "model_error": model_error,
-            "events": records,
+            "extraction_method": "official_text",
+            **memory,
+            **review_school_schedule(school, records, candidates, today, blocked=blocked_review, strict=strict),
         }, "updated"
     except (URLError, TimeoutError, ValueError, TypeError, KeyError, IndexError) as error:
         return {**previous, "attempted_at": checked_at, "error": error_code(error),
-                **({"model_checked_now": model_checked} if force_model else {})}, "failed"
-
-
-def published_status(event, record, now):
-    age = now - datetime.fromisoformat(record["checked_at"])
-    stale = age > timedelta(hours=FRESH_FOR_HOURS) or bool(record.get("error"))
-    status = event["status"]
-    windows = event["application_windows"]
-    if status == "open" and stale:
-        status = "needs_review"
-    opening = now.strftime("%Y-%m-%d %H:%M")
-    if status == "open" and windows and all(
-        item.get("opens_at") and item["opens_at"] > opening for item in windows
-    ):
-        status = "scheduled"
-    if status in {"open", "scheduled"} and windows and all(item["deadline"] for item in windows):
-        deadlines = [item["deadline"].split() for item in windows]
-        due_day, due_time = max((entry[0], entry[1] if len(entry) > 1 else "24:00") for entry in deadlines)
-        current_day = now.date().isoformat()
-        if due_day < current_day or (due_day == current_day and due_time and due_time <= now.strftime("%H:%M")):
-            status = "closed"
-    return {**event, "status": status, "stale": stale, "checked_at": record["checked_at"]}
+                **(review_school_schedule(school, saved, candidates, today, allow_new=False,
+                                          blocked=blocked_review if strict else (), strict=strict) if candidates else {})}, "failed"
 
 
 def archived_events(previous, current, today):
@@ -382,17 +342,85 @@ def archived_events(previous, current, today):
     return sorted(by_id.values(), key=lambda e: e["date"], reverse=True)
 
 
-def publish(root, roster, source_map, states, now, homepages, review_model=None):
+def public_events(records):
+    for record in records:
+        official = record.get("official_url")
+        sources = [official, *record.get("source_urls", ())]
+        if not official or any(PUBLIC_POLICIES.excludes(url) for url in sources if url):
+            continue
+        event = dict(record)
+        for key in ("activities", "benefits", "ocr_activities"):
+            entries = []
+            for item in event.pop(key, ()):
+                text = short_public_text(item["text"])
+                if text and item.get("url") and not any(
+                    PUBLIC_POLICIES.excludes(item[field]) for field in ("url", "image_url") if item.get(field)
+                ):
+                    entries.append({**item, "text": text})
+            if entries:
+                event[key] = entries
+        if event.get("registration_url") and PUBLIC_POLICIES.excludes(event["registration_url"]):
+            event["registration_url"] = None
+        if event.get("detail_url") and PUBLIC_POLICIES.excludes(event["detail_url"]):
+            event.pop("detail_url")
+        event["application_windows"] = [item for item in event["application_windows"]
+                                        if not item.get("url") or not PUBLIC_POLICIES.excludes(item["url"])]
+        event.pop("fields", None)
+        fields = fields_for(" ".join([event["title"], *(item["text"] for item in event.get("activities", ()))]))
+        if fields:
+            event["fields"] = fields
+        yield event
+
+
+def publish(root, roster, source_map, states, now, homepages, *,
+            verified_sources=None, observations=None, reviewed=None, school_fields=None):
     research = read_json(root / "school-research.json", {})
+    verified_sources = verified_sources or {}
+    observations = observations or {}
     current_day = now.date().isoformat()
+    reviewed = reviewed or {}
+    school_fields = school_fields or {}
+    previous = read_json(root / "events.json", {})
+    previous_by_school = defaultdict(list)
+    for event in previous.get("events", []) + previous.get("past_events", []):
+        if event["school_code"] in reviewed:
+            previous_by_school[event["school_code"]].append(event)
+    lost_ids = 0
     schools = []
     events = []
     homepage_count = 0
     found_past = []
     for school in roster["schools"]:
         code = school["code"]
-        registered = source_map.get(code)
-        record = states.get(code, {}) if registered else {}
+        registered = source_map.get(code) or verified_sources.get(code)
+        state = states.get(code, {})
+        discovered = code in verified_sources and code not in source_map
+        if discovered:
+            record = state.get("verified_collection", {})
+            if code in observations:
+                rows, attempted_at, error, observed_on, seconds, requests = observations[code]
+                record = verified_publication(school, record, rows, attempted_at, error, observed_on)
+                state["verified_collection"] = record
+                print(json.dumps({"school_code": code, "method": "verified_rules", "reason": record["error"],
+                                  "seconds": seconds, "requests": requests, "gate": record["gate"]}), flush=True)
+        else:
+            record = state if registered else {}
+        snapshot = reviewed.get(code)
+        if snapshot:
+            saved = reviewed_state(state, snapshot)
+            reviewed_events, ids = publish_reviewed(code, snapshot, saved, previous_by_school[code], now)
+            latest = max((datetime.fromisoformat(row["checked_at"]) for row in reviewed_events),
+                         default=datetime.fromisoformat(snapshot["checked_at"]))
+            record = {"checked_at": timestamp(latest), "attempted_at": saved.get("attempted_at")}
+            state["reviewed_collection"] = {**saved, "ids": ids}
+            registered = list({source["url"]: source for source in [
+                *(registered or []), *({"url": url} for url in snapshot["pages"]),
+            ]}.values())
+            active_ids = {event["id"] for event in reviewed_events if event["date"] >= current_day}
+            lost_ids += sum(event["id"] not in active_ids and event["date"] >= current_day
+                            for event in previous_by_school[code])
+            events.extend(event for event in reviewed_events if event["date"] >= current_day)
+            found_past.extend(event for event in reviewed_events if event["date"] < current_day)
         checked = record.get("checked_at")
         homepage = homepages.get(code)
         homepage_fields = {}
@@ -403,14 +431,17 @@ def publish(root, roster, source_map, states, now, homepages, review_model=None)
                 homepage_fields["homepage_license"] = homepage["license"]
         schools.append({
             **school, **homepage_fields, "sources_registered": bool(registered),
+            **({"fields": school_fields[code]} if code in school_fields else {}),
             **({"research_status": research[code]["result"]} if code in research else {}),
             "last_checked_at": checked, "last_attempted_at": record.get("attempted_at"),
             "collection_status": "review" if record.get("error") else "checked" if checked else "pending" if registered else "source_needed",
             "source_urls": [source["url"] for source in registered or []],
         })
-        if checked:
+        if checked and not snapshot:
             for event in record.get("events", []):
-                published = published_status(event, record, now)
+                missing_at = record.get("missing", {}).get(event["id"]) if discovered else None
+                freshness = {**record, "checked_at": missing_at, "error": "missing_once"} if missing_at else record
+                published = published_status(event, freshness, now)
                 (events if event["date"] >= current_day else found_past).append(published)
     attributions = []
     if any(school.get("homepage_license") == "CC BY-SA 4.0" for school in schools):
@@ -421,24 +452,18 @@ def publish(root, roster, source_map, states, now, homepages, review_model=None)
     write_json(root / "schools.json", {
         "generated_at": timestamp(now), "homepage_attributions": attributions, "schools": schools,
     })
-    previous = read_json(root / "events.json", {})
     past_events = archived_events(
         previous.get("past_events", []), previous.get("events", []) + found_past, now.date(),
     )
-    assessments = previous.get("review_assessments", {})
-    activity_rechecks = previous.get("activity_rechecks", {})
-    activity_recheck_cursor = previous.get("activity_recheck_cursor")
-    if review_model is not None:
-        activity_rechecks, activity_recheck_cursor, activity_count = assess_activity_rechecks(
-            [*events, *past_events], activity_rechecks, review_model, now, homepages, activity_recheck_cursor,
-        )
-        assessments = assess_pending(events, assessments, review_model, now, homepages, limit=MAX_PER_RUN - activity_count)
+    events = list(public_events(events))
+    past_events = list(public_events(past_events))
+    # Preserve historical feed entries while collecting new dates from official pages.
+    history = {key: previous[key] for key in ("review_assessments", "activity_rechecks", "activity_recheck_cursor")
+               if previous.get(key)}
     write_json(root / "events.json", {
         "generated_at": timestamp(now),
         "past_events": past_events,
-        **({"review_assessments": assessments} if assessments else {}),
-        **({"activity_rechecks": activity_rechecks} if activity_rechecks else {}),
-        **({"activity_recheck_cursor": activity_recheck_cursor} if activity_recheck_cursor else {}),
+        **history,
         "supported_tags": {event_id: sorted(fields) for event_id, fields in supported_tags(events, now.date()).items()},
         "events": sorted(events, key=lambda e: (e["date"], e["school_code"], e["time"] or "", e["id"])),
     })
@@ -449,6 +474,8 @@ def publish(root, roster, source_map, states, now, homepages, review_model=None)
         "event_count": len(events), "past_event_count": len(past_events), "coverage": dict(stats),
         "roster_source_as_of": roster["source_as_of"], "roster_source_urls": roster["source_urls"],
     }
+    if reviewed:
+        print(json.dumps({"reviewed_schools": len(reviewed), "unretained_event_ids": lost_ids}), flush=True)
     if research:
         manifest["research"] = dict(Counter(row["result"] for row in research.values()))
     write_json(root / "index.json", manifest)
@@ -456,23 +483,16 @@ def publish(root, roster, source_map, states, now, homepages, review_model=None)
     return manifest
 
 
-def verified_recheck_sources(research, homepages):
-    candidates = {}
-    for code, result in research.items():
-        home = homepages.get(code, {}).get("url")
-        url = result.get("url")
-        if result.get("result") != "verified" or not home or not url:
-            continue
-        official_home = clean_url(home, home)
-        official_candidate = clean_url(home, url)
-        if official_home and official_candidate and anchored_school_site(official_home, official_candidate):
-            candidates[code] = [{"kind": "calendar", "url": official_candidate, "weekday_year": True}]
-    return candidates
-
-
 def execute(args, now):
     root = args.data_dir
     today = now.date()
+    school_fields = read_json(getattr(args, "school_fields", DEFAULT_SCHOOL_FIELDS), {})
+    if not isinstance(school_fields, dict) or any(
+        not isinstance(fields, list) or any(not isinstance(field, str) or field not in FIELD_TERMS for field in fields)
+        for fields in school_fields.values()
+    ):
+        raise ValueError("学校の分野は学校コードをキーに、分野のIDを配列で指定してください")
+    school_fields = {code: list(dict.fromkeys(fields)) for code, fields in school_fields.items() if fields}
     roster_path = root / "registry.json"
     roster = read_json(roster_path, None)
     if args.roster_file or args.refresh_roster or not roster:
@@ -496,8 +516,13 @@ def execute(args, now):
                 parsed.username or parsed.password or parsed.fragment or parsed.port not in (None, 443)
             ):
                 source_map[code] = [source]
-    recheck = args.sarashina_recheck
-    scan_sources = {**verified_recheck_sources(research, homepages), **source_map} if recheck else source_map
+    verified_sources = {code: sources for code, sources in verified_recheck_sources(research, homepages).items()
+                        if code in known_codes and code not in source_map}
+    reviewed = {code: snapshot for code, snapshot in load_reviewed(
+        getattr(args, "reviewed_sessions", DEFAULT_REVIEWED_FILE)
+    ).items() if code in known_codes}
+    scan_sources = {**verified_sources, **source_map}
+    scan_sources.update({code: scan_sources.get(code, []) for code in reviewed})
     selected = [school for school in schools if school["code"] in scan_sources and (
         school["code"] in args.school if args.school else shard_for(school["code"]) == args.shard
     )]
@@ -507,51 +532,74 @@ def execute(args, now):
     paths = [state_dir / f"{index:02}.json" for index in range(SHARDS)]
     state_by_shard = [read_json(path, {}) for path in paths]
     states = {code: result for shard in state_by_shard for code, result in shard.items()}
+    sweep = read_json(root / "school-source-sweep.json", {}).get("schools", {})
+
+    def priority(school):
+        code = school["code"]
+        if code in reviewed:
+            record = reviewed_state(states.get(code, {}), reviewed[code])
+            upcoming = any(session["date"] >= today.isoformat() for session in reviewed[code]["sessions"])
+            upcoming = upcoming or verified_priority(record.get("additions", {}), {}, today)
+            return (not upcoming, not upcoming, record.get("attempted_at", ""))
+        if code in source_map:
+            return (code not in source_map, 0, states.get(code, {}).get("attempted_at", ""))
+        record = states.get(code, {}).get("verified_collection", {})
+        return (1, not verified_priority(record, sweep.get(code, {}), today), record.get("attempted_at", ""))
+
     if args.retry_failed:
-        selected = [school for school in selected if states.get(school["code"], {}).get("error")]
-    targets = selected
-    if recheck:
-        selected = [school for school in targets
-                    if states.get(school["code"], {}).get("sarashina_recheck", {}).get("id") != recheck]
+        selected = [school for school in selected if (
+            states.get(school["code"], {}).get("verified_collection", {})
+            if school["code"] in verified_sources else states.get(school["code"], {})
+        ).get("error")]
+    elif not args.school:
+        quiet_cutoff = (today - timedelta(days=QUIET_RECHECK_DAYS)).isoformat()
+        selected = [school for school in selected if priority(school)[1] == 0 or priority(school)[2][:10] <= quiet_cutoff]
     counts = Counter()
-    model = None
-    research_changed = False
-    blocker = None
+    observations = {}
+    verified_shards = set()
     if not args.roster_only and selected:
-        key = os.environ.get("SARASHINA_API_KEY")
-        if not key and not args.source_only:
-            raise ValueError("SARASHINA_API_KEY を設定してください")
-        model = Sarashina(key) if key and not args.source_only else None
-        selected.sort(key=lambda school: (
-            school["code"] not in source_map, states.get(school["code"], {}).get("attempted_at", ""),
-        ))
-        cutoff = time.monotonic() + args.budget_seconds
+        selected.sort(key=priority)
+        cutoff = time.monotonic() + min(args.budget_seconds, MAX_BUDGET_SECONDS)
         touched = set()
-        for school in selected:
-            if time.monotonic() >= cutoff:
-                counts["deferred"] = len(selected) - sum(counts.values())
-                break
+        for index, school in enumerate(selected):
             code = school["code"]
             shard = shard_for(code)
             started = time.monotonic()
-            extractor = model if recheck or code in registered else None
-            result, kind = collect_school(
-                school, scan_sources[code], states.get(code, {}), extractor, today, japanese_now(),
-                homepages.get(code, {}).get("url"), force_model=bool(recheck),
-            )
-            if recheck:
-                problem = result.get("error") or result.get("model_error")
-                if problem in RECHECK_BLOCKERS:
-                    blocker = problem
-                    break
-                result["sarashina_recheck"] = {
-                    "id": recheck, "used_model": result.pop("model_checked_now", False),
-                    "result": problem or ("no_candidates" if not result.get("events") else kind),
-                }
-                if code not in source_map and kind == "updated" and result["sarashina_recheck"]["used_model"]:
-                    source_map[code] = scan_sources[code]
-                    research[code] = {**research[code], "source": scan_sources[code][0], "collection": kind}
-                    research_changed = True
+            homepage = homepages.get(code, {}).get("url")
+            discovered = code in verified_sources
+            try:
+                with before_cutoff(cutoff):
+                    if code in reviewed:
+                        snapshot = reviewed[code]
+                        reviewed_result = collect_reviewed(school, snapshot, reviewed_state(states.get(code, {}), snapshot),
+                                                           japanese_now())
+                    elif discovered:
+                        requests = SchoolRequests(clean_url(homepage, homepage))
+                        error = None
+                        try:
+                            _, _, rows = fetch_candidates(scan_sources[code][0], today, requests)
+                        except (OSError, ValueError, TypeError, KeyError) as exc:
+                            rows, error = [], error_code(exc)
+                    else:
+                        result, kind = collect_school(
+                            school, scan_sources[code], states.get(code, {}), today, japanese_now(),
+                            homepage, strict=bool(reviewed),
+                        )
+            except CollectionBudgetExceeded:
+                counts["deferred"] = len(selected) - index
+                break
+            if code in reviewed:
+                states[code] = state_by_shard[shard].setdefault(code, {})
+                states[code]["reviewed_collection"] = reviewed_result
+                counts["reviewed_attempted"] += 1
+                continue
+            if discovered:
+                observations[code] = (rows, timestamp(japanese_now()), error, today,
+                                      round(time.monotonic() - started, 2), requests.count)
+                states[code] = state_by_shard[shard].setdefault(code, {})
+                verified_shards.add(shard)
+                counts["verified_attempted"] += 1
+                continue
             states[code] = state_by_shard[shard][code] = result
             touched.add(shard)
             counts[kind] += 1
@@ -559,24 +607,20 @@ def execute(args, now):
                 "school_code": code, "result": kind, "events": len(result.get("events", [])),
                 "ocr_events": sum(bool(event.get("ocr_activities")) for event in result.get("events", [])),
                 "reason": result.get("error"), "method": result.get("extraction_method"),
-                "model_error": result.get("model_error"), "seconds": round(time.monotonic() - started, 2),
+                "seconds": round(time.monotonic() - started, 2),
             }), flush=True)
         for shard in touched:
             write_json(paths[shard], state_by_shard[shard])
-    if research_changed:
-        write_json(root / "school-research.json", research)
-    manifest = publish(root, roster, source_map, states, japanese_now(), homepages, review_model=None if recheck else model)
-    if recheck:
-        attempts = [states.get(school["code"], {}).get("sarashina_recheck", {}) for school in targets]
-        batch = [a for a in attempts if a.get("id") == recheck]
-        print(json.dumps({
-            "sarashina_recheck": recheck, "shard": args.shard, "eligible": len(targets),
-            "attempted": len(batch), "used_model": sum(a["used_model"] for a in batch),
-            "pending": len(targets) - len(batch), "blocker": blocker,
-            "results": Counter(a["result"] for a in batch),
-        }, ensure_ascii=False), flush=True)
-        if blocker:
-            return False
+    reviewed_shards = set()
+    for code in reviewed:
+        shard = shard_for(code)
+        states[code] = state_by_shard[shard].setdefault(code, {})
+        reviewed_shards.add(shard)
+    manifest = publish(root, roster, source_map, states, japanese_now(), homepages,
+                       verified_sources=verified_sources, observations=observations, reviewed=reviewed,
+                       school_fields=school_fields)
+    for shard in verified_shards | reviewed_shards:
+        write_json(paths[shard], state_by_shard[shard])
     print(json.dumps({"shard": args.shard, "results": counts, **manifest}, ensure_ascii=False), flush=True)
     return True
 
@@ -584,7 +628,9 @@ def execute(args, now):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, required=True)
+    parser.add_argument("--reviewed-sessions", type=Path, default=DEFAULT_REVIEWED_FILE)
     parser.add_argument("--sources", type=Path, default=DEFAULT_SOURCE_FILE)
+    parser.add_argument("--school-fields", type=Path, default=DEFAULT_SCHOOL_FIELDS)
     parser.add_argument("--homepages", type=Path, default=DEFAULT_SOURCE_FILE.with_name("school-homepages.json"))
     parser.add_argument("--manabi-homepages", type=Path, default=DEFAULT_SOURCE_FILE.with_name("school-homepages-manabi.json"))
     parser.add_argument("--shard", type=int, choices=range(SHARDS), default=0)
@@ -592,16 +638,9 @@ def main():
     parser.add_argument("--roster-file", action="append", type=Path, default=[])
     parser.add_argument("--refresh-roster", action="store_true")
     parser.add_argument("--roster-only", action="store_true")
-    parser.add_argument("--source-only", action="store_true", help="read clear official notices without a model")
     parser.add_argument("--retry-failed", action="store_true")
-    parser.add_argument("--sarashina-recheck", help="recheck identifier shared by every continuation run")
-    parser.add_argument("--budget-seconds", type=int, default=6_500)
+    parser.add_argument("--budget-seconds", type=int, default=MAX_BUDGET_SECONDS)
     args = parser.parse_args()
-    if args.sarashina_recheck and (
-        not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", args.sarashina_recheck)
-        or args.roster_only or args.source_only or args.retry_failed
-    ):
-        parser.error("Sarashina 再調査は、専用の再調査IDと通常の収集設定で実行してください")
     if args.budget_seconds <= 0:
         parser.error("--budget-seconds は正の整数を指定してください")
     args.data_dir.mkdir(parents=True, exist_ok=True)
@@ -609,8 +648,15 @@ def main():
     try:
         with lock_path.open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            if not execute(args, japanese_now()):
-                sys.exit(75)
+            robots_cache = args.data_dir / "state" / "robots.json"
+            run = os.environ.get("GITHUB_RUN_ID")
+            run = f"{run}:{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}" if run else None
+            PUBLIC_POLICIES.restore(read_json(robots_cache, {}), run)
+            try:
+                execute(args, japanese_now())
+            finally:
+                if PUBLIC_POLICIES.policies or PUBLIC_POLICIES.denied_redirects or PUBLIC_POLICIES.failures:
+                    write_json(robots_cache, PUBLIC_POLICIES.snapshot())
     except (OSError, ValueError, TypeError, KeyError) as error:
         message = str(error) if isinstance(error, ValueError) and not isinstance(error, SourceError) else error_code(error)
         sys.exit(f"収集処理を終了しました ({message})")

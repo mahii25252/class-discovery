@@ -69,80 +69,23 @@ function reviewSummary(review) {
 
 function aiAssessment(item) {
   const labels = { supported: '公式の根拠あり', unclear: '判断材料不足', conflict: '不一致の可能性' };
-  if (!item || !labels[item.verdict]) return 'AI確認は未実施です。';
+  if (!item || !labels[item.verdict]) return '';
   const checked = item.checked_at?.slice(0, 10);
-  return `AIの参考判定　${labels[item.verdict]}${checked ? '（' + formatDate(checked) + ' 確認）' : ''}　${item.reason}`;
+  return `過去のAI参考判定　${labels[item.verdict]}${checked ? '（' + formatDate(checked) + ' 確認）' : ''}　${item.reason}`;
 }
 
-const activityRecheckSlots = ['0', '1', '2', '3', '4'];
-const recentActivityRechecks = new Set();
-
-async function requestActivityRecheck(event) {
-  const user = await signInForTags();
-  const { db, fs } = await connectCommunity();
-  const owner = fs.doc(db, 'evidenceReviewOwners', event.id, 'accounts', user.uid);
-  const slots = activityRecheckSlots.map((slot) => fs.doc(db, 'activityRecheckLimits', user.uid, 'slots', slot));
-  return fs.runTransaction(db, async (tx) => {
-    const [submission, ...recent] = await Promise.all([tx.get(owner), ...slots.map((slot) => tx.get(slot))]);
-    const proposalId = submission.data()?.reviewId || '';
-    if (!proposalId && activityState(event) !== 'absent') return { needsEvidence: true };
-    const now = Date.now();
-    const unused = recent.findIndex((snapshot) => !snapshot.exists());
-    const slot = unused >= 0 ? unused : recent.findIndex((snapshot) =>
-      now - snapshot.data().requestedAt.toMillis() >= 60000);
-    if (slot < 0) {
-      const earliest = Math.min(...recent.map((snapshot) => snapshot.data().requestedAt.toMillis()));
-      return { wait: Math.max(1, Math.ceil((earliest + 60000 - now) / 1000)) };
-    }
-    const requestId = proposalId || event.id;
-    const requestedAt = fs.serverTimestamp();
-    tx.set(slots[slot], { requestedAt, requestId });
-    tx.set(fs.doc(db, 'activityRecheckRequests', requestId), {
-      eventId: event.id, proposalId, slot: activityRecheckSlots[slot], requestedAt,
-    });
-    return { attached: Boolean(proposalId) };
-  });
-}
-
-function activityRecheckControl(event, school) {
-  const state = activityState(event);
-  if (!communityAvailable || !['absent', 'unknown', 'unverified'].includes(state) || !officialLink(event.official_url)) return [];
+function activityRecheckNotice(event) {
   const latest = loadedSchoolCatalog?.activityRechecks?.[event.id];
-  const pending = recentActivityRechecks.has(event.id);
-  const status = element('p', { class: 'quiet', 'aria-live': 'polite' }, [
-    pending ? 'AI再確認を受け付けました。' : (state === 'absent' ? '1分に5回まで。投稿済みの出典や引用はAIにも送ります。'
-      : '公式の根拠を投稿した開催回を、1分に5回まで再確認できます。'),
-  ]);
-  const action = button('AIに体験授業の再確認を依頼', 'secondary compact', async () => {
-    action.disabled = true;
-    try {
-      const result = await requestActivityRecheck(event);
-      if (result.needsEvidence) {
-        status.replaceChildren('この開催回は未確認です。先に公式の根拠を投稿してください。 ',
-          button('公式の根拠を投稿する', 'secondary compact', () => openEvidenceSubmission(event, school)));
-        return;
-      }
-      if (result.wait) {
-        status.textContent = `再確認の上限に達しました。約${result.wait}秒後にもう一度お試しください。`;
-        return;
-      }
-      recentActivityRechecks.add(event.id);
-      status.textContent = result.attached
-        ? '提出済みの根拠を添えて受け付けました。次回以降の自動確認で結果が反映されます。'
-        : '受け付けました。次回以降の自動確認で結果が反映されます。';
-    } catch (error) {
-      status.textContent = error.code === 'permission-denied'
-        ? '再確認を受け付けられませんでした。表示を更新し、少し待ってからお試しください。'
-        : '再確認を送れませんでした。Googleログインと接続をご確認ください。';
-    } finally {
-      action.disabled = false;
-    }
-  });
-  const result = latest ? element('div', { class: 'activity-recheck-result' }, [
-    element('p', { class: 'quiet' }, [`AIの再確認（参考）　${choicesForActivity[latest.activity] || choicesForActivity.unknown}`]),
-    ...(latest.evidence ? evidenceItems([latest.evidence], 'event-evidence') : []),
-  ]) : null;
-  return [element('div', { class: 'activity-recheck' }, [...(result ? [result] : []), action, status])];
+  if (!latest && (!communityAvailable || !['absent', 'unknown', 'unverified'].includes(activityState(event)))) return [];
+  return [element('div', { class: 'activity-recheck' }, [
+    ...(latest ? [element('div', { class: 'activity-recheck-result' }, [
+      element('p', { class: 'quiet' }, [`過去のAI参考判定　${choicesForActivity[latest.activity] || choicesForActivity.unknown}`]),
+      ...(latest.evidence ? evidenceItems([latest.evidence], 'event-evidence') : []),
+    ])] : []),
+    element('p', { class: 'quiet' }, [
+      'AI再確認の受付・処理は終了しました。出典も投稿した場合は「情報を確認」で審査状況を確認できます。',
+    ]),
+  ])];
 }
 
 async function verificationCatalog({ fresh = false } = {}) {
@@ -265,6 +208,7 @@ async function openVerification(event, school, field, assessment, itemId) {
   const message = element('p', { class: 'quiet', 'aria-live': 'polite' });
   const actions = element('div', { class: 'filters' });
   const { assessments } = loadedSchoolCatalog || {};
+  const assessmentNote = aiAssessment(assessment || assessments?.[key]);
   verificationContent.replaceChildren(
     element('header', { class: 'verification-record' }, [
       element('h3', {}, [eventTitle(event, school)]),
@@ -281,9 +225,9 @@ async function openVerification(event, school, field, assessment, itemId) {
     ...(field !== 'evidence' ? officialPreview(event.official_url) : []),
     ...(field === 'event' ? [button('体験授業の有無・訂正を提案', 'primary compact',
       () => openEvidenceSubmission(event, school))] : []),
-    ...(['event', 'evidence'].includes(field) ? activityRecheckControl(event, school) : []),
+    ...(['event', 'evidence'].includes(field) ? activityRecheckNotice(event) : []),
     info,
-    element('p', { class: 'quiet' }, [aiAssessment(assessment || assessments?.[key])]),
+    ...(assessmentNote ? [element('p', { class: 'quiet' }, [assessmentNote])] : []),
     actions, message,
   );
   if (!verificationDialog.open) verificationDialog.showModal();
@@ -507,7 +451,7 @@ async function openEvidenceSubmission(event, school) {
         });
         if (request !== verificationRequest) return;
         if (posted) {
-          form.replaceWith(element('p', { role: 'status' }, ['出典を審査に出しました。']), ...activityRecheckControl(event, school),
+          form.replaceWith(element('p', { role: 'status' }, ['出典を審査に出しました。']), ...activityRecheckNotice(event),
             button('投稿を確認する', 'secondary compact', () => openVerification(event, school, 'evidence', null, id)));
         } else {
           feedback.textContent = 'この開催回にはすでに出典を提案しています。';

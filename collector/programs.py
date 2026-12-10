@@ -68,7 +68,7 @@ def session_matches(row, parent, starts):
     )
 
 
-def attach_linked_programs(pages, candidates, today, homepage, *, enable_ocr=False):
+def attach_linked_programs(pages, candidates, today, homepage, *, enable_ocr=False, on_page=None):
     missing = defaultdict(list)
     starts_by_day = defaultdict(set)
     for candidate in candidates:
@@ -145,6 +145,8 @@ def attach_linked_programs(pages, candidates, today, homepage, *, enable_ocr=Fal
         except (URLError, OSError, SourceError):
             continue
         visited.add(final.rstrip("/"))
+        if on_page is not None:
+            on_page(page, source, final)
         if depth < MAX_LINK_DEPTH:
             find_links(final, page, scope, depth + 1)
         try:
