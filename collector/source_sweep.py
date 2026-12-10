@@ -19,13 +19,16 @@ from .discovery import (
     read_page, site_hosts,
 )
 from .homepage_registry import (
-    approved_directories, is_public_host, match_directory, published_url, same_school, verify_leads,
+    approved_directories, created_record, effective_homepages, homepage_identity, is_public_host, match_directory,
+    matches_school_homepage, published_url, registered_homepages, same_school, verify_leads,
 )
 from .registry import load_sources, read_json, write_json
-from .transport import SourceError
+from .transport import SourceError, check_destination
 
 SHARDS = 8
 WORKERS = 8
+MANABI_HOMEPAGES = Path("school-homepages-manabi.json")
+CURATED_HOMEPAGES = Path("school-homepages.json")
 
 
 def short_college_profiles(schools, profiles):
@@ -90,11 +93,9 @@ def prepare(catalog, output):
     schools = read_json(catalog / "registry.json", {})["schools"]
     registered = load_sources(Path("school-sources.json"), schools)
     previous = read_json(catalog / "school-research.json", {})
-    homepages = {
-        **{code: item["homepage"] for code, item in previous.items() if item.get("homepage")},
-        **read_json(Path("school-homepages-manabi.json"), {}),
-        **read_json(Path("school-homepages.json"), {}),
-    }
+    registrations = registered_homepages(MANABI_HOMEPAGES, CURATED_HOMEPAGES)
+    homepages = effective_homepages(registrations, previous)
+    names = Counter(homepage_identity(school["name"]) for school in schools)
     profiles = {}
     for code, record in homepages.items():
         url = clean_url(record["url"], record["url"])
@@ -124,6 +125,9 @@ def prepare(catalog, output):
         targets.append({
             "code": code, "shard": shard, "scope": scope, "home": home, "seeds": sources,
             **({"new_home": newly_found[code]} if code in newly_found else {}),
+            **({"registered_url": registrations[code]["url"], "name": school["name"],
+                "address": school.get("address", ""), "require_location": names[homepage_identity(school["name"])] > 1}
+               if code in registrations and code in homepages and code not in newly_found else {}),
         })
     write_json(output, {"checked_at": timestamp(now), "targets": targets})
     print(json.dumps({"schools": len(targets), "official_homepages": len(targets) - sum(
@@ -140,6 +144,54 @@ def fetch_public_page(url, hosts):
     if urlsplit(url).hostname not in public_hosts:
         raise SourceError("non_public_school_host")
     return read_page(url, public_hosts)
+
+
+def homepage_redirect_hosts(url):
+    if not published_url(url, url):
+        raise SourceError("unexpected_redirect")
+    host = urlsplit(url).hostname
+    check_destination(url, {host})
+    hosts = {candidate for candidate in site_hosts(url) if public_host(candidate)}
+    if host not in hosts:
+        raise SourceError("non_public_school_host")
+    return hosts
+
+
+def discover_target(target, today):
+    home = target["home"]
+    if not home:
+        return {"result": "homepage_needed", "url": None, "pages_checked": 0}
+    start = clean_url(home["url"], home["url"])
+    initial = error = moved = None
+    if target.get("registered_url") and start:
+        try:
+            initial = read_page(start, homepage_redirect_hosts(start), redirect_hosts=homepage_redirect_hosts)
+            html, final = initial
+            if domain(final) != domain(start):
+                url = published_url(final, final)
+                if not url or not matches_school_homepage(target, html):
+                    raise SourceError("unverified_homepage_redirect")
+                moved = created_record({
+                    "url": url, "directory_url": start, "origin": "website_verified",
+                    "moved_from": target["registered_url"],
+                })
+                home, start = moved, url
+        except (OSError, SourceError) as exc:
+            error = exc
+
+    def fetch(url, hosts):
+        if url == start:
+            if error:
+                raise error
+            if initial is not None:
+                return initial
+        return fetch_public_page(url, hosts)
+
+    result = discover_school(home, today, 7, seeds=target["seeds"], fetch_page=fetch,
+                             sitemap=event_sitemap, include_dates=True)
+    if homepage := moved or target.get("new_home"):
+        result["homepage"] = homepage
+    return result
 
 
 def read_sitemap(url, origin):
@@ -193,19 +245,7 @@ def scan(plan, shard, output):
         groups[target["scope"]].append(target)
 
     def lookup(group):
-        found = {}
-        for target in group:
-            if not target["home"]:
-                result = {"result": "homepage_needed", "url": None, "pages_checked": 0}
-            else:
-                result = discover_school(
-                    target["home"], today, 7, seeds=target["seeds"], fetch_page=fetch_public_page,
-                    sitemap=event_sitemap, include_dates=True,
-                )
-            if target.get("new_home"):
-                result["homepage"] = target["new_home"]
-            found[target["code"]] = result
-        return found
+        return {target["code"]: discover_target(target, today) for target in group}
 
     found = {}
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
@@ -249,17 +289,29 @@ def merge(report_file, catalog):
     active = {school["code"] for school in registry}
     path = catalog / "school-research.json"
     research = read_json(path, {})
+    registrations = registered_homepages(MANABI_HOMEPAGES, CURATED_HOMEPAGES)
     updates = Counter()
     for code, row in report["schools"].items():
         if code not in active:
             continue
         current = research.get(code, {})
         updated = dict(current)
-        if row.get("homepage") and not current.get("homepage"):
-            updated["homepage"] = row["homepage"]
-            updates["homepages_added"] += 1
+        registration = registrations.get(code, {}).get("url")
+        current_home = current.get("homepage")
+        homepage_moved = False
+        if home := row.get("homepage"):
+            if moved_from := home.get("moved_from"):
+                if registration == moved_from and current_home != home:
+                    updated["homepage"] = home
+                    homepage_moved = True
+                    updates["homepages_moved"] += 1
+            elif not current_home or (
+                current_home.get("moved_from") and current_home["moved_from"] != registration
+            ):
+                updated["homepage"] = home
+                updates["homepages_added"] += 1
         if (code not in registered and not current.get("source") and row["result"] == "verified"
-                and (current.get("result") != "verified" or row.get("upcoming_candidates"))):
+                and (homepage_moved or current.get("result") != "verified" or row.get("upcoming_candidates"))):
             updated.update(result="verified", url=row["url"], pages_checked=row["pages_checked"])
             if (current.get("result"), current.get("url")) != ("verified", row["url"]):
                 updates["new_verified_event_urls"] += 1

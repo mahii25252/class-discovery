@@ -21,6 +21,7 @@ from .event_records import (
     JAPAN, application_windows, detail_urls, event_records, published_status, short_hash, timestamp,
     unique_source_title,
 )
+from .homepage_registry import effective_homepages, registered_homepages
 from .programs import attach_linked_programs
 from .registry import load_sources, read_json, refresh_roster, write_json
 from .reviewed import (
@@ -502,11 +503,7 @@ def execute(args, now):
     registered = load_sources(args.sources, schools)
     source_map = dict(registered)
     research = read_json(root / "school-research.json", {})
-    homepages = {
-        **{code: row["homepage"] for code, row in research.items() if row.get("homepage")},
-        **read_json(args.manabi_homepages, {}),
-        **read_json(args.homepages, {}),
-    }
+    homepages = effective_homepages(registered_homepages(args.manabi_homepages, args.homepages), research)
     known_codes = {school["code"] for school in schools}
     for code, result in research.items():
         if code in known_codes and code not in source_map and result.get("source"):

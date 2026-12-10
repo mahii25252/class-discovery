@@ -1,6 +1,7 @@
 """Assemble the static site and public catalog feeds for GitHub Pages."""
 
 import argparse
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -55,6 +56,13 @@ def main():
     (args.output / "deployment.js").write_text(
         f"window.schoolSiteConfig = Object.freeze({deployment});\n", encoding="utf-8",
     )
+    # A changed file gets a new URL, so a cached script never runs against a newer page.
+    index = args.output / "index.html"
+    index.write_text(re.sub(
+        r'(?<==")\./([a-z]+\.(?:js|css))(?=")',
+        lambda match: f"./{match[1]}?v={sha256((args.output / match[1]).read_bytes()).hexdigest()[:10]}",
+        index.read_text(encoding="utf-8"),
+    ), encoding="utf-8")
     (args.output / ".nojekyll").touch()
 
 

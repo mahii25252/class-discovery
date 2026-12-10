@@ -53,6 +53,8 @@ class Anchors(HTMLParser):
         self.anchor = None
         self.headline = None
         self.headlines = []
+        self.title = ""
+        self.first_heading = ""
         self.rows = []
         self.row = None
         self.cell = None
@@ -94,7 +96,12 @@ class Anchors(HTMLParser):
             self.row = None
             self.cell = None
         if tag in {"title", "h1", "h2"} and self.headline is not None:
-            self.headlines.append(" ".join(" ".join(self.headline).split()))
+            label = " ".join(" ".join(self.headline).split())
+            self.headlines.append(label)
+            if tag == "title" and not self.title:
+                self.title = label
+            if tag == "h1" and not self.first_heading:
+                self.first_heading = label
             self.headline = None
 
 
@@ -187,8 +194,8 @@ def anchored_school_site(homepage, candidate):
     return candidate_path[0] == prefix
 
 
-def read_page(url, hosts):
-    raw, charset, final = read_public(url, hosts)
+def read_page(url, hosts, *, redirect_hosts=None):
+    raw, charset, final = read_public(url, hosts, redirect_hosts=redirect_hosts)
     for encoding in (charset, "utf-8-sig", "cp932", "euc-jp"):
         if encoding:
             try:

@@ -3,14 +3,88 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
+from urllib.request import Request
 
 from collector.discovery import discover_school
+from collector.homepage_registry import effective_homepages, published_url
 from collector.registry import read_json, write_json
-from collector.homepage_registry import published_url
-from collector.source_sweep import SHARDS, combine, merge, short_college_profiles, sitemap_event_urls
+from collector.source_sweep import (
+    SHARDS, combine, discover_target, homepage_redirect_hosts, merge, prepare, short_college_profiles, sitemap_event_urls,
+)
+from collector.transport import RestrictedRedirect, SourceError
 
 
 class SourceSweepTests(TestCase):
+    def test_verified_move_is_used_for_discovery_and_saved_until_registration_changes(self):
+        code = "D100000000001"
+        old = "https://old.example/"
+        new = "https://new.example/school/"
+        event = new + "opencampus/"
+        name = "架空高等学校"
+        target = {"code": code, "name": name, "registered_url": old, "home": {"url": old}, "seeds": []}
+        with (
+            patch("collector.source_sweep.public_host", return_value=True),
+            patch("collector.source_sweep.read_page", side_effect=[
+                (f'<title>ホーム - {name}</title><a href="{event}">オープンキャンパス</a>', new),
+                ("<h1>オープンキャンパス</h1><p>開催日 2026年12月19日 10:00</p>", event),
+            ]) as read,
+        ):
+            row = discover_target(target, date(2026, 12, 8))
+        self.assertEqual((row["url"], row["upcoming_candidates"]), (event, 1))
+        self.assertIs(read.call_args_list[0].kwargs["redirect_hosts"], homepage_redirect_hosts)
+        self.assertEqual(read.call_args_list[1].kwargs, {})
+        self.assertEqual(row["homepage"]["moved_from"], old)
+        self.assertEqual(row["homepage"]["url"], new)
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            report, plan = root / "report.json", root / "plan.json"
+            write_json(root / "registry.json", {"schools": [{"code": code, "name": name}]})
+            write_json(root / "school-research.json", {code: {"homepage": {"url": old}}})
+            write_json(report, {"schools": {code: row}})
+            registered = {code: {"url": old}}
+            with (
+                patch("collector.source_sweep.load_sources", return_value={}),
+                patch("collector.source_sweep.registered_homepages", return_value=registered),
+            ):
+                merge(report, root)
+                prepare(root, plan)
+            research = read_json(root / "school-research.json", {})
+            self.assertEqual(research[code]["homepage"], row["homepage"])
+            self.assertEqual(read_json(plan, {})["targets"][0]["home"], row["homepage"])
+            changed = {code: {"url": "https://chosen.example/"}}
+            self.assertEqual(effective_homepages(changed, research), changed)
+
+    def test_school_mentions_do_not_authorize_a_move(self):
+        old = "https://old.example/"
+        new = "https://new.example/"
+        name = "架空大学附属高等学校"
+        target = {"name": name, "registered_url": old, "home": {"url": old}, "seeds": []}
+        for title in (f"学校法人架空学園 | {name}", "架空大学", f"{name}北校", "Domain for sale"):
+            with (
+                self.subTest(title=title),
+                patch("collector.source_sweep.public_host", return_value=True),
+                patch("collector.source_sweep.read_page", return_value=(f"<title>{title}</title><h1>{name}</h1>", new)),
+                patch("collector.source_sweep.event_sitemap", return_value=()),
+            ):
+                row = discover_target(target, date(2026, 12, 8))
+                self.assertEqual(row["result"], "fetch_failed")
+                self.assertNotIn("homepage", row)
+
+    def test_redirect_hops_are_screened_before_they_enter_the_allowed_hosts(self):
+        old = "https://old.example/"
+        middle = "https://middle.example/"
+        handler = RestrictedRedirect({"old.example"}, homepage_redirect_hosts)
+        with patch("collector.source_sweep.public_host", side_effect=lambda host: "private" not in host):
+            request = handler.redirect_request(Request(old), None, 302, "", {}, middle)
+            self.assertEqual(request.full_url, middle)
+            for url in ("https://private.example/", "http://middle.example/", "https://tandai.jp/",
+                        "https://middle.example:80/", "https://middle.example/?session=secret"):
+                with self.subTest(url=url), self.assertRaises(SourceError):
+                    handler.redirect_request(request, None, 302, "", {}, url)
+        self.assertNotIn("private.example", handler.hosts)
+        with self.assertRaisesRegex(SourceError, "unexpected_redirect"):
+            RestrictedRedirect({"old.example"}).redirect_request(Request(old), None, 302, "", {}, middle)
+
     def test_a_past_event_seed_does_not_hide_an_upcoming_sitemap_page(self):
         home = "https://school.example/"
         old = home + "old/opencampus/"

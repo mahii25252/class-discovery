@@ -285,6 +285,56 @@ def same_school(school, headings, html):
     return bool(municipality and name in body and name_key(municipality[1]) in body)
 
 
+def homepage_identity(label):
+    label = re.sub(r"^(?:都立|道立|府立|県立|市立|町立|村立)", "", label.strip())
+    return normalized_school(label).replace("付属", "附属").replace("高校", "高等学校")
+
+
+def matches_school_homepage(school, html):
+    """Check the primary page identity and disambiguate shared school names by address."""
+    page = parse_anchors(html)
+    if re.search(
+        r"閉校|閉園|ドメイン.{0,12}(?:登録|販売|取得)|ページが見つかりません|"
+        r"domain.{0,15}(?:for sale|parking|expired)|buy this domain",
+        " ".join((page.title, page.first_heading)), re.I,
+    ):
+        return False
+
+    expected = homepage_identity(school["name"])
+    if len(expected) < 5:
+        return False
+    labels = re.split(r"[｜|:：–—]|\s[-－]\s", page.title)
+    labels = [re.sub(r"^(?:【公式】|\[公式\])|(?:公式(?:ウェブ)?サイト|ホームページ)$", "", label.strip())
+              for label in labels]
+    heading = next((label for label in labels if label and not re.fullmatch(
+        r"トップ(?:ページ)?|ホーム(?:ページ)?|公式サイト|HOME|TOP", label, re.I
+    )), page.first_heading)
+    if homepage_identity(heading) != expected:
+        return False
+    if school.get("require_location"):
+        address = name_key(school.get("address", ""))
+        visible = re.sub(r"<(script|style|template)\b[^>]*>.*?</\1\s*>|<!--.*?-->", "", html, flags=re.I | re.S)
+        return bool(address and address in name_key(re.sub(r"<[^>]*>", "", visible)))
+    return True
+
+
+def registered_homepages(manabi, curated):
+    return {**read_json(manabi, {}), **read_json(curated, {})}
+
+
+def effective_homepages(registered, research):
+    homepages = dict(registered)
+    for code, row in research.items():
+        if not (home := row.get("homepage")):
+            continue
+        if moved_from := home.get("moved_from"):
+            if registered.get(code, {}).get("url") == moved_from:
+                homepages[code] = home
+        else:
+            homepages.setdefault(code, home)
+    return homepages
+
+
 def verify_leads(school, leads):
     matched = {}
     for candidate, directory in leads.items():

@@ -14,6 +14,7 @@ from urllib.response import addinfourl
 from collector import __main__ as catalog
 from collector.discovery import read_page
 from collector.registry import read_json, write_json
+from collector.source_sweep import homepage_redirect_hosts
 from collector.transport import PublicPolicies, RobotsDenied, SourceError, USER_AGENT, read_public
 
 HOME = "https://school.example"
@@ -125,6 +126,23 @@ Disallow: /private/info$
         reloaded.restore(self.policies.snapshot())
         self.assertTrue(reloaded.excludes(HOME + "/old"))
         self.assertNotIn(HOME + "/old", repr(self.policies.snapshot()))
+
+    def test_homepage_redirect_checks_robots_at_each_new_host(self):
+        middle = "https://middle.example"
+        self.routes.update({
+            ROBOTS: (404, ""),
+            HOME + "/": (302, middle + "/"),
+            middle + "/robots.txt": (200, "User-agent: *\nCrawl-delay: 3"),
+            middle + "/": (302, OTHER + "/"),
+            OTHER + "/robots.txt": (200, "User-agent: *\nDisallow: /"),
+        })
+        with patch("collector.source_sweep.public_host", return_value=True):
+            with self.assertRaises(RobotsDenied):
+                read_public(HOME + "/", {"school.example"}, redirect_hosts=homepage_redirect_hosts)
+        self.assertEqual(self.requests, [
+            (ROBOTS, 1000), (HOME + "/", 1001), (middle + "/robots.txt", 1001),
+            (middle + "/", 1004), (OTHER + "/robots.txt", 1004),
+        ])
 
     def test_crawl_delay_and_one_page_cap_across_workflow_shards(self):
         self.routes.update({

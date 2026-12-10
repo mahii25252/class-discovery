@@ -38,10 +38,13 @@ def check_destination(url, allowed_hosts):
 
 
 class RestrictedRedirect(HTTPRedirectHandler):
-    def __init__(self, hosts):
+    def __init__(self, hosts, redirect_hosts=None):
         self.hosts = hosts
+        self.redirect_hosts = redirect_hosts
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if self.redirect_hosts:
+            self.hosts.update(self.redirect_hosts(newurl))
         check_destination(newurl, self.hosts)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -169,9 +172,10 @@ def redirect_key(url):
     return sha256(url.encode()).hexdigest()
 
 
-def read_public(url, allowed_hosts, *, max_bytes=MAX_PUBLIC_BYTES, before_request=None):
+def read_public(url, allowed_hosts, *, max_bytes=MAX_PUBLIC_BYTES, before_request=None, redirect_hosts=None):
     check_destination(url, allowed_hosts)
-    opener = build_opener(RestrictedRedirect(allowed_hosts),
+    allowed_hosts = set(allowed_hosts)
+    opener = build_opener(RestrictedRedirect(allowed_hosts, redirect_hosts),
                           PublicRequestSpacing(PUBLIC_POLICIES, allowed_hosts, before_request=before_request))
     request = Request(url, headers={"User-Agent": USER_AGENT})
     try:
