@@ -18,6 +18,7 @@ const grid = document.querySelector('#card-grid');
 const noteLayout = document.querySelector('#notes-layout');
 const requestForm = document.querySelector('#request-form');
 const toast = document.querySelector('#toast');
+const navToggle = document.querySelector('#nav-toggle');
 let state = readState();
 let selectedFilter = 'すべて';
 let activeNote = null;
@@ -250,6 +251,7 @@ function getPage() {
 
 function route(event) {
   const page = getPage();
+  navToggle.setAttribute('aria-expanded', 'false');
   if (dialog.open) dialog.close('navigate');
   if (verificationDialog.open) verificationDialog.close();
   if (visitPublicationDialog.open) visitPublicationDialog.close();
@@ -561,6 +563,26 @@ dialog.addEventListener('close', () => {
 document.querySelector('.skip-link').addEventListener('click', (event) => {
   event.preventDefault();
   document.querySelector('#main-content').focus();
+});
+navToggle.addEventListener('click', () => {
+  navToggle.setAttribute('aria-expanded', String(navToggle.getAttribute('aria-expanded') !== 'true'));
+});
+document.querySelector('#main-navigation').addEventListener('click', (event) => {
+  if (event.target.closest('a')?.dataset.page === getPage() && navToggle.getAttribute('aria-expanded') === 'true') {
+    navToggle.setAttribute('aria-expanded', 'false');
+    navToggle.focus();
+  }
+});
+document.querySelector('.site-header').addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
+    navToggle.setAttribute('aria-expanded', 'false');
+    navToggle.focus();
+  }
+});
+document.querySelector('#hero-find').addEventListener('click', () => {
+  const heading = document.querySelector('#explore-events-title');
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: 'start' });
 });
 window.addEventListener('hashchange', route);
 renderCatalog();

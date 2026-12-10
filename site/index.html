@@ -3,9 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7fc">
-  <meta name="description" content="岡山の体験授業を見比べて、やってみたいことから学校を見つける。">
+  <meta name="theme-color" content="#f7f6f0">
+  <meta name="description" content="全国の体験授業やオープンキャンパスを見比べて、やってみたいことから学校を探せます。">
   <title>授業からえらぶ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
   <link rel="stylesheet" href="./style.css">
   <script src="./cards.js" defer></script>
   <script src="./deployment.js" defer></script>
@@ -24,7 +27,8 @@
         <span class="brand-symbol" aria-hidden="true"></span>
         <span>授業からえらぶ</span>
       </a>
-      <nav class="site-nav" aria-label="メインメニュー">
+      <button class="nav-toggle button secondary compact" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation">メニュー</button>
+      <nav class="site-nav" id="main-navigation" aria-label="メインメニュー">
         <a href="#explore" data-page="explore" aria-current="page">授業を探す</a>
         <a href="#schedule" data-page="schedule">開催日程</a>
         <a href="#notes" data-page="notes">見学メモ<span class="nav-count" id="nav-count" hidden></span></a>
@@ -40,24 +44,21 @@
     <div id="explore-view" class="view">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="hero-label"><span aria-hidden="true"></span>体験授業とオープンキャンパス</p>
-          <h1 id="hero-title">やってみたい授業から、<br>学校を見つける<span>。</span></h1>
-          <p class="hero-description">全国の学校から体験授業や学校見学を探せます。<br class="desktop-break">開催日と申込日程はカードで確認できます。</p>
+          <p class="hero-context">オープンキャンパス・学校見学</p>
+          <h1 id="hero-title">体験授業から<br>学校を探す</h1>
+          <p class="hero-description">全国の体験授業を、内容や日程で見比べられます。</p>
+          <button type="button" class="button primary" id="hero-find">開催回を探す</button>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <span class="hero-orbit"></span>
-          <span class="poster-card poster-card-back"></span>
-          <span class="poster-card poster-card-middle"></span>
-          <span class="poster-card poster-card-front"><span></span><span></span><span></span></span>
-          <span class="hero-glint hero-glint-large">✦</span>
-          <span class="hero-glint hero-glint-small">✧</span>
-        </div>
+        <figure class="hero-figure">
+          <img src="./assets/drawing.webp" alt="鉛筆で洋梨をデッサンする手元" width="512" height="512" fetchpriority="high">
+          <figcaption>デッサンの体験イメージ</figcaption>
+        </figure>
       </section>
 
-      <section class="catalog" aria-labelledby="explore-events-title">
+      <section class="catalog explore-catalog" aria-labelledby="explore-events-title">
         <div class="section-top">
           <div>
-            <h2 id="explore-events-title">全国の体験授業・学校見学</h2>
+            <h2 id="explore-events-title" tabindex="-1">体験授業・学校見学</h2>
             <p id="explore-events-status" aria-live="polite">日程を読み込んでいます。</p>
           </div>
           <a class="text-link" href="#schedule">学校名から探す</a>
@@ -91,7 +92,7 @@
             </select>
           </label>
         </div>
-        <div class="card-grid explore-events" id="explore-events"></div>
+        <div class="explore-events" id="explore-events"></div>
         <button class="button secondary" id="explore-events-more" type="button" hidden>もっと見る</button>
       </section>
       <details class="catalog example-catalog">
@@ -208,7 +209,6 @@
 
     <section class="view inner-view" id="notes-view" aria-labelledby="notes-title" hidden>
       <header class="view-heading">
-        <p class="eyebrow">見学した学校を比べる</p>
         <h1 id="notes-title">見学メモ</h1>
         <p>保存先は「この端末」か「自分だけのクラウド」を選べます。公開用の感想は、メモと別に書いて投稿できます。</p>
       </header>
@@ -218,7 +218,6 @@
 
     <section class="view inner-view" id="request-view" aria-labelledby="request-title" hidden>
       <header class="view-heading">
-        <p class="eyebrow">気になる学校を伝える</p>
         <h1 id="request-title">掲載リクエスト</h1>
         <p>探している学校や体験授業が見つからないときは、掲載を申請できます。</p>
       </header>
