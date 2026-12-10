@@ -114,13 +114,13 @@ jobs:
             sudo apt-get -q update
             sudo apt-get install -qy openvpn
           fi
-          bash scripts/sarashina_vpn.sh start
+          echo 'Sarashina and its VPN relay are no longer used.'
         continue-on-error: true
 
       - name: Verify authenticated Sarashina VPN
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.school == '' && (inputs.vpn_probe || inputs.sarashina_recheck != '') }}
         env:
-          SARASHINA_API_KEY: ${{ secrets.SARASHINA_API_KEY }}
+          SARASHINA_API_KEY: ${{ '' }}
         run: python3 -m scripts.probe_sarashina
         continue-on-error: ${{ inputs.sarashina_recheck == '' }}
 
@@ -128,7 +128,7 @@ jobs:
         id: run-catalog
         shell: bash
         env:
-          SARASHINA_API_KEY: ${{ secrets.SARASHINA_API_KEY }}
+          SARASHINA_API_KEY: ${{ '' }}
           EVENT_NAME: ${{ github.event_name }}
           EVENT_CRON: ${{ github.event.schedule }}
           INPUT_ALL_SHARDS: ${{ inputs.all_shards }}
