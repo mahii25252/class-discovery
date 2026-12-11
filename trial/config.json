@@ -1,0 +1,5 @@
+{
+  "set": "dev",
+  "models": ["gemma-e2b", "gemma-e4b", "lfm-8b", "gemma-12b"],
+  "shards": 4
+}

@@ -1,0 +1,126 @@
+name: Trial local school event models
+
+on:
+  push:
+    branches: [trial/local-model]
+    paths:
+      - trial/config.json
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: plan
+        shell: bash
+        run: |
+          matrix="$(python3 -m trial.settings matrix)"
+          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
+
+  trial:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      TRIAL_MODEL: ${{ matrix.model }}
+      TRIAL_SET: ${{ matrix.set }}
+      TRIAL_INDEX: ${{ matrix.index }}
+      TRIAL_SHARDS: ${{ matrix.total }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Download and verify the pinned CPU runtime and model
+        timeout-minutes: 30
+        shell: bash
+        run: |
+          download() {
+            local asset="$1" target="$2" entry url size digest
+            entry="$(python3 -m trial.settings "$asset")"
+            read -r url size digest <<< "$entry"
+            curl --fail --silent --show-error --location --retry 3 --max-time 1200 \
+              --proto '=https' --proto-redir '=https' "$url" --output "$target"
+            test "$(stat --format='%s' "$target")" = "$size"
+            printf '%s  %s\n' "$digest" "$target" | sha256sum --check --status
+          }
+          directory="$RUNNER_TEMP/local-model"
+          mkdir -p "$directory/bin" "$RUNNER_TEMP/trial-results"
+          download llama "$directory/llama.tar.gz"
+          tar -xzf "$directory/llama.tar.gz" -C "$directory/bin" --no-same-owner
+          download "$TRIAL_MODEL" "$directory/model.gguf"
+
+      - name: Run the local server and evaluate the shard
+        shell: bash
+        run: |
+          directory="$RUNNER_TEMP/local-model"
+          server="$(find "$directory/bin" -type f -name llama-server -print -quit)"
+          test -n "$server"
+          export LD_LIBRARY_PATH="$(dirname "$server")"
+          # Full SWA storage is larger on Gemma 12B. Keep its compact cache and
+          # checkpoint it, as with the recurrent state in LFM.
+          case "$TRIAL_MODEL" in
+            gemma-e2b|gemma-e4b) context_options=(--swa-full --ctx-checkpoints 0) ;;
+            *) context_options=(--ctx-checkpoints 3 --checkpoint-min-step 0) ;;
+          esac
+          "$server" --model "$directory/model.gguf" --alias "$TRIAL_MODEL" \
+            --host 127.0.0.1 --port 8080 --threads "$(nproc)" --threads-batch "$(nproc)" \
+            --parallel 1 --ctx-size 32768 --n-gpu-layers 0 --cache-prompt --no-context-shift \
+            --batch-size 512 --ubatch-size 128 --cache-ram 0 --no-cache-idle-slots "${context_options[@]}" \
+            --reasoning off --reasoning-budget 0 --log-disable >/dev/null 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in {1..180}; do
+            if curl --noproxy '*' --fail --silent --max-time 2 http://127.0.0.1:8080/health >/dev/null; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          if [[ "$ready" != 1 ]]; then
+            echo '::error::The pinned llama-server did not become ready.'
+            exit 1
+          fi
+          python3 -m trial.run --schools "trial/schools-$TRIAL_SET.json" \
+            --model "$TRIAL_MODEL" --shard "$TRIAL_INDEX/$TRIAL_SHARDS" \
+            --out "$RUNNER_TEMP/trial-results/$TRIAL_MODEL-$TRIAL_INDEX.json"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: trial-${{ matrix.model }}-${{ matrix.index }}
+          path: ${{ runner.temp }}/trial-results/*.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+  score:
+    needs: [plan, trial]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        continue-on-error: true
+        with:
+          pattern: trial-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/trial-downloaded
+      - name: Score all available shards
+        shell: bash
+        run: |
+          shopt -s nullglob
+          results=("$RUNNER_TEMP"/trial-downloaded/*.json)
+          python3 -m trial.score --config trial/config.json --summary "${results[@]}"

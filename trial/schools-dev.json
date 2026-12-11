@@ -1,0 +1,555 @@
+[
+  {
+    "code": "H112310000751",
+    "home": "https://www.sky.ac.jp/",
+    "pages": [
+      "https://www.sky.ac.jp/oc_setsumei.php",
+      "https://www.sky.ac.jp/oc_list.php",
+      "https://www.sky.ac.jp/oc_oc.php",
+      "https://www.sky.ac.jp/oc_special.php",
+      "https://www.sky.ac.jp/oc_total.php"
+    ],
+    "dates": {
+      "2027-02-07": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://www.sky.ac.jp/oc_setsumei.php"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D110310000020",
+    "home": "https://www.maebashiikuei-h.ed.jp/",
+    "pages": [
+      "https://www.maebashiikuei-h.ed.jp/entrance-exams/open-campus.php"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D138220600041",
+    "home": "https://toyo-h.esnet.ed.jp/",
+    "pages": [
+      "https://toyo-h.esnet.ed.jp/",
+      "https://toyo-h.esnet.ed.jp/koukai"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H113310500087",
+    "home": "https://www.jpa.ac.jp/",
+    "pages": [
+      "https://jpa.ac.jp/event/opencampus_2026_05/",
+      "https://jpa.ac.jp/event/online/",
+      "https://jpa.ac.jp/admissions/guidance/",
+      "https://jpa.ac.jp/event/opencampus_2026_06/"
+    ],
+    "dates": {
+      "2026-12-13": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://jpa.ac.jp/event/opencampus_2026_06/"
+        ]
+      },
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://jpa.ac.jp/event/opencampus_2026_06/"
+        ]
+      },
+      "2027-01-17": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://jpa.ac.jp/event/opencampus_2026_06/"
+        ]
+      },
+      "2027-01-24": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://jpa.ac.jp/event/opencampus_2026_06/"
+        ]
+      },
+      "2027-02-07": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://jpa.ac.jp/event/opencampus_2026_06/"
+        ]
+      },
+      "2027-02-28": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://jpa.ac.jp/event/opencampus_2026_06/"
+        ]
+      },
+      "2027-03-06": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://jpa.ac.jp/event/opencampus_2026_06/"
+        ]
+      },
+      "2027-03-07": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://jpa.ac.jp/event/opencampus_2026_06/"
+        ]
+      },
+      "2027-03-13": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://jpa.ac.jp/event/opencampus_2026_06/"
+        ]
+      },
+      "2027-03-14": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://jpa.ac.jp/event/opencampus_2026_06/"
+        ]
+      },
+      "2027-03-27": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://jpa.ac.jp/event/opencampus_2026_06/"
+        ]
+      },
+      "2027-03-28": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://jpa.ac.jp/event/opencampus_2026_06/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D126310000148",
+    "home": "https://ittoen.ed.jp/",
+    "pages": [
+      "https://ittoen.ed.jp/",
+      "https://ittoen.ed.jp/opencampus/"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://ittoen.ed.jp/opencampus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H113310900092",
+    "home": "https://car.ttc.ac.jp/",
+    "pages": [
+      "https://car.ttc.ac.jp/open-campus/",
+      "https://car.ttc.ac.jp/open_campus/experience-briefing/8994/",
+      "https://car.ttc.ac.jp/open_campus/experience-briefing/"
+    ],
+    "dates": {
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://car.ttc.ac.jp/open_campus/experience-briefing/8994/"
+        ]
+      },
+      "2026-12-23": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-01-09": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://car.ttc.ac.jp/open_campus/experience-briefing/"
+        ]
+      },
+      "2027-01-13": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-02-07": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          null
+        ],
+        "urls": [
+          "https://car.ttc.ac.jp/open-campus/",
+          "https://car.ttc.ac.jp/open_campus/experience-briefing/"
+        ]
+      },
+      "2027-02-10": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-02-25": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-03-31": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://car.ttc.ac.jp/open-campus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "F127310108170",
+    "home": "https://www.oiu.ac.jp/",
+    "pages": [
+      "https://www.oiu.ac.jp/taiken_activity/%E4%B8%96%E7%95%8C%E3%82%92%E6%97%85%E3%81%97%E3%81%A6%E5%B0%86%E6%9D%A5%E3%82%92%E8%A6%8B%E3%81%A4%E3%81%91%E3%81%9F%E3%81%84/",
+      "https://www.oiu.ac.jp/experience/",
+      "https://www.oiu.ac.jp/"
+    ],
+    "dates": {
+      "2026-12-20": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      }
+    }
+  },
+  {
+    "code": "F129310109257",
+    "home": "https://www.tezukayama-u.ac.jp/",
+    "pages": [
+      "https://www.tezukayama-u.ac.jp/admission/event/2026_1213/"
+    ],
+    "dates": {
+      "2026-12-13": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.tezukayama-u.ac.jp/admission/event/2026_1213/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D215248200015",
+    "home": "https://tsunan-ss.jp/",
+    "pages": [
+      "https://tsunan-ss.jp/",
+      "https://tsunan-ss.jp/admission/various_briefings/",
+      "https://tsunan-ss.jp/schoolinfo/event_schedule/",
+      "https://tsunan-ss.jp/schoolinfo/year_event_schedule/",
+      "https://tsunan-ss.jp/schoolinfo_category/event_schedule/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D127310000067",
+    "home": "https://www.osaka-jogakuin.ed.jp/",
+    "pages": [
+      "https://www.osaka-jogakuin.ed.jp/event/2565/",
+      "https://www.osaka-jogakuin.ed.jp/about/calendar/",
+      "https://www.osaka-jogakuin.ed.jp/careerguidance/hs-guidance/",
+      "https://www.osaka-jogakuin.ed.jp/careerguidance/jh-guidance/"
+    ],
+    "dates": {
+      "2026-12-16": {
+        "label": "yes",
+        "starts": [
+          "14:30"
+        ],
+        "urls": [
+          "https://www.osaka-jogakuin.ed.jp/event/2565/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H126310000327",
+    "home": "https://rakuwa-nursingschool.ac.jp/",
+    "pages": [
+      "https://rakuwa-nursingschool.ac.jp/open-campus/"
+    ],
+    "dates": {
+      "2027-01-09": {
+        "label": "yes",
+        "starts": [
+          "11:00"
+        ],
+        "urls": [
+          "https://rakuwa-nursingschool.ac.jp/open-campus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H145320186347",
+    "home": "https://www.miyajobi.ac.jp/",
+    "pages": [
+      "https://www.miyajobi.ac.jp/event_opencampus",
+      "https://www.miyajobi.ac.jp/campus/schedule",
+      "https://www.miyajobi.ac.jp/event",
+      "https://www.miyajobi.ac.jp/event_gakusetsu"
+    ],
+    "dates": {
+      "2027-01-23": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.miyajobi.ac.jp/event_gakusetsu"
+        ]
+      },
+      "2027-02-27": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.miyajobi.ac.jp/event_opencampus"
+        ]
+      },
+      "2027-03-20": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      }
+    }
+  },
+  {
+    "code": "D135310000209",
+    "home": "https://www.y-kojohs.jp/",
+    "pages": [
+      "https://www.y-kojohs.jp/taiken/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "G124310107270",
+    "home": "https://www.ktc.ac.jp/",
+    "pages": [
+      "https://www.ktc.ac.jp/nyushi/event/oc/",
+      "https://www.ktc.ac.jp/nyushi/event/gs/",
+      "https://www.ktc.ac.jp/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.ktc.ac.jp/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D139310000063",
+    "home": "https://www.kochi-chuo.ed.jp/",
+    "pages": [
+      "https://www.kochi-chuo.ed.jp/admission/openschool.html",
+      "https://www.kochi-chuo.ed.jp/calendar.html",
+      "https://www.kochi-chuo.ed.jp/index.html",
+      "https://www.kochi-chuo.ed.jp/news_detail322.html",
+      "https://www.kochi-chuo.ed.jp/news_detail330.html",
+      "https://www.kochi-chuo.ed.jp/news_detail343.html",
+      "https://www.kochi-chuo.ed.jp/news_detail461.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "G113310104588",
+    "home": "https://www.salesio-sp.ac.jp/",
+    "pages": [
+      "https://www.salesio-sp.ac.jp/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "F233310109722",
+    "home": "https://www.ksu.ac.jp/",
+    "pages": [
+      "https://www.ksu.ac.jp/",
+      "https://www.ksu.ac.jp/admissions/opencampus",
+      "https://www.ksu.ac.jp/admissions/workshop",
+      "https://www.ksu.ac.jp/event",
+      "https://www.ksu.ac.jp/news/news_main/%e3%80%902026%e5%b9%b4%e5%ba%a67%e6%9c%88%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9%e3%80%91%e6%b3%a8%e7%9b%ae%e3%81%ae%e3%82%a4%e3%83%99%e3%83%b3%e3%83%88",
+      "https://www.ksu.ac.jp/news/news_main/%e3%80%902026%e5%b9%b4%e5%ba%a68%e6%9c%88%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9%e3%80%91%e6%b3%a8%e7%9b%ae%e3%81%ae%e3%82%a4%e3%83%99%e3%83%b3%e3%83%88",
+      "https://www.ksu.ac.jp/news/news_main/2026%e5%b9%b4%e5%ba%a6%e7%ac%ac3%e5%9b%9e%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9%e3%82%92%e9%96%8b%e5%82%ac%ef%bc%81",
+      "https://www.ksu.ac.jp/news/news_main/2026%e5%b9%b4%e5%ba%a6%e7%ac%ac4%e5%9b%9e%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9%e3%82%92%e9%96%8b%e5%82%ac%ef%bc%81"
+    ],
+    "dates": {
+      "2027-03-13": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://www.ksu.ac.jp/admissions/opencampus"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D213299900031",
+    "home": "https://www.metro.ed.jp/tachikawa-s/",
+    "pages": [
+      "https://www.metro.ed.jp/tachikawa-s/guide/meeting.html",
+      "https://www.metro.ed.jp/tachikawa-s/guide/guidance_foreigner.html",
+      "https://www.metro.ed.jp/tachikawa-s/guide/guidance.html"
+    ],
+    "dates": {
+      "2027-02-13": {
+        "label": "yes",
+        "starts": [
+          "08:40"
+        ],
+        "urls": [
+          "https://www.metro.ed.jp/tachikawa-s/guide/meeting.html"
+        ]
+      }
+    }
+  },
+  {
+    "code": "F214310104980",
+    "home": "https://www.sagami-wu.ac.jp/",
+    "pages": [
+      "https://www.sagami-wu.ac.jp/",
+      "https://www.sagami-wu.ac.jp/news/20261212_10/",
+      "https://www.sagami-wu.ac.jp/exam/event-oc/open-campus/202612oc/",
+      "https://www.sagami-wu.ac.jp/exam/event-oc/open-campus/",
+      "https://www.sagami-wu.ac.jp/news-pickup/webopencampus/",
+      "https://www.sagami-wu.ac.jp/exam/event-oc/open-campus/2026_christmas/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D126310000184",
+    "home": "https://www.meitoku.ac.jp/",
+    "pages": [
+      "https://www.meitoku.ac.jp/examination-info/open-school",
+      "https://www.meitoku.ac.jp/oc/9645.php",
+      "https://www.meitoku.ac.jp/oc/716.php",
+      "https://www.meitoku.ac.jp/oc/9644.php"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.meitoku.ac.jp/examination-info/open-school"
+        ]
+      },
+      "2026-12-14": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.meitoku.ac.jp/examination-info/open-school"
+        ]
+      },
+      "2026-12-15": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.meitoku.ac.jp/examination-info/open-school"
+        ]
+      },
+      "2026-12-16": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.meitoku.ac.jp/examination-info/open-school"
+        ]
+      },
+      "2026-12-17": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.meitoku.ac.jp/examination-info/open-school"
+        ]
+      },
+      "2026-12-18": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.meitoku.ac.jp/examination-info/open-school"
+        ]
+      }
+    }
+  }
+]
