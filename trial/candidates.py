@@ -1,8 +1,9 @@
-"""Prepare the two model inputs in memory using the collector's date parser."""
+"""Gather date evidence and keep the exact excerpt shown to the model."""
 
 from collections import defaultdict
 from datetime import timedelta
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from unicodedata import category
 import re
 
 from collector.reviewed import PageDates
@@ -17,11 +18,7 @@ YEARLESS_END = BASELINE + timedelta(days=120)
 EVENT = re.compile(
     r"説明|オープン|オーキャン|(?<![A-Z])OC(?![A-Z])|体験|見学|相談|入学|ガイダンス|ツアー|フェス|フェア|"
     r"イベント|キャンパス|スクール|授業|講座|セミナー|進路|来校|公開|模擬|ワークショップ|学校紹介|"
-    r"見て|見に|アカデミー|カレッジ|ミーティング|学園祭|学校祭|高専祭|見せ|ガイド", re.I)
-ADMIN = re.compile(
-    r"申[し]?込|申請|受付(?:期間|締切|期限|開始日|終了日)|締[め]?切|〆切|出願|願書|試験|"
-    r"入試(?:日|実施|当日|$)|合格発表|掲載(?:日|日時)|"
-    r"更新(?:日|日時)|公開日|投稿(?:日|日時)|報告")
+    r"見て|見に|アカデミー|カレッジ|ミーティング|学園祭|学校祭|高専祭|見せ|ガイド|open\s*(?:campus|school)", re.I)
 CONTEXT_YEAR = re.compile(rf"(?<!\d){YEAR}(?P<fiscal>年度)?(?!\d)")
 MONTH_CUE = re.compile(r"(?<!\d)(1[0-2]|0?[1-9])\s*月(?![曜間額目])")
 MONTH_LIST = re.compile(r"(?<!\d)(?P<month>1[0-2]|0?[1-9])\s*月\s*\(([^)]{1,160})\)")
@@ -34,11 +31,6 @@ class TrialHTML(ReviewedHTML):
         super().__init__(select_name)
         self.title_parts = []
         self.in_title = False
-        self.source_parts = []
-
-    def feed(self, data):
-        self.source_parts.append(data)
-        super().feed(data)
 
     @property
     def title(self):
@@ -112,36 +104,39 @@ def month_label(line):
 
 @dataclass(frozen=True)
 class Evidence:
-    headings: tuple
+    headings: tuple[str, ...]
     line: str
-    before: tuple
-    after: tuple
-    admin: bool
-    focus_offset: int = 0
+    before: tuple[str, ...]
+    after: tuple[str, ...]
+    start: int
+    end: int
+    left: int
+    right: int
+
+    @property
+    def local(self):
+        return self.line[self.left:self.right]
 
     def lines(self):
-        before, after = [], []
-        for source, selected in ((reversed(self.before), before), (self.after, after)):
-            for line in source:
-                if next(date_references(line, allow_day_only=True), None):
-                    break
-                selected.append(line)
-        return (*self.headings[-1:], *reversed(before), self.line, *after)
+        return (*self.headings, *self.before, self.line, *self.after)
 
 
-def admin_date(line, ref, previous, following):
-    """Use date-local labels so an adjacent deadline does not taint the event date."""
-    before = line[previous:ref.start]
-    after = line[ref.end:following]
-    role = list(ADMIN.finditer(before))
-    if role:
-        tail = before[role[-1].end():]
-        if re.fullmatch(r"[\s:：・、。()（）【】\[\]の日時期限日付開始終了はまで（]*", tail):
-            return True
-    if ADMIN.match(after.lstrip(" :：()（）【】[]")) and not EVENT.search(before):
-        return True
-    local = before + after
-    return bool(ADMIN.search(local) and not EVENT.search(local))
+@dataclass(frozen=True)
+class Excerpt:
+    text: str
+    occurrences: tuple[Evidence, ...]
+
+
+def nearby_lines(dates, page, index, step):
+    if index is None:
+        return ()
+    rows = []
+    for offset in (1, 2):
+        i = index + offset * step
+        if not 0 <= i < len(dates.lines) or page.block_headings[i] != page.block_headings[index]:
+            break
+        rows.append(dates.lines[i])
+    return tuple(reversed(rows) if step < 0 else rows)
 
 
 def collect(page):
@@ -162,16 +157,17 @@ def collect(page):
                 continue
             year = next((value for part in (*reversed(headings), title) if (value := context_year(part, month))), None)
             through = LAST_DAY if year or ref.first.year or ref.last.year else YEARLESS_END
-            previous = refs[offset - 1].end if offset else 0
-            following = refs[offset + 1].start if offset + 1 < len(refs) else len(line)
+            previous = min(ref.start, refs[offset - 1].end) if offset else 0
+            following = max(ref.end, refs[offset + 1].start) if offset + 1 < len(refs) else len(line)
             table_row = len(refs) == 1 and index in page.table_rows
             window_start = 0 if table_row else max(0, ref.start - 180)
             window = line if table_row else line[window_start:ref.end + 180]
             evidence = Evidence(
                 tuple(headings), window,
-                tuple(text[-150:] for text in before), tuple(text[:150] for text in after),
-                admin_date(line, ref, previous, following),
-                ref.start - window_start,
+                nearby_lines(dates, page, index, -1),
+                nearby_lines(dates, page, index, 1),
+                ref.start - window_start, ref.end - window_start,
+                max(0, previous - window_start), min(len(window), following - window_start),
             )
             found = list(days_for(ref, year, through))
             if not found and year and ref.first == ref.last and ref.first.year is None:
@@ -179,7 +175,7 @@ def collect(page):
                 if concrete and ref.first.weekday not in (None, concrete.weekday()):
                     found = list(days_for(ref, None, YEARLESS_END))
             for day in found:
-                collected[day].setdefault((evidence.headings, evidence.line, evidence.admin), evidence)
+                collected[day].setdefault((evidence.headings, evidence.line, evidence.start, evidence.left), evidence)
 
     recent_months = {}
     for index, (line, refs, headings) in enumerate(zip(dates.lines, dates.rows, page.block_headings)):
@@ -210,7 +206,7 @@ def collect(page):
 
 
 def name_key(text):
-    return "".join(normalized(text).split())
+    return "".join(c for c in normalized(text) if not c.isspace() and category(c)[0] not in "PS")
 
 
 def nearby_clock(line, expected):
@@ -227,36 +223,27 @@ def nearby_clock(line, expected):
     return False
 
 
-def verify(name, start, occurrences):
-    """Return only a verdict, a checked time and a text-free reason."""
-    if not name or not (key := name_key(name)):
-        return False, None, "model_null"
-    matched = [item for item in occurrences if any(key in name_key(line) for line in item.lines())]
-    if not matched:
-        return False, None, "name_not_near_date"
-    eligible = [item for item in matched if not item.admin]
-    if not eligible:
-        return False, None, "administrative_date"
-    eligible = [item for item in eligible if EVENT.search(normalized(name))
-                or item.headings and EVENT.search(item.headings[-1])]
-    if not eligible:
-        return False, None, "event_word_missing"
-    if start is not None and not any(nearby_clock(line, start) for item in eligible for line in item.lines()):
-        return True, None, "start_not_near_date"
-    return True, start, None
-
-
-def excerpts(occurrences, limit=1500):
-    """Fit each date's distinct occurrences into one model message."""
-    if not occurrences:
-        return ""
-    budget = max(1, (limit - len(occurrences) + 1) // len(occurrences))
-    rows = []
-    for item in occurrences:
-        context = "\n".join(item.headings)[-min(120, budget // 6):] if budget >= 6 else ""
-        before = "\n".join(item.before)[-min(260, budget // 5):] if budget >= 5 else ""
-        after = "\n".join(item.after)[:min(260, budget // 5)]
-        available = max(1, budget - len(context) - len(before) - len(after) - 3)
-        start = max(0, min(item.focus_offset - available // 3, len(item.line) - available))
-        rows.append("\n".join(part for part in (context, before, item.line[start:start + available], after) if part))
-    return "\n".join(rows)[:limit]
+def excerpt_for(title, occurrences, limit=1800):
+    """Allocate space for the dated line, surrounding lines, and each heading level."""
+    title = f"タイトル: {title[:150]}"
+    available = limit - len(title) - 1
+    keep = min(len(occurrences), max(1, available // 220))
+    budget = available // keep - 1
+    fitted = []
+    for item in occurrences[:keep]:
+        heading_budget = min(360, budget // 3)
+        heading_width = (heading_budget - len(item.headings)) // max(1, len(item.headings))
+        headings = tuple(text[:heading_width] for text in item.headings) if heading_width > 0 else ()
+        neighbor_budget = min(260, budget // 5)
+        before = "\n".join(item.before)[-neighbor_budget:].splitlines()
+        after = "\n".join(item.after)[:neighbor_budget].splitlines()
+        width = budget - len("\n".join((*headings, *before, *after))) - 2
+        start = max(0, min(item.start - width // 3, len(item.line) - width))
+        end = start + width
+        fitted.append(replace(
+            item, headings=headings, before=tuple(before), after=tuple(after), line=item.line[start:end],
+            start=item.start - start, end=min(width, item.end - start),
+            left=max(0, item.left - start), right=min(width, item.right - start),
+        ))
+    rows = tuple(fitted)
+    return Excerpt("\n".join((title, *("\n".join(row.lines()) for row in rows))), rows)

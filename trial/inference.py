@@ -10,7 +10,7 @@ from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from collector.reviewed import valid_clock
-from trial.settings import BASELINE, HERE, LAST_DAY, context_size
+from trial.settings import BASELINE, HERE, LAST_DAY
 
 PROMPT = (HERE / "prompt.txt").read_text(encoding="utf-8").strip()
 SOURCE_END = "</school-source>\n\n"
@@ -43,9 +43,9 @@ def number(value):
 def prefix(school, material):
     name = escape(school["name"], quote=False)
     city = escape(school["municipality"], quote=False)
-    return (f"{PROMPT}\n\n学校名: {name}。所在地: {city}。学校種: {school['audience']}。\n"
-            f"基準日: {BASELINE}。対象期間の末日: {LAST_DAY}。\n"
-            f"学校資料\n<school-source>{material}{SOURCE_END}")
+    return (f"{PROMPT}\n\n基準日: {BASELINE}。対象期間の末日: {LAST_DAY}。\n"
+            f"学校名: {name}。所在地: {city}。{school['audience']}\n"
+            f"学校資料\n<school-source>{escape(material, quote=False)}{SOURCE_END}")
 
 
 def question(day):
@@ -55,29 +55,23 @@ def question(day):
 
 
 class Llama:
-    def __init__(self, model, port, timeout, deadline, *, full_timeout):
+    def __init__(self, model, port, timeout, deadline):
         self.url = f"http://127.0.0.1:{port}"
         self.model = model
         self.timeout = timeout
-        self.full_timeout = full_timeout
         self.deadline = deadline
         self.opener = build_opener(ProxyHandler({}), LocalOnly())
-        self.reasoning = model == "gpt-oss"
-        self.max_tokens = 600 if self.reasoning else 128
-        self.prompt_limit = context_size(model) - self.max_tokens - 96
-        self.options = ({"reasoning_effort": "low"} if self.reasoning else
-                        {"reasoning_effort": "none", "chat_template_kwargs": {"enable_thinking": False}})
 
-    def post(self, path, data, *, cap=512_000, timeout=None):
+    def post(self, path, data):
         remaining = self.deadline - time.monotonic()
         if remaining <= 0:
             raise Deadline()
         body = json.dumps(data, ensure_ascii=False).encode("utf-8", errors="replace")
         request = Request(self.url + path, data=body, headers={"Content-Type": "application/json"})
         try:
-            with self.opener.open(request, timeout=min(timeout or self.timeout, remaining)) as answer:
-                reply = answer.read(cap + 1)
-            if len(reply) > cap:
+            with self.opener.open(request, timeout=min(self.timeout, remaining)) as answer:
+                reply = answer.read(512_001)
+            if len(reply) > 512_000:
                 raise InferenceError("response_too_large")
             return json.loads(reply)
         except HTTPError as error:
@@ -90,28 +84,15 @@ class Llama:
         except ValueError:
             raise InferenceError("invalid_response_json") from None
 
-    def count_prompt(self, text):
-        try:
-            formatted = self.post("/apply-template", {
-                "messages": [{"role": "user", "content": text}], **self.options,
-            }, cap=16 * 1024 ** 2)["prompt"]
-            tokens = self.post("/tokenize", {
-                "content": formatted, "add_special": True, "parse_special": True,
-            }, cap=16 * 1024 ** 2)["tokens"]
-            if isinstance(tokens, list):
-                return len(tokens)
-        except (KeyError, TypeError):
-            pass
-        raise InferenceError("invalid_tokenization_response")
-
-    def request(self, text, telemetry, *, full=False):
+    def request(self, text, telemetry):
         start = time.monotonic()
         try:
             response = self.post("/v1/chat/completions", {
                 "model": self.model, "messages": [{"role": "user", "content": text}],
-                "temperature": 0, "cache_prompt": True, **self.options,
-                "max_tokens": self.max_tokens, "response_format": {"type": "json_schema", "schema": SCHEMA},
-            }, timeout=self.full_timeout if full else self.timeout)
+                "temperature": 0, "cache_prompt": True, "reasoning_effort": "none",
+                "chat_template_kwargs": {"enable_thinking": False},
+                "max_tokens": 128, "response_format": {"type": "json_schema", "schema": SCHEMA},
+            })
         finally:
             telemetry["seconds"] = round(time.monotonic() - start, 3)
         try:
@@ -129,7 +110,7 @@ class Llama:
             if choice.get("finish_reason") == "length":
                 raise InferenceError("output_truncated")
             message = choice["message"]
-            if not self.reasoning and message.get("reasoning_content"):
+            if message.get("reasoning_content"):
                 raise InferenceError("thinking_enabled")
             result = json.loads(message["content"])
         except (AttributeError, KeyError, TypeError, ValueError):
@@ -139,13 +120,3 @@ class Llama:
                 or not (result["start"] is None or valid_clock(result["start"]))):
             raise InferenceError("invalid_output_schema")
         return result["name"], result["start"]
-
-    def probe_cache(self):
-        school = {"name": "試行学校", "municipality": "試行市", "audience": "高等学校"}
-        material = "".join(f"<p>開催日程を掲載しています。案内番号 {i}。</p>" for i in range(48))
-        shared = prefix(school, material)
-        self.request(shared + question("2027-02-20"), {})
-        followup = {}
-        self.request(shared + question("2027-02-21"), followup)
-        rules_tokens = self.count_prompt(prefix(school, "") + question("2027-02-21"))
-        return (followup.get("cached_tokens") or 0) > rules_tokens

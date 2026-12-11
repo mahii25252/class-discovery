@@ -1,12 +1,8 @@
 {
-  "set": "dev",
+  "set": "both",
   "models": [
-    "gemma-e4b",
-    "qwen-9b",
-    "gemma-12b",
     "gemma-26b",
-    "gpt-oss",
-    "qwen-35b"
+    "gemma-e4b"
   ],
   "shards": 3
 }

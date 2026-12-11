@@ -1,4 +1,4 @@
-"""Share approved HTML responses across the four methods."""
+"""Share approved HTML responses between the collector and excerpt extraction."""
 
 from pathlib import Path
 

@@ -9,22 +9,21 @@ import sys
 if not __package__:
     sys.path[0] = str(Path(__file__).resolve().parent.parent)
 
-from trial.settings import BASELINE, HERE, LAST_DAY, MODELS, matrix, read, write
+from trial.settings import BASELINE, HERE, LAST_DAY, MODELS, matrix, read, selected_sets, write
 
-METHODS = ("R", "D", "E", "D_or_R", "D_and_R", "E_or_R", "E_and_R", "D_and_E")
-COMBINATIONS = (("D", "R", True), ("D", "R", False), ("E", "R", True), ("E", "R", False), ("D", "E", False))
+METHODS = ("R", "E_raw", "E", "E_or_R", "E_and_R")
 
 
 def ratio(numerator, denominator):
     return round(numerator / denominator, 4) if denominator else None
 
 
-def predictions(method):
+def predictions(method, *, raw=False):
     result = defaultdict(lambda: {"urls": set(), "starts": set()})
     for row in method["decisions"]:
-        if row["event"]:
+        if row["raw_event" if raw else "event"]:
             result[row["date"]]["urls"].add(row["url"])
-            if row["start"] is not None:
+            if not raw and row["start"] is not None:
                 result[row["date"]]["starts"].add(row["start"])
     return result
 
@@ -32,45 +31,33 @@ def predictions(method):
 def methods_for(result):
     methods = result["methods"]
     ready = {key: (predictions(value), value["seconds"]) for key, value in methods.items()
-             if key in ("R", "D", "E") and value["status"] == "complete"}
-    for left, right, union in COMBINATIONS:
-        if left not in ready or right not in ready:
-            continue
-        (first, first_seconds), (second, second_seconds) = ready[left], ready[right]
+             if key in ("R", "E") and value["status"] == "complete"}
+    if "E" in ready and all("raw_event" in row for row in methods["E"]["decisions"]):
+        ready["E_raw"] = predictions(methods["E"], raw=True), methods["E"]["seconds"]
+    if not {"E", "R"} <= ready.keys():
+        return ready
+    (first, first_seconds), (second, second_seconds) = ready["E"], ready["R"]
+    empty = {"urls": set(), "starts": set()}
+    for union in (True, False):
         joined = {}
-        empty = {"urls": set(), "starts": set()}
         for day in (first.keys() | second.keys() if union else first.keys() & second.keys()):
             a, b = first.get(day, empty), second.get(day, empty)
             joined[day] = {"urls": a["urls"] | b["urls"],
                            "starts": a["starts"] | b["starts"] if union else a["starts"] & b["starts"]}
-        ready[f"{left}_{'or' if union else 'and'}_{right}"] = joined, first_seconds + second_seconds
+        ready["E_or_R" if union else "E_and_R"] = joined, first_seconds + second_seconds
     return ready
 
 
-def d_cache(schools):
-    requests = []
-    pages = []
-    for school in schools:
-        method = school["methods"].get("D", {})
-        requests.extend(request for request in method.get("requests", ()) if request.get("followup"))
-        pages.extend(method.get("pages", ()))
-    measured = [request for request in requests
-                if request.get("cached_tokens") is not None and request.get("input_tokens") is not None]
-    cached = sum(request["cached_tokens"] for request in measured)
-    prompt = sum(request["input_tokens"] for request in measured)
-    return {"followup_requests": len(requests), "measured_followups": len(measured),
-            "followups_with_cache": sum(request["cached_tokens"] > 0 for request in measured),
-            "cached_tokens": cached, "input_tokens": prompt, "cached_fraction": ratio(cached, prompt),
-            "cached_tokens_per_followup": ratio(cached, len(measured)),
-            "truncated_pages": sum(page.get("truncated", False) for page in pages)}
-
-
-def verification(schools, method):
-    requests = [row for school in schools for row in school["methods"].get(method, {}).get("requests", ())]
-    reasons = Counter(row["verification"] for row in requests if "verification" in row)
+def verification(schools):
+    methods = [school["methods"].get("E", {}) for school in schools]
+    requests = [row for method in methods for row in method.get("requests", ())]
+    decisions = [row for method in methods for row in method.get("decisions", ())]
+    reasons = Counter(reason for row in decisions for reason in row.get("reasons", ()))
     null = reasons.pop("model_null", 0)
-    time_removed = reasons.pop("start_not_near_date", 0)
-    return {"model_null": null, "start_removed": time_removed, "rejected": sum(reasons.values()),
+    time_removed = reasons.pop("start_not_in_excerpt", 0)
+    reasons.pop("inference_error", None)
+    rejected = sum(row.get("raw_event") is True and not row["event"] for row in decisions)
+    return {"model_null": null, "start_removed": time_removed, "rejected": rejected,
             "reasons": dict(sorted(reasons.items())),
             "errors": dict(sorted(Counter(row["error"] for row in requests if "error" in row).items()))}
 
@@ -86,7 +73,7 @@ class Score:
         self.errors = {key: [] for key in ("false_positive", "false_negative", "date_not_found",
                                           "truth_page_unavailable")}
 
-    def school(self, code, truth, pages, universe, predicted, seconds):
+    def school(self, code, truth, pages, universe, predicted, seconds, *, compare_start=True):
         self.counts["scored_schools"] += 1
         self.seconds += seconds
         pages_read = {page["url"] for page in pages if page["status"] == "complete"}
@@ -104,7 +91,7 @@ class Score:
             if expected and actual:
                 self.counts["true_positive"] += 1
                 starts = {value for value in target["starts"] if value is not None}
-                if starts:
+                if starts and compare_start:
                     self.counts["known_start_dates"] += 1
                     self.counts["exact_start_dates"] += starts == predicted[day]["starts"]
             elif actual:
@@ -166,7 +153,8 @@ def score(truth, results, models, include_errors):
             for predicted, _ in ready.values():
                 universe.update(predicted)
             for method, (predicted, seconds) in ready.items():
-                totals[method].school(code, labels, school["pages"], universe, predicted, seconds)
+                totals[method].school(code, labels, school["pages"], universe, predicted, seconds,
+                                      compare_start=method != "E_raw")
         output[model] = {
             "schools": dict(counts),
             "unprocessed_schools": sum(counts[key] for key in ("missing_result", "pending", "budget", "running")),
@@ -176,10 +164,29 @@ def score(truth, results, models, include_errors):
                                                  sum("seconds" in s for s in schools.values())),
             "methods": {method: total.results(len(truth), include_errors) for method, total in totals.items()},
         }
-        output[model]["methods"]["D"]["cache"] = d_cache(schools.values())
-        for method in ("D", "E"):
-            output[model]["methods"][method]["verification"] = verification(schools.values(), method)
+        output[model]["methods"]["E"]["verification"] = verification(schools.values())
     return output
+
+
+def truth_from(path):
+    return {row["code"]: {day: label for day, label in row["dates"].items()
+                          if BASELINE.isoformat() <= day <= LAST_DAY.isoformat()}
+            for row in read(path)}
+
+
+def score_sets(truth, results, models, include_errors):
+    by_set = {group: [] for group in truth}
+    for result in results:
+        sets = [group for group, schools in truth.items() if result["schools"].keys() & schools.keys()]
+        group = result.get("set")
+        if group is None and len(sets) == 1:
+            group = sets[0]
+        if group is None and not result["schools"]:
+            continue
+        if group not in truth or result["schools"].keys() - truth[group].keys():
+            raise ValueError("unexpected result set or school")
+        by_set[group].append(result)
+    return {group: score(expected, by_set[group], models, include_errors) for group, expected in truth.items()}
 
 
 def main():
@@ -192,15 +199,17 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("results", nargs="*", type=Path)
     args = parser.parse_args()
+    results = [read(path) for path in args.results]
     if args.config:
         config = read(args.config)
         matrix(config)
-        args.schools = HERE / f"schools-{config['set']}.json"
-        args.model.extend(config["models"])
-    truth = {row["code"]: {day: label for day, label in row["dates"].items()
-                           if BASELINE.isoformat() <= day <= LAST_DAY.isoformat()}
-             for row in read(args.schools)}
-    output = score(truth, (read(path) for path in args.results), args.model, not args.summary)
+        sets = selected_sets(config["set"])
+        output = score_sets({group: truth_from(HERE / f"schools-{group}.json") for group in sets},
+                            results, args.model + config["models"], not args.summary)
+        if len(sets) == 1:
+            output = output[sets[0]]
+    else:
+        output = score(truth_from(args.schools), results, args.model, not args.summary)
     if args.out is not None:
         write(args.out, output)
     else:

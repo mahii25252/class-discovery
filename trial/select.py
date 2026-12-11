@@ -122,11 +122,15 @@ def main():
     if len(dev) != SET_SIZES["dev"]:
         raise ValueError("unexpected dev size")
     registry = {row["code"]: row for row in read(args.registry)["schools"]}
+    localities = {municipality(row["address"]) for row in registry.values()}
+    prefectures = {row["prefecture"] for row in registry.values()}
     identities = {}
     for code in sorted({row["code"] for row in dev + test}):
         public = registry[code]
         identities[code] = {"name": public["name"], "municipality": municipality(public["address"])}
     write(HERE / "school-identities.json", identities)
+    write(HERE / "localities.json", {"municipalities": sorted(localities - {""}),
+                                      "prefectures": sorted(prefectures)})
     write(dev_path, dev)
     print("dev", len(dev), dict(sorted(Counter(row["code"][:2] for row in dev).items())))
 
