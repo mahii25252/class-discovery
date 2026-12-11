@@ -551,5 +551,547 @@
         ]
       }
     }
+  },
+  {
+    "code": "F222310106407",
+    "home": "https://www.hamagaku.ac.jp/hamatan/admission/event/opencampus/",
+    "pages": [
+      "https://www.hamagaku.ac.jp/hamatan/admission/event/opencampus/",
+      "https://www.hamagaku.ac.jp/hamatan/exam/opencampusform/",
+      "https://www.hamagaku.ac.jp/hamatan/guide/simulation/",
+      "https://www.hamagaku.ac.jp/hamatan/admission/event/",
+      "https://www.hamagaku.ac.jp/hamatan/campus/schedule/"
+    ],
+    "dates": {
+      "2026-12-22": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.hamagaku.ac.jp/hamatan/admission/event/opencampus/"
+        ]
+      },
+      "2026-12-23": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.hamagaku.ac.jp/hamatan/admission/event/opencampus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D119210000327",
+    "home": "https://www.seishu.kai.ed.jp/",
+    "pages": [
+      "https://www.seishu.kai.ed.jp/openschool/",
+      "https://www.seishu.kai.ed.jp/category/openschool/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "F205310101136",
+    "home": "https://www.misono-jc.ac.jp/opencampus.html",
+    "pages": [
+      "https://www.misono-jc.ac.jp/opencampus.html"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://www.misono-jc.ac.jp/opencampus.html"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H146310000127",
+    "home": "https://plus01071.office.synapse.ne.jp/",
+    "pages": [
+      "https://plus01071.office.synapse.ne.jp/",
+      "https://plus01071.office.synapse.ne.jp/experience"
+    ],
+    "dates": {
+      "2027-03-27": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://plus01071.office.synapse.ne.jp/experience"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H130210000047",
+    "home": "https://www.pref.wakayama.lg.jp/prefg/nourindaigaku/index.html",
+    "pages": [
+      "https://www.pref.wakayama.lg.jp/prefg/nourindaigaku/index.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H112310000261",
+    "home": "https://www.cdg.ac.jp/",
+    "pages": [
+      "https://www.cdg.ac.jp/opencampus.html"
+    ],
+    "dates": {
+      "2027-01-11": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.cdg.ac.jp/opencampus.html"
+        ]
+      },
+      "2027-02-07": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.cdg.ac.jp/opencampus.html"
+        ]
+      },
+      "2027-03-14": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.cdg.ac.jp/opencampus.html"
+        ]
+      },
+      "2027-03-27": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.cdg.ac.jp/opencampus.html"
+        ]
+      },
+      "2027-03-28": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.cdg.ac.jp/opencampus.html"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H113311600191",
+    "home": "https://www.soen.ac.jp/",
+    "pages": [
+      "https://soen.ac.jp/soen-info/event-info/1816/",
+      "https://soen.ac.jp/",
+      "https://soen.ac.jp/campuslife/schedule.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D111210000174",
+    "home": "https://sugito-ah.spec.ed.jp/",
+    "pages": [
+      "https://sugito-ah.spec.ed.jp/%E4%BD%93%E9%A8%93%E5%85%A5%E5%AD%A6",
+      "https://sugito-ah.spec.ed.jp/%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A",
+      "https://sugito-ah.spec.ed.jp/page_%E6%8E%88%E6%A5%AD%E5%85%AC%E9%96%8B",
+      "https://sugito-ah.spec.ed.jp/page_20250619042708",
+      "https://sugito-ah.spec.ed.jp/"
+    ],
+    "dates": {
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://sugito-ah.spec.ed.jp/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H101310100370",
+    "home": "https://www.skb.ac.jp/skb/",
+    "pages": [
+      "https://www.skb.ac.jp/skb/opencampus/trial-lesson/",
+      "https://www.skb.ac.jp/skb/opencampus/description/",
+      "https://www.skb.ac.jp/skb/opencampus/online/",
+      "https://www.skb.ac.jp/skb/opencampus/trial-lesson/bus/",
+      "https://www.skb.ac.jp/skb/opencampus/trial-lesson/lodging/",
+      "https://www.skb.ac.jp/skb/opencampus/myclass/",
+      "https://www.skb.ac.jp/skb/opencampus/guidance/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "11:00",
+          "14:30"
+        ],
+        "urls": [
+          "https://www.skb.ac.jp/skb/opencampus/trial-lesson/"
+        ]
+      },
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          "11:00"
+        ],
+        "urls": [
+          "https://www.skb.ac.jp/skb/opencampus/trial-lesson/"
+        ]
+      },
+      "2026-12-26": {
+        "label": "yes",
+        "starts": [
+          "11:00"
+        ],
+        "urls": [
+          "https://www.skb.ac.jp/skb/opencampus/trial-lesson/"
+        ]
+      },
+      "2027-01-09": {
+        "label": "yes",
+        "starts": [
+          "11:00"
+        ],
+        "urls": [
+          "https://www.skb.ac.jp/skb/opencampus/trial-lesson/"
+        ]
+      },
+      "2027-01-12": {
+        "label": "yes",
+        "starts": [
+          "11:00"
+        ],
+        "urls": [
+          "https://www.skb.ac.jp/skb/opencampus/trial-lesson/"
+        ]
+      },
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          "11:00"
+        ],
+        "urls": [
+          "https://www.skb.ac.jp/skb/opencampus/trial-lesson/"
+        ]
+      },
+      "2027-03-27": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.skb.ac.jp/skb/opencampus/trial-lesson/bus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D113311900053",
+    "home": "https://www.tokyo-kasei.ed.jp/",
+    "pages": [
+      "https://www.tokyo-kasei.ed.jp/11609.html",
+      "https://www.tokyo-kasei.ed.jp/junior/tour",
+      "https://www.tokyo-kasei.ed.jp/senior/tour"
+    ],
+    "dates": {
+      "2026-12-24": {
+        "label": "yes",
+        "starts": [
+          "13:30"
+        ],
+        "urls": [
+          "https://www.tokyo-kasei.ed.jp/senior/tour"
+        ]
+      },
+      "2026-12-25": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://www.tokyo-kasei.ed.jp/senior/tour"
+        ]
+      },
+      "2026-12-26": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://www.tokyo-kasei.ed.jp/senior/tour"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H120320100063",
+    "home": "https://www.isizaka-gakuen.com/cook/",
+    "pages": [
+      "https://www.isizaka-gakuen.com/cook/index.php/trial"
+    ],
+    "dates": {
+      "2027-03-31": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.isizaka-gakuen.com/cook/index.php/trial"
+        ]
+      },
+      "2027-04-24": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.isizaka-gakuen.com/cook/index.php/trial"
+        ]
+      },
+      "2027-05-22": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.isizaka-gakuen.com/cook/index.php/trial"
+        ]
+      },
+      "2027-06-19": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.isizaka-gakuen.com/cook/index.php/trial"
+        ]
+      },
+      "2027-07-29": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.isizaka-gakuen.com/cook/index.php/trial"
+        ]
+      },
+      "2027-07-30": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.isizaka-gakuen.com/cook/index.php/trial"
+        ]
+      },
+      "2027-08-28": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.isizaka-gakuen.com/cook/index.php/trial"
+        ]
+      },
+      "2027-10-02": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.isizaka-gakuen.com/cook/index.php/trial"
+        ]
+      },
+      "2028-03-31": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.isizaka-gakuen.com/cook/index.php/trial"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H123310000446",
+    "home": "https://www.nagoyabiyo.ac.jp/",
+    "pages": [
+      "https://nagoyabiyo.ac.jp/admissions-guide/open-campus/",
+      "https://nagoyabiyo.ac.jp/admissions-guide/open-campus-application/"
+    ],
+    "dates": {
+      "2027-02-27": {
+        "label": "yes",
+        "starts": [
+          "11:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://nagoyabiyo.ac.jp/admissions-guide/open-campus-application/",
+          "https://nagoyabiyo.ac.jp/admissions-guide/open-campus/"
+        ]
+      },
+      "2027-03-27": {
+        "label": "yes",
+        "starts": [
+          "11:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://nagoyabiyo.ac.jp/admissions-guide/open-campus-application/",
+          "https://nagoyabiyo.ac.jp/admissions-guide/open-campus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D127310000628",
+    "home": "https://www.kohs.ed.jp/",
+    "pages": [
+      "https://www.kohs.ed.jp/information/38416/",
+      "https://www.kohs.ed.jp/guidance-high/overseas-experience/",
+      "https://www.kohs.ed.jp/guidance-junior/overseas-experience/",
+      "https://www.kohs.ed.jp/guidance-high/",
+      "https://www.kohs.ed.jp/guidance-high/course-guidance/",
+      "https://www.kohs.ed.jp/guidance-junior/"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.kohs.ed.jp/information/38416/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D126310000255",
+    "home": "https://kyoto-seisho.ed.jp/",
+    "pages": [
+      "https://kyoto-seisho.ed.jp/",
+      "https://kyoto-seisho.ed.jp/newss/%e6%8e%88%e6%a5%ad%e8%a6%8b%e5%ad%a6%e4%bc%9a/",
+      "https://kyoto-seisho.ed.jp/schooltour/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://kyoto-seisho.ed.jp/newss/%e6%8e%88%e6%a5%ad%e8%a6%8b%e5%ad%a6%e4%bc%9a/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H127310002119",
+    "home": "https://koide-beauty.ac.jp/",
+    "pages": [
+      "https://koide-beauty.ac.jp/",
+      "https://koide-beauty.ac.jp/006/opencampus.html",
+      "https://koide-beauty.ac.jp/005/02/ao.html",
+      "https://koide-beauty.ac.jp/cn15/009blog_oc.html"
+    ],
+    "dates": {
+      "2027-02-08": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://koide-beauty.ac.jp/006/opencampus.html"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H142310000327",
+    "home": "https://sasebobiyou.com/",
+    "pages": [
+      "https://sasebobiyou.com/blog_articles/1783658465.html",
+      "https://sasebobiyou.com/011.html",
+      "https://sasebobiyou.com/018.html",
+      "https://sasebobiyou.com/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "F123310106728",
+    "home": "https://www.tokaigakuen-u.ac.jp/",
+    "pages": [
+      "https://www.tokaigakuen-u.ac.jp/admissions/event/opencampus/",
+      "https://www.tokaigakuen-u.ac.jp/campus_life/event_calendar/",
+      "https://www.tokaigakuen-u.ac.jp/admissions/event/manabi/",
+      "https://www.tokaigakuen-u.ac.jp/future_students/",
+      "https://www.tokaigakuen-u.ac.jp/news/5773/"
+    ],
+    "dates": {
+      "2027-03-28": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.tokaigakuen-u.ac.jp/news/5773/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D140213000146",
+    "home": "https://jonan.fku.ed.jp/",
+    "pages": [
+      "https://jonan.fku.ed.jp/junior/taiknnnyuugaku/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D114220510048",
+    "home": "https://www.pen-kanagawa.ed.jp/fujisawaseiryu-h/",
+    "pages": [
+      "https://www.pen-kanagawa.ed.jp/fujisawaseiryu-h/nyugaku/yotei.html"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.pen-kanagawa.ed.jp/fujisawaseiryu-h/nyugaku/yotei.html"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D126210000453",
+    "home": "https://www.kyoto-be.ne.jp/kitakuwada-hs/cms/",
+    "pages": [
+      "https://www.kyoto-be.ne.jp/kitakuwada-hs/cms/"
+    ],
+    "dates": {}
   }
 ]

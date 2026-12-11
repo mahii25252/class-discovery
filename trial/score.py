@@ -11,7 +11,8 @@ if not __package__:
 
 from trial.settings import BASELINE, HERE, LAST_DAY, MODELS, matrix, read, write
 
-METHODS = ("A", "B", "C", "R", "B_and_R", "B_or_R", "C_and_R", "C_or_R")
+METHODS = ("R", "D", "E", "D_or_R", "D_and_R", "E_or_R", "E_and_R", "D_and_E")
+COMBINATIONS = (("D", "R", True), ("D", "R", False), ("E", "R", True), ("E", "R", False), ("D", "E", False))
 
 
 def ratio(numerator, denominator):
@@ -31,29 +32,26 @@ def predictions(method):
 def methods_for(result):
     methods = result["methods"]
     ready = {key: (predictions(value), value["seconds"]) for key, value in methods.items()
-             if value["status"] == "complete"}
-    for method in ("B", "C"):
-        if method not in ready or "R" not in ready:
+             if key in ("R", "D", "E") and value["status"] == "complete"}
+    for left, right, union in COMBINATIONS:
+        if left not in ready or right not in ready:
             continue
-        (model, model_seconds), (rule, rule_seconds) = ready[method], ready["R"]
-        ready[f"{method}_and_R"] = ({
-            day: {"urls": model[day]["urls"] | rule[day]["urls"],
-                  "starts": model[day]["starts"] & rule[day]["starts"]}
-            for day in model.keys() & rule.keys()
-        }, model_seconds + rule_seconds)
+        (first, first_seconds), (second, second_seconds) = ready[left], ready[right]
+        joined = {}
         empty = {"urls": set(), "starts": set()}
-        ready[f"{method}_or_R"] = ({
-            day: {key: model.get(day, empty)[key] | rule.get(day, empty)[key] for key in empty}
-            for day in model.keys() | rule.keys()
-        }, model_seconds + rule_seconds)
+        for day in (first.keys() | second.keys() if union else first.keys() & second.keys()):
+            a, b = first.get(day, empty), second.get(day, empty)
+            joined[day] = {"urls": a["urls"] | b["urls"],
+                           "starts": a["starts"] | b["starts"] if union else a["starts"] & b["starts"]}
+        ready[f"{left}_{'or' if union else 'and'}_{right}"] = joined, first_seconds + second_seconds
     return ready
 
 
-def c_cache(schools):
+def d_cache(schools):
     requests = []
     pages = []
     for school in schools:
-        method = school["methods"].get("C", {})
+        method = school["methods"].get("D", {})
         requests.extend(request for request in method.get("requests", ()) if request.get("followup"))
         pages.extend(method.get("pages", ()))
     measured = [request for request in requests
@@ -65,6 +63,16 @@ def c_cache(schools):
             "cached_tokens": cached, "input_tokens": prompt, "cached_fraction": ratio(cached, prompt),
             "cached_tokens_per_followup": ratio(cached, len(measured)),
             "truncated_pages": sum(page.get("truncated", False) for page in pages)}
+
+
+def verification(schools, method):
+    requests = [row for school in schools for row in school["methods"].get(method, {}).get("requests", ())]
+    reasons = Counter(row["verification"] for row in requests if "verification" in row)
+    null = reasons.pop("model_null", 0)
+    time_removed = reasons.pop("start_not_near_date", 0)
+    return {"model_null": null, "start_removed": time_removed, "rejected": sum(reasons.values()),
+            "reasons": dict(sorted(reasons.items())),
+            "errors": dict(sorted(Counter(row["error"] for row in requests if "error" in row).items()))}
 
 
 def locations(code, day, urls):
@@ -168,7 +176,9 @@ def score(truth, results, models, include_errors):
                                                  sum("seconds" in s for s in schools.values())),
             "methods": {method: total.results(len(truth), include_errors) for method, total in totals.items()},
         }
-        output[model]["methods"]["C"]["cache"] = c_cache(schools.values())
+        output[model]["methods"]["D"]["cache"] = d_cache(schools.values())
+        for method in ("D", "E"):
+            output[model]["methods"][method]["verification"] = verification(schools.values(), method)
     return output
 
 

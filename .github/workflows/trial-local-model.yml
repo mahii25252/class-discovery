@@ -55,6 +55,20 @@ jobs:
           }
           directory="$RUNNER_TEMP/local-model"
           mkdir -p "$directory/bin" "$RUNNER_TEMP/trial-results"
+          asset="$(python3 -m trial.settings "$TRIAL_MODEL")"
+          read -r _ model_size _ <<< "$asset"
+          required=$((model_size + 1600000000))
+          df -h "$directory"
+          available="$(df --output=avail -B1 "$directory" | tail -n1)"
+          if (( available < required )); then
+            sudo rm -rf -- /usr/share/dotnet /usr/local/lib/android
+            df -h "$directory"
+            available="$(df --output=avail -B1 "$directory" | tail -n1)"
+          fi
+          if (( available < required )); then
+            echo '::error::Not enough runner disk space for the verified model download.'
+            exit 1
+          fi
           download llama "$directory/llama.tar.gz"
           tar -xzf "$directory/llama.tar.gz" -C "$directory/bin" --no-same-owner
           download "$TRIAL_MODEL" "$directory/model.gguf"
@@ -66,17 +80,44 @@ jobs:
           server="$(find "$directory/bin" -type f -name llama-server -print -quit)"
           test -n "$server"
           export LD_LIBRARY_PATH="$(dirname "$server")"
-          # Full SWA storage is larger on Gemma 12B. Keep its compact cache and
-          # checkpoint it, as with the recurrent state in LFM.
+          context_size=32768
+          batch_size=512
+          ubatch=512
+          context_options=(--ctx-checkpoints 3 --checkpoint-min-step 0)
           case "$TRIAL_MODEL" in
-            gemma-e2b|gemma-e4b) context_options=(--swa-full --ctx-checkpoints 0) ;;
-            *) context_options=(--ctx-checkpoints 3 --checkpoint-min-step 0) ;;
+            gemma-e4b) context_options=(--swa-full --ctx-checkpoints 0) ;;
+            gemma-26b|gpt-oss|qwen-35b)
+              context_size=16384
+              batch_size=256
+              ubatch=128
+              context_options=(--ctx-checkpoints 2 --checkpoint-min-step 0 --no-repack
+                               --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0)
+              ;;
           esac
+          reasoning=(--reasoning off --reasoning-budget 0)
+          if [[ "$TRIAL_MODEL" == gpt-oss ]]; then
+            reasoning=(--reasoning on --reasoning-effort low)
+          fi
+
+          startup_log="$directory/startup.log"
+          log_pipe="$directory/server-output"
+          ready_file="$directory/ready"
+          mkfifo "$log_pipe"
+          (
+            while IFS= read -r line; do
+              if [[ -e "$ready_file" ]]; then
+                cat >/dev/null
+                break
+              fi
+              printf '%s\n' "$line" >> "$startup_log"
+            done
+          ) < "$log_pipe" &
+          log_pid=$!
           "$server" --model "$directory/model.gguf" --alias "$TRIAL_MODEL" \
             --host 127.0.0.1 --port 8080 --threads "$(nproc)" --threads-batch "$(nproc)" \
-            --parallel 1 --ctx-size 32768 --n-gpu-layers 0 --cache-prompt --no-context-shift \
-            --batch-size 512 --ubatch-size 128 --cache-ram 0 --no-cache-idle-slots "${context_options[@]}" \
-            --reasoning off --reasoning-budget 0 --log-disable >/dev/null 2>&1 &
+            --parallel 1 --ctx-size "$context_size" --n-gpu-layers 0 --cache-prompt --no-context-shift \
+            --load-mode mmap --batch-size "$batch_size" --ubatch-size "$ubatch" \
+            --cache-ram 0 --no-cache-idle-slots "${context_options[@]}" "${reasoning[@]}" > "$log_pipe" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           ready=0
@@ -90,8 +131,13 @@ jobs:
           done
           if [[ "$ready" != 1 ]]; then
             echo '::error::The pinned llama-server did not become ready.'
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            wait "$log_pid" 2>/dev/null || true
+            if [[ -f "$startup_log" ]]; then tail -n 25 "$startup_log"; fi
             exit 1
           fi
+          touch "$ready_file"
           python3 -m trial.run --schools "trial/schools-$TRIAL_SET.json" \
             --model "$TRIAL_MODEL" --shard "$TRIAL_INDEX/$TRIAL_SHARDS" \
             --out "$RUNNER_TEMP/trial-results/$TRIAL_MODEL-$TRIAL_INDEX.json"

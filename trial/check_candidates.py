@@ -1,27 +1,23 @@
-"""Measure extraction against dev and a fixed, separate set of local snapshots."""
+"""Measure candidate recall and D question counts on non-test snapshots."""
 
 import argparse
-from datetime import date
-from math import ceil
 from pathlib import Path
 import random
 from statistics import mean, median
 
 from collector.sources import read_html
-from trial.candidates import TrialHTML, collect, page_body
-from trial.inference import BATCH_SIZE
+from trial.candidates import TrialHTML, collect
 from trial.pages import StoredPages
 from trial.settings import BASELINE, HERE, LAST_DAY, ROOT, read
 
 
 def measure(schools, directory):
-    found = expected = dates = requests = pages = unavailable = chars_a = chars_b = 0
+    found = expected = pages = unavailable = 0
     per_school = []
     for school in schools:
-        code = school["code"]
-        saved = StoredPages(directory / code)
+        saved = StoredPages(directory / school["code"])
         observed = set()
-        candidates = 0
+        questions = 0
         for url in school["pages"]:
             try:
                 page, _ = read_html({"url": url}, fetch=saved.fetch, parser_factory=TrialHTML,
@@ -29,23 +25,18 @@ def measure(schools, directory):
             except (OSError, ValueError):
                 unavailable += 1
                 continue
-            items, lines_by_day = collect(page)
-            candidates += len(items)
-            requests += ceil(len(items) / BATCH_SIZE)
+            dates = collect(page)
             pages += 1
-            chars_b += sum(sum(len(value) for value in item.values()) for item in items)
-            chars_a += len(page_body(page, lines_by_day))
-            observed.update(item["date"] for item in items)
-        yes = {day for day in school["yes"] if BASELINE <= date.fromisoformat(day) <= LAST_DAY}
+            questions += len(dates)
+            observed.update(dates)
+        yes = {day for day in school["yes"] if BASELINE.isoformat() <= day <= LAST_DAY.isoformat()}
         found += len(yes & observed)
         expected += len(yes)
-        dates += len(observed)
-        per_school.append(candidates)
+        per_school.append(questions)
     print(f"schools={len(schools)} pages={pages} unavailable_pages={unavailable} "
-          f"found={found}/{expected} ({found / expected:.1%}) "
-          f"candidates_per_school(mean/median/max)={mean(per_school):.1f}/{median(per_school):g}/{max(per_school)} "
-          f"requests={requests} ({requests / len(schools):.1f}/school) dates={dates / len(schools):.1f}/school "
-          f"chars_A={chars_a / len(schools):.0f}/school chars_B={chars_b / len(schools):.0f}/school")
+          f"found={found}/{expected} ({found / expected:.2%}) "
+          f"D_questions={sum(per_school)} (mean/median/max={mean(per_school):.1f}/"
+          f"{median(per_school):g}/{max(per_school)})")
 
 
 def main():
@@ -53,11 +44,13 @@ def main():
     parser.add_argument("--snapshots", type=Path, default=ROOT.parent / "review" / "pages")
     args = parser.parse_args()
     dev = read(HERE / "schools-dev.json")
-    excluded = {row["code"] for row in dev + read(HERE / "schools-test.json")}
+    excluded = {row["code"] for row in dev[:20] + read(HERE / "schools-test.json")}
+    new_dev = {row["code"] for row in dev[20:]}
     public = read(ROOT / "school-reviewed-sessions.json")["schools"]
     pool = sorted(code for code in public if code not in excluded
                   and (args.snapshots / code / "pages.json").is_file())
-    sample = random.Random(20271231).sample(pool, 200)
+    # Keep the first trial's comparison group, replacing any overlapping additions.
+    sample = [code for code in random.Random(20271231).sample(pool, 220) if code not in new_dev][:200]
     print("dev")
     measure([{**row, "yes": [day for day, truth in row["dates"].items() if truth["label"] == "yes"]}
              for row in dev], args.snapshots)

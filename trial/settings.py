@@ -9,8 +9,13 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 BASELINE = date(2026, 12, 12)
 LAST_DAY = date(2027, 12, 31)
-MODELS = ("gemma-e2b", "gemma-e4b", "lfm-8b", "gemma-12b")
-SET_SIZES = {"dev": 20, "test": 100}
+MODELS = ("gemma-e4b", "qwen-9b", "gemma-12b", "gemma-26b", "gpt-oss", "qwen-35b")
+LARGE_MODELS = {"gemma-26b", "gpt-oss", "qwen-35b"}
+SET_SIZES = {"dev": 40, "test": 100}
+
+
+def context_size(model):
+    return 16384 if model in LARGE_MODELS else 32768
 
 
 def read(path):

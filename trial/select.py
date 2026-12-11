@@ -1,9 +1,10 @@
-"""Create fixed dev and test sets from local review metadata."""
+"""Extend dev while preserving both initial sets and add public school identities."""
 
 import argparse
 from collections import Counter, defaultdict
 from pathlib import Path
 import random
+import re
 import sys
 
 if not __package__:
@@ -27,7 +28,7 @@ def session_key(item):
     return tuple(item.get(key) for key in ("code", "date", "start", "url", "name", "evidence"))
 
 
-def eligible(review, report):
+def eligible(review, report, excluded):
     details = read(report)["details"]
     reasons = defaultdict(set)
     for row in details:
@@ -43,7 +44,7 @@ def eligible(review, report):
     schools = {}
     for code, source in read(ROOT / "school-reviewed-sessions.json")["schools"].items():
         label = labels.get(code, {})
-        if label.get("readable") is not True or code[:2] not in SCHOOL_TYPES:
+        if code in excluded or label.get("readable") is not True or code[:2] not in SCHOOL_TYPES:
             continue
         manifest = read(review / "pages" / code / "pages.json")["pages"]
         saved = {row["final_url"] for row in manifest if row["status"] == "saved"
@@ -79,58 +80,55 @@ def eligible(review, report):
     return schools
 
 
-def allocate(target, pools, minimum, reserve, weights):
-    """Minimize squared deviation from the observed school-type proportions."""
-    kinds = sorted(pools)
-    counts = {kind: minimum.get(kind, 0) for kind in kinds}
-    capacity = {kind: len(pools[kind]) - reserve.get(kind, 0) for kind in kinds}
-    if any(counts[kind] > capacity[kind] for kind in kinds) or sum(counts.values()) > target:
-        raise ValueError("infeasible minimum school counts")
-    total_weight = sum(weights.values())
-    while sum(counts.values()) < target:
-        choices = [kind for kind in kinds if counts[kind] < capacity[kind]]
-        if not choices:
-            raise ValueError("too few schools")
-        kind = max(choices, key=lambda key: target * weights[key] / total_weight - counts[key])
-        counts[kind] += 1
-    return counts
-
-
-def split(schools):
+def additional(schools):
     rng = random.Random(SEED)
-    positive = {kind: [] for kind in SCHOOL_TYPES}
-    negative = {kind: [] for kind in SCHOOL_TYPES}
-    for code, school in sorted(schools.items()):
-        pools = positive if any(row["label"] == "yes" for row in school["dates"].values()) else negative
-        pools[code[:2]].append(school)
-    weights = [{kind: len(rows) for kind, rows in pools.items()} for pools in (positive, negative)]
-    for pools in (positive, negative):
-        for items in pools.values():
-            rng.shuffle(items)
-    result = {}
-    for group, size in SET_SIZES.items():
-        available = ({kind: 1 for kind in positive} if group == "dev" else {})
-        yes = allocate(size * 3 // 5, positive, {kind: 1 for kind in positive}, available, weights[0])
-        no = allocate(size * 2 // 5, negative, {kind: max(0, 2 - count) for kind, count in yes.items()},
-                      available, weights[1])
-        selected = []
-        for pools, counts in ((positive, yes), (negative, no)):
-            for kind, count in counts.items():
-                selected.extend(pools[kind][:count])
-                del pools[kind][:count]
-        rng.shuffle(selected)
-        result[group] = selected
-    return result
+    positive, negative = [], []
+    for _, school in sorted(schools.items()):
+        target = positive if any(row["label"] == "yes" for row in school["dates"].values()) else negative
+        target.append(school)
+    selected = rng.sample(positive, 14) + rng.sample(negative, 6)
+    rng.shuffle(selected)
+    return selected
+
+
+def municipality(address):
+    tokyo = address.startswith("東京都")
+    address = re.sub(r"^(?:東京都|北海道|京都府|大阪府|.{2,3}県)\s*", "", address)
+    if tokyo and (match := re.match(r"[^\d市町村]{1,7}区", address)):
+        return match[0]
+    if match := re.match(r"[^\d]{1,9}?郡([^\d]{1,12}?[町村])", address):
+        return match[1]
+    if match := re.match(r"([^\d]{1,12}?市市|[^\d]{1,12}?市)([^\d市区町村]{1,5}区)?", address):
+        return match[1] + (match[2] or "")
+    if match := re.match(r"[^\d]{1,12}?[区町村]", address):
+        return match[0]
+    return ""
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--review-dir", type=Path, default=ROOT.parent / "review")
     parser.add_argument("--report", type=Path, default=ROOT.parent / "preview" / "final-report.json")
+    parser.add_argument("--registry", type=Path, default=ROOT.parent / "preview" / "catalog2" / "registry.json")
     args = parser.parse_args()
-    for group, schools in split(eligible(args.review_dir, args.report)).items():
-        write(HERE / f"schools-{group}.json", schools)
-        print(group, len(schools), dict(sorted(Counter(row["code"][:2] for row in schools).items())))
+    dev_path = HERE / "schools-dev.json"
+    dev = read(dev_path)
+    test = read(HERE / "schools-test.json")
+    codes = {row["code"] for row in dev + test}
+    if len(codes) != len(dev) + len(test) or len(test) != SET_SIZES["test"]:
+        raise ValueError("unexpected fixed dev/test split")
+    if len(dev) == 20:
+        dev += additional(eligible(args.review_dir, args.report, codes))
+    if len(dev) != SET_SIZES["dev"]:
+        raise ValueError("unexpected dev size")
+    registry = {row["code"]: row for row in read(args.registry)["schools"]}
+    identities = {}
+    for code in sorted({row["code"] for row in dev + test}):
+        public = registry[code]
+        identities[code] = {"name": public["name"], "municipality": municipality(public["address"])}
+    write(HERE / "school-identities.json", identities)
+    write(dev_path, dev)
+    print("dev", len(dev), dict(sorted(Counter(row["code"][:2] for row in dev).items())))
 
 
 if __name__ == "__main__":

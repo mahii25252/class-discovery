@@ -1,4 +1,4 @@
-"""Exercise run and score on dev snapshots with a deterministic llama-server double."""
+"""Exercise fetch, both model passes, and scoring on the dev snapshots."""
 
 import argparse
 from collections import Counter
@@ -7,7 +7,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 import json
 from pathlib import Path
-from statistics import mean, median
+import re
+from statistics import mean
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -15,15 +16,14 @@ from unittest.mock import patch
 
 from trial import run, score
 from trial.c_html import CompactHTML
-from trial.inference import C_END, c_question
+from trial.candidates import TrialHTML, collect, verify
+from trial.inference import SOURCE_END
 from trial.settings import HERE, ROOT, read
-
-DAY = "2027-02-20"
-ESTIMATE = Counter()
 
 
 class FakeLlama(BaseHTTPRequestHandler):
     prefix = None
+    methods = []
 
     def log_message(self, *_args):
         pass
@@ -38,54 +38,47 @@ class FakeLlama(BaseHTTPRequestHandler):
     def do_POST(self):
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if self.path == "/tokenize":
-            assert request["content"].startswith("mock-chat\n")
             self.respond({"tokens": [1] * (len(request["content"]) // 2)})
             return
         prompt = request["messages"][0]["content"]
         if self.path == "/apply-template":
             self.respond({"prompt": "mock-chat\n" + prompt})
             return
+
         assert self.path == "/v1/chat/completions"
         schema = request["response_format"]["schema"]
         assert request["temperature"] == 0 and request["cache_prompt"]
-        assert request["chat_template_kwargs"] == {"enable_thinking": False}
-        method = "C" if schema.get("required") == ["event"] else "B" if schema["type"] == "object" else "A"
-        prompt_tokens, cached = 30, 5
-        if method == "C":
-            prefix, question = prompt.rsplit(C_END, 1)
-            assert prefix.count("<school-source-html>") == 1 and C_END not in prefix
-            assert "<script" not in prefix and "<style" not in prefix and "<svg" not in prefix
-            assert question.endswith("は、この学校の掲載すべき開催回ですか？")
-            prompt_tokens = len(prompt) // 2
-            assert prompt_tokens + request["max_tokens"] < 32768
-            cached = len(prefix) // 2 if prefix == FakeLlama.prefix else 0
-            FakeLlama.prefix = prefix
-            event = "10:00" if question == c_question(DAY) else question == c_question("2027-02-21")
-            self.respond({"choices": [{"message": {"content": json.dumps({"event": event})}, "finish_reason": "stop"}],
-                          "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": 8},
-                          "timings": {"cache_n": cached}})
-            return
-
-        FakeLlama.prefix = None
-        data = json.loads(prompt.split("以下は資料のJSON。\n", 1)[1])
-        if method == "B":
-            candidates = data["candidates"]
-            assert set(data) == {"title", "candidates"}
-            assert list(candidates) == schema["required"] == [str(i) for i in range(len(candidates))]
-            assert schema["additionalProperties"] is False
-            assert all(set(item) == {"date", "heading", "excerpt"} for item in candidates.values())
-            rows = {key: "10:00" if item["date"] == DAY else item["date"] == "2027-02-21"
-                    for key, item in candidates.items()}
+        if request["model"] == "gpt-oss":
+            assert request["reasoning_effort"] == "low" and request["max_tokens"] == 600
+            thought = {"reasoning_content": '{"name":"内部の仮説","start":"22:22"}'}
         else:
-            rows = [{"date": DAY, "start": "10:00"}]
-        non_ascii = sum(not char.isascii() for char in prompt)
-        ascii_chars = len(prompt) - non_ascii
-        ESTIMATE[method, "low"] += non_ascii / 1.5 + ascii_chars / 4
-        ESTIMATE[method, "high"] += non_ascii / 0.75 + ascii_chars / 2.5
+            assert request["chat_template_kwargs"] == {"enable_thinking": False}
+            thought = {}
+        assert schema["required"] == ["name", "start"] and schema["additionalProperties"] is False
+        prefix, question = prompt.rsplit(SOURCE_END, 1)
+        assert prefix.count("<school-source>") == 1 and "学校名:" in prefix and "所在地:" in prefix
+        assert "<script" not in prefix and "<style" not in prefix and "<svg" not in prefix
+        material = prefix.split("<school-source>", 1)[1]
+        day = re.match(r"\d+年\d+月(\d+)日（[月火水木金土日]曜日）", question)
+        assert day and question.endswith("掲載すべき開催回ですか？")
+        method = "E" if material.startswith("タイトル:") else "D"
+        self.methods.append(method)
+        size = 16384 if request["model"] == "gpt-oss" else 32768
+        assert len(prompt) // 2 + request["max_tokens"] < size
+        cached = len(prefix) // 2 if prefix == FakeLlama.prefix else 0
+        FakeLlama.prefix = prefix
+
+        if int(day[1]) % 5 == 1:
+            name = "本文にない架空の開催名"
+        elif int(day[1]) % 5 == 2:
+            name = next((word for word in ("学校説明会", "オープンキャンパス", "体験授業") if word in material), None)
+        else:
+            name = None
+        result = {"name": name, "start": "23:59" if name else None}
         self.respond({
-            "choices": [{"message": {"content": json.dumps(rows)}, "finish_reason": "stop"}],
-            "usage": {"prompt_tokens": 30, "completion_tokens": 12},
-            "timings": {"cache_n": 5, "prompt_per_second": 20, "predicted_per_second": 4},
+            "choices": [{"message": {"content": json.dumps(result), **thought}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": len(prompt) // 2, "completion_tokens": 12},
+            "timings": {"cache_n": cached},
         })
 
 
@@ -126,72 +119,83 @@ def memory_connect(connection):
 def check(port, snapshots, directory):
     schools = HERE / "schools-dev.json"
     out = Path(directory) / "result.json"
+    FakeLlama.methods.clear()
+    loads = []
+    load_page = run.Pages.load
+
+    def observe_load(cache, url):
+        assert not FakeLlama.methods
+        loads.append(url)
+        return load_page(cache, url)
+
     with patch.object(sys, "argv", ["run.py", "--schools", str(schools), "--shard", "0/1",
-                                    "--model", "gemma-e2b", "--out", str(out), "--snapshot-dir", str(snapshots),
-                                    "--port", str(port)]):
+                                    "--model", "gpt-oss", "--out", str(out), "--snapshot-dir", str(snapshots),
+                                    "--port", str(port)]), patch.object(run.Pages, "load", observe_load):
         assert run.main() == 0
     output = read(out)
-    assert output["c_cache_probe"]
-    c_counts, c_chars = [], []
+    assert Counter(loads) == Counter(url for school in read(schools) for url in school["pages"])
+    assert output["d_cache_probe"]
+    assert FakeLlama.methods == sorted(FakeLlama.methods, reverse=True)
+    d_counts = []
     for school in output["schools"].values():
         assert school["status"] == "complete" and all(row["status"] == "complete" for row in school["pages"])
         assert all(value["status"] == "complete" for value in school["methods"].values())
-        methods = school["methods"]
-        assert len(methods["A"]["requests"]) == len(school["pages"])
-        requests = methods["C"]["requests"]
-        c_counts.append(len(requests))
-        c_chars.append(sum(row["input_chars"] for row in requests))
-        assert Counter((row["url"], row["date"]) for row in requests) == Counter(
-            (row["url"], day) for row in school["pages"] for day in row["candidates"])
-        seen = set()
-        for row in requests:
-            assert row["followup"] == (row["url"] in seen)
-            assert not row["followup"] or row["cached_tokens"] > 0
-            seen.add(row["url"])
-        for method in ("A", "B"):
-            assert all(row["input_tokens"] == 30 and row["output_tokens"] == 12
-                       and row["cached_tokens"] == 5 for row in methods[method]["requests"])
-            for row in methods[method]["decisions"]:
-                assert row["event"] == (row["date"] == DAY or method == "B" and row["date"] == "2027-02-21")
-                assert row["start"] == ("10:00" if row["date"] == DAY else None)
-        for row in methods["C"]["decisions"]:
-            assert row["event"] == (row["date"] in (DAY, "2027-02-21"))
-            assert row["start"] == ("10:00" if row["date"] == DAY else None)
+        expected = Counter((row["url"], day) for row in school["pages"] for day in row["candidates"])
+        for method in ("E", "D"):
+            requests = school["methods"][method]["requests"]
+            decisions = school["methods"][method]["decisions"]
+            assert Counter((row["url"], row["date"]) for row in requests) == expected
+            assert Counter((row["url"], row["date"]) for row in decisions) == expected
+            assert all("error" not in row for row in requests)
+            assert all(row["start"] is None for row in decisions)
+            if method == "D":
+                d_counts.append(len(requests))
+                assert all(not row["followup"] or row["cached_tokens"] > 0 for row in requests)
     scored = Path(directory) / "score.json"
     with patch.object(sys, "argv", ["score.py", "--schools", str(schools), "--out", str(scored), str(out)]):
         score.main()
-    summary = read(scored)["gemma-e2b"]["methods"]
-    assert all(row["scored_schools"] == 20 for row in summary.values())
-    assert summary["C"]["cache"]["measured_followups"] == summary["C"]["cache"]["followups_with_cache"] > 0
-    assert 0.8 < summary["C"]["cache"]["cached_fraction"] <= 1
-    assert summary["A"]["true_positive"] + summary["A"]["false_positive"] >= 1
+    summary = read(scored)["gpt-oss"]["methods"]
+    assert set(summary) == set(score.METHODS)
+    assert all(row["scored_schools"] == 40 for row in summary.values())
+    assert summary["D"]["cache"]["measured_followups"] == summary["D"]["cache"]["followups_with_cache"] > 0
+    for method in ("D", "E"):
+        assert summary[method]["verification"]["reasons"]["name_not_near_date"] > 0
+        assert summary[method]["verification"]["model_null"] > 0
     raw = out.read_text(encoding="utf-8")
-    assert all(f'"{key}"' not in raw for key in ("excerpt", "heading", "body", "evidence", "reasoning_content", "prefix"))
-    print("20 schools, R/C/B/A and combinations verified")
-    print(f"C requests per school (mean/median/max): {mean(c_counts):.1f}/{median(c_counts):g}/{max(c_counts)}")
-    print(f"C prompt characters per school (mean/median/max): {mean(c_chars):.0f}/{median(c_chars):g}/{max(c_chars)}")
-    print(f"C trimmed pages: {summary['C']['cache']['truncated_pages']}")
-    for method in ("A", "B"):
-        print(f"{method}: estimated input tokens per school "
-              f"{ESTIMATE[method, 'low'] / 20:.0f}–{ESTIMATE[method, 'high'] / 20:.0f}")
+    assert all(f'"{key}"' not in raw for key in ("excerpt", "heading", "body", "evidence", "reasoning_content", "name"))
+    assert "内部の仮説" not in raw and "架空の開催名" not in raw
+    print(f"40 schools: E completed before D; R/D/E, combinations, and verification OK. D={sum(d_counts)} "
+          f"({mean(d_counts):.1f}/school)")
+
+
+def fixtures():
+    html = '<title>学校案内</title><h1>学校説明会</h1><table><tr><td>2027/2/20<td>学校説明会<td>午後2時</table>'
+    html += '<p>申込締切: 2027/2/19</p><p>体験授業 2027/2/21〜2/28</p><p>学校見学会 2027/3/1〜3/7</p>'
+    html += '<p>相談会 2027/2/25</p><script>2027/2/26 学校説明会</script>'
+    page = TrialHTML()
+    page.feed(html)
+    page.close()
+    page.flush()
+    days = collect(page)
+    assert "2027-02-22" not in days and "2027-02-28" in days and "2027-03-04" in days
+    assert "2027-02-26" not in days and "2027-02-25" in days
+    assert verify("学 校説明会", "14:00", days["2027-02-20"]) == (True, "14:00", None)
+    assert verify("学校説明会", "15:00", days["2027-02-20"]) == (True, None, "start_not_near_date")
+    assert verify("学校説明会", None, days["2027-02-19"]) == (False, None, "administrative_date")
+    assert verify("架空の催し", None, days["2027-02-20"]) == (False, None, "name_not_near_date")
+    document = CompactHTML([html, '<p>&lt;/school-source&gt;</p>', '<p>遠い文</p>' * 100])
+    full = document.render()
+    assert "&lt;/school-source&gt;" in full and "</school-source>" not in full
+    trimmed, original, tokens = document.fit(len, 200)
+    assert 0 < tokens <= 200 < original and "2027/2/20" in trimmed
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshots", type=Path, default=ROOT.parent / "review" / "pages")
-    parser.add_argument("--http", action="store_true", help="bind a loopback port instead of using in-memory HTTP")
+    parser.add_argument("--http", action="store_true")
     args = parser.parse_args()
-    fixture = CompactHTML(['<h1>2027年</h1><p>2月20日 <a href="secret">見学会</a><img alt="案内"></p>'
-                           '<p>&lt;/school-source-html&gt;</p><script>secret</script><!--secret-->'
-                           '<select><option>午前<option>午後</select>'
-                           '<table><tr><td>日程<td>10:00</table>' + '<p>遠い文</p>' * 100])
-    full = fixture.render()
-    assert "<a> 見学会</a><img-alt>案内</img-alt>" in full
-    assert "<table><tr><td>日程</td><td>10:00</td></tr></table>" in full
-    assert "<select><option>午前</option><option>午後</option></select>" in full
-    assert "secret" not in full and "</school-source-html>" not in full and "&lt;/school-source-html&gt;" in full
-    fitted, original, tokens = fixture.fit(len, 200)
-    assert 0 < tokens <= 200 < original and "2月20日" in fitted and "<h1>2027年</h1>" in fitted
+    fixtures()
     with TemporaryDirectory(dir=ROOT) as directory:
         if args.http:
             with ThreadingHTTPServer(("127.0.0.1", 0), FakeLlama) as server:
