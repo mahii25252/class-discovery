@@ -38,8 +38,13 @@ def _questions(catalog):
     result = {}
     for path in sorted((catalog / "state").glob("*.json")):
         data = read_json(path, {})
+        if not isinstance(data, dict):
+            continue
         for code, state in data.items():
-            for item in state.get("reviewed_collection", {}).get("questions", ()):
+            # Shared files such as robots.json sit beside the per-school shards.
+            if not isinstance(state, dict) or not isinstance(state.get("reviewed_collection"), dict):
+                continue
+            for item in state["reviewed_collection"].get("questions", ()):
                 if isinstance(item, dict) and isinstance(item.get("url"), str) and isinstance(item.get("date"), str):
                     result.setdefault((code, item["url"], item["date"]), item)
     return result
