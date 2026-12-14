@@ -10,15 +10,18 @@ ROOT = HERE.parent
 BASELINE = date(2026, 12, 12)
 LAST_DAY = date(2027, 12, 31)
 MODELS = ("gemma-26b", "gemma-e4b")
-SET_SIZES = {"dev": 40, "test": 100}
+SET_SIZES = {"dev": 40, "test": 100, "test2": 100}
 
 
 def selected_sets(group):
     if group == "both":
-        return tuple(SET_SIZES)
-    if group not in SET_SIZES:
+        return ("dev", "test")
+    if isinstance(group, str):
+        group = [group]
+    if (not isinstance(group, list) or not group or
+            any(item not in SET_SIZES for item in group) or len(set(group)) != len(group)):
         raise ValueError("invalid set")
-    return (group,)
+    return tuple(group)
 
 
 def read(path):
@@ -52,7 +55,7 @@ def main():
         if args.asset == "matrix":
             print(json.dumps(planned, separators=(",", ":")))
         else:
-            for group in SET_SIZES:
+            for group in selected_sets(read(HERE / "config.json")["set"]):
                 rows = [row for row in planned["include"] if row["set"] == group]
                 if rows:
                     print(f"{group}=" + json.dumps({"include": rows}, separators=(",", ":")))

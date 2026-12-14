@@ -173,7 +173,9 @@ def collect(page):
             if not found and year and ref.first == ref.last and ref.first.year is None:
                 concrete, _ = ref.bounds(year)
                 if concrete and ref.first.weekday not in (None, concrete.weekday()):
-                    found = list(days_for(ref, None, YEARLESS_END))
+                    # Keep the explicitly scoped date so verification can
+                    # record the weekday conflict instead of silently losing it.
+                    found = [concrete.isoformat()] if BASELINE <= concrete <= LAST_DAY else []
             for day in found:
                 collected[day].setdefault((evidence.headings, evidence.line, evidence.start, evidence.left), evidence)
 

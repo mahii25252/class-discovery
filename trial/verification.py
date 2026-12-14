@@ -1,12 +1,14 @@
 """Conservative checks using only the date evidence sent with a trial request."""
 
 from functools import cache
+from datetime import date
 import re
 
 from collector.schedule import ANCILLARY, HIGH, JUNIOR, campus_excluded, exclusion_reason
 from collector.schedule_html import AUDIENCE_LABEL
-from collector.reviewed_dates import date_references
+from collector.reviewed_dates import date_references, evidence_date_check
 from trial.candidates import EVENT, name_key, nearby_clock
+from trial.school_names import compact
 from trial.settings import HERE, read
 
 YOUNG = re.compile(
@@ -29,6 +31,66 @@ JOINT = re.compile(r"(?:全|両|各)(?:校舎|校|キャンパス).{0,8}(?:合�
 OTHER_ONLY = re.compile(r"(?:別|他の?|系列の?)(?:校舎|キャンパス|系列校|学校|校)(?:のみ|限定)")
 SPACES = re.compile(r"^\s*[:：・、。()（）【】\[\]]*\s*")
 GENERIC_CAMPUSES = {"中央", "メイン", "本部", "本校", "東西", "南北"}
+YEAR_IN_TEXT = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)|令和\s*(?:元|\d{1,2})|R\s*\d{1,2}", re.I)
+NEW_RULES = frozenset(("other_school", "wrong_year", "wrong_weekday"))
+
+
+@cache
+def school_name_index():
+    data = read(HERE / "school-short-names.json") if (HERE / "school-short-names.json").is_file() else {}
+    return {name: frozenset(codes) for name, codes in data.get("aliases", {}).items()}
+
+
+def explicit_years(text):
+    years = set()
+    for match in YEAR_IN_TEXT.finditer(text):
+        value = compact(match[0]).upper()
+        if value.startswith("令和"):
+            years.add(2018 + (1 if value[2:] == "元" else int(value[2:])))
+        elif value.startswith("R"):
+            years.add(2018 + int(value[1:]))
+        else:
+            years.add(int(value))
+    return years
+
+
+def other_school(item, school):
+    index = school_name_index()
+    if not index:
+        return False
+    own_code = school.get("code")
+    own = {name_key(school.get("name", ""))}
+    own.update(name_key(alias) for alias, codes in index.items() if own_code in codes)
+    for text in (item.line, *(item.headings[-1:] or ())):
+        haystack = name_key(text)
+        if any(value and value in haystack for value in own):
+            continue
+        for alias, codes in index.items():
+            alias_key = name_key(alias)
+            if not alias_key or alias_key not in haystack:
+                continue
+            if own_code in codes or any(alias_key in value or value in alias_key for value in own if value):
+                continue
+            if any(code != own_code for code in codes):
+                return True
+    return False
+
+
+def new_rule_exclusion(item, day, school):
+    target = date.fromisoformat(day) if isinstance(day, str) else day
+    chunks = (item.line, *item.headings[-1:], *item.before, *item.after)
+    # Pages mention the school year and the admission year (e.g. a December event for
+    # "2028年4月入学"), so only years that fit none of these point to an old page.
+    school_year = target.year if target.month >= 4 else target.year - 1
+    years = {year for text in chunks for year in explicit_years(text)}
+    if years and not years & {school_year, school_year + 1, school_year + 2}:
+        return "wrong_year"
+    date_reason, _ = evidence_date_check(item.line, target)
+    if date_reason == "evidence_weekday":
+        return "wrong_weekday"
+    if other_school(item, school):
+        return "other_school"
+    return None
 
 
 def city_forms(city):
@@ -79,6 +141,8 @@ def wrong_campus(item, school):
 
 
 def exclude(item, day, school):
+    if reason := new_rule_exclusion(item, day, school):
+        return reason
     left = item.line[item.left:item.start]
     after = item.line[item.end:item.right]
     before_role = (any(ROLE_SUFFIX.fullmatch(left[match.end():]) for match in APPLICATION_ROLE.finditer(left))

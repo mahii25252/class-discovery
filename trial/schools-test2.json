@@ -1,0 +1,2866 @@
+[
+  {
+    "code": "F113310103974",
+    "home": "https://www.lec.ac.jp/",
+    "pages": [
+      "https://www.lec.ac.jp/",
+      "https://www.lec.ac.jp/events/",
+      "https://www.lec.ac.jp/events/video.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D113310500077",
+    "home": "https://www.keika-g.ed.jp/",
+    "pages": [
+      "https://www.keika-g.ed.jp/",
+      "https://www.keika-g.ed.jp/j-admission/",
+      "https://www.keika-g.ed.jp/news-exam/51216/",
+      "https://www.keika-g.ed.jp/news-exam/51510/",
+      "https://www.keika-g.ed.jp/s-admission/",
+      "https://www.keika-g.ed.jp/news-exam/51189/"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "13:30",
+          "14:30"
+        ],
+        "urls": [
+          "https://www.keika-g.ed.jp/news-exam/51189/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H140313000449",
+    "home": "https://www.sanko.ac.jp/fukuoka-bridal/",
+    "pages": [
+      "https://www.sanko.ac.jp/fukuoka-bridal/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D127210000540",
+    "home": "https://www2.osaka-c.ed.jp/katano/",
+    "pages": [
+      "https://www2.osaka-c.ed.jp/katano/folder_03/post-57"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://www2.osaka-c.ed.jp/katano/folder_03/post-57"
+        ]
+      },
+      "2027-01-23": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://www2.osaka-c.ed.jp/katano/folder_03/post-57"
+        ]
+      },
+      "2027-02-13": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://www2.osaka-c.ed.jp/katano/folder_03/post-57"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H121320100044",
+    "home": "https://gifuchouri.jp/",
+    "pages": [
+      "https://gifuchouri.jp/examination-3"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://gifuchouri.jp/examination-3"
+        ]
+      },
+      "2027-02-06": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://gifuchouri.jp/examination-3"
+        ]
+      },
+      "2027-03-10": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://gifuchouri.jp/examination-3"
+        ]
+      },
+      "2027-03-18": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      }
+    }
+  },
+  {
+    "code": "H107320281061",
+    "home": "https://aizu.fukushima.med.or.jp/jk/jk1.htm",
+    "pages": [
+      "https://aizu.fukushima.med.or.jp/jk/jk1.htm"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "G133110109770",
+    "home": "https://www.tsuyama-ct.ac.jp/",
+    "pages": [
+      "https://www.tsuyama-ct.ac.jp/opencampus/opencampus.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D111210000735",
+    "home": "https://kawaguchikita-h.spec.ed.jp/",
+    "pages": [
+      "https://kawaguchikita-h.spec.ed.jp/openschool",
+      "https://kawaguchikita-h.spec.ed.jp/openschool_detail",
+      "https://kawaguchikita-h.spec.ed.jp/ClubTrial",
+      "https://kawaguchikita-h.spec.ed.jp/page_20241220054629",
+      "https://kawaguchikita-h.spec.ed.jp/openschool_detail_sub"
+    ],
+    "dates": {
+      "2027-01-09": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://kawaguchikita-h.spec.ed.jp/openschool"
+        ]
+      },
+      "2027-02-13": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://kawaguchikita-h.spec.ed.jp/openschool"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H111324000012",
+    "home": "https://www.satte-kango.ac.jp/",
+    "pages": [
+      "https://www.satte-kango.ac.jp/guideline/",
+      "https://www.satte-kango.ac.jp/campus/"
+    ],
+    "dates": {
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          "11:30"
+        ],
+        "urls": [
+          "https://www.satte-kango.ac.jp/guideline/"
+        ]
+      },
+      "2027-02-20": {
+        "label": "yes",
+        "starts": [
+          "11:30"
+        ],
+        "urls": [
+          "https://www.satte-kango.ac.jp/guideline/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D144210000111",
+    "home": "https://kou.oita-ed.jp/midorigaoka/",
+    "pages": [
+      "https://kou.oita-ed.jp/midorigaoka/applicants/3377/"
+    ],
+    "dates": {
+      "2026-12-26": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://kou.oita-ed.jp/midorigaoka/applicants/3377/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H140313000582",
+    "home": "https://www.medical.ac.jp/",
+    "pages": [
+      "https://www.medical.ac.jp/opencampus/2139/",
+      "https://form.medical.ac.jp/@fc-opencampus",
+      "https://www.medical.ac.jp/speciality/campus/schedule/",
+      "https://www.medical.ac.jp/speciality/opencampus/",
+      "https://www.medical.ac.jp/training/opencampus/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-01-16": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-01-30": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-02-13": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-02-27": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-03-13": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      }
+    }
+  },
+  {
+    "code": "F123210106472",
+    "home": "https://www.aichi-fam-u.ac.jp/",
+    "pages": [
+      "https://www.aichi-fam-u.ac.jp/admission/information/09.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H113310600040",
+    "home": "https://www.niken.jp/",
+    "pages": [
+      "https://www.niken.jp/event/",
+      "https://www.niken.jp/special/meeting.html",
+      "https://www.niken.jp/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "F120310105820",
+    "home": "https://www.mdu.ac.jp/",
+    "pages": [
+      "https://www.mdu.ac.jp/faculty/experience/schedule.html",
+      "https://www.mdu.ac.jp/faculty/experience/web_opencampus.html",
+      "https://www.mdu.ac.jp/faculty/schedule/",
+      "https://www.mdu.ac.jp/faculty/experience/program.html",
+      "https://www.mdu.ac.jp/faculty/experience/",
+      "https://www.mdu.ac.jp/faculty/experience/free_accommodation.html"
+    ],
+    "dates": {
+      "2026-12-13": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://www.mdu.ac.jp/faculty/experience/schedule.html"
+        ]
+      },
+      "2027-02-21": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://www.mdu.ac.jp/faculty/experience/schedule.html"
+        ]
+      },
+      "2027-03-14": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://www.mdu.ac.jp/faculty/experience/schedule.html"
+        ]
+      }
+    }
+  },
+  {
+    "code": "G107110101404",
+    "home": "https://www.newsgawakaru.com/knowledge/51591/",
+    "pages": [
+      "https://www.newsgawakaru.com/knowledge/51591/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "F140310112065",
+    "home": "https://fukuoka.takagigakuen.ac.jp/",
+    "pages": [
+      "https://fukuoka.takagigakuen.ac.jp/",
+      "https://fukuoka.takagigakuen.ac.jp/topic/event/opencampus/793/",
+      "https://fukuoka.takagigakuen.ac.jp/opencampus-2/opencampus/",
+      "https://fukuoka.takagigakuen.ac.jp/topics/opencampus/",
+      "https://fukuoka.takagigakuen.ac.jp/opencampus-2/eventcalendar/",
+      "https://fukuoka.takagigakuen.ac.jp/topics/nyushi-setsumeikai/"
+    ],
+    "dates": {
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://fukuoka.takagigakuen.ac.jp/topic/event/opencampus/793/"
+        ]
+      },
+      "2027-03-28": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://fukuoka.takagigakuen.ac.jp/opencampus-2/opencampus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H146310000323",
+    "home": "https://kakenbi.jp/",
+    "pages": [
+      "https://kakenbi.jp/opencampus/"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://kakenbi.jp/opencampus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D126310000219",
+    "home": "https://www.kyoto-hanazono-h.ed.jp/",
+    "pages": [
+      "https://www.kyoto-hanazono-h.ed.jp/",
+      "https://www.kyoto-hanazono-h.ed.jp/openschool/",
+      "https://www.kyoto-hanazono-h.ed.jp/news/",
+      "https://www.kyoto-hanazono-h.ed.jp/news/hs/",
+      "https://www.kyoto-hanazono-h.ed.jp/news/jhs/"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.kyoto-hanazono-h.ed.jp/openschool/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D127310000334",
+    "home": "https://www.ogu-h.ed.jp/",
+    "pages": [
+      "https://www.ogu-h.ed.jp/openschool/",
+      "https://www.ogu-h.ed.jp/openschool/session1212.html"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.ogu-h.ed.jp/openschool/session1212.html"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H123310000543",
+    "home": "https://www.design.ac.jp/",
+    "pages": [
+      "https://www.design.ac.jp/opencampus/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "12:30"
+        ],
+        "urls": [
+          "https://www.design.ac.jp/opencampus/"
+        ]
+      },
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          "12:30"
+        ],
+        "urls": [
+          "https://www.design.ac.jp/opencampus/"
+        ]
+      },
+      "2027-02-06": {
+        "label": "yes",
+        "starts": [
+          "12:30"
+        ],
+        "urls": [
+          "https://www.design.ac.jp/opencampus/"
+        ]
+      },
+      "2027-03-20": {
+        "label": "yes",
+        "starts": [
+          "12:30"
+        ],
+        "urls": [
+          "https://www.design.ac.jp/opencampus/"
+        ]
+      },
+      "2027-03-24": {
+        "label": "yes",
+        "starts": [
+          "12:30"
+        ],
+        "urls": [
+          "https://www.design.ac.jp/opencampus/"
+        ]
+      },
+      "2027-03-27": {
+        "label": "yes",
+        "starts": [
+          "12:30"
+        ],
+        "urls": [
+          "https://www.design.ac.jp/opencampus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D113299903155",
+    "home": "https://www.metro.ed.jp/minorigaoka-he/",
+    "pages": [
+      "https://www.metro.ed.jp/minorigaoka-he/guide/meeting.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D104391020015",
+    "home": "https://www.jhs.tohoku-gakuin.ac.jp/index.html",
+    "pages": [
+      "https://www.jhs.tohoku-gakuin.ac.jp/index.html",
+      "https://www.jhs.tohoku-gakuin.ac.jp/admission/schedule.html",
+      "https://www.jhs.tohoku-gakuin.ac.jp/campuslife/schedule.html",
+      "https://www.jhs.tohoku-gakuin.ac.jp/career/guidance.html",
+      "https://www.jhs.tohoku-gakuin.ac.jp/education/guidance.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "F114310104767",
+    "home": "https://www.sagami-wu.ac.jp/",
+    "pages": [
+      "https://www.sagami-wu.ac.jp/exam/event-oc/open-campus/202612oc/",
+      "https://www.sagami-wu.ac.jp/exam/event-oc/open-campus/",
+      "https://www.sagami-wu.ac.jp/news-pickup/webopencampus/",
+      "https://www.sagami-wu.ac.jp/exam/event-oc/open-campus/2026_christmas/",
+      "https://www.sagami-wu.ac.jp/exam/event-oc/gsse/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "14:30"
+        ],
+        "urls": [
+          "https://www.sagami-wu.ac.jp/exam/event-oc/open-campus/202612oc/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "F142310111247",
+    "home": "https://www.nagasaki-gaigo.ac.jp/",
+    "pages": [
+      "https://www.nagasaki-gaigo.ac.jp/event/%e6%98%a5%e3%81%ae%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9/",
+      "https://www.nagasaki-gaigo.ac.jp/exam-site/schedule/",
+      "https://www.nagasaki-gaigo.ac.jp/event/",
+      "https://www.nagasaki-gaigo.ac.jp/campus-life/calendar/"
+    ],
+    "dates": {
+      "2027-03-20": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.nagasaki-gaigo.ac.jp/event/%e6%98%a5%e3%81%ae%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H113312000042",
+    "home": "https://hikarigaoka-fukushi.jp/",
+    "pages": [
+      "https://hikarigaoka-fukushi.jp/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H122310000839",
+    "home": "https://kohka-h.ac.jp/",
+    "pages": [
+      "https://kohka-h.ac.jp/event/2026%e5%b9%b412%e6%9c%8819%e6%97%a5%ef%bc%88%e5%9c%9f%ef%bc%89%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9%ef%bc%bb%e4%bd%93%e9%a8%93%e5%ae%9f%e7%bf%92%ef%bc%bd",
+      "https://kohka-h.ac.jp/event",
+      "https://kohka-h.ac.jp/event/2027%e5%b9%b42%e6%9c%8827%e6%97%a5%ef%bc%88%e5%9c%9f%ef%bc%89%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9%ef%bc%bb%e4%bd%93%e9%a8%93%e5%ae%9f%e7%bf%92%ef%bc%bd",
+      "https://kohka-h.ac.jp/event/2027%e5%b9%b42%e6%9c%886%e6%97%a5%ef%bc%88%e5%9c%9f%ef%bc%89%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9%ef%bc%bb%e4%bd%93%e9%a8%93%e5%ae%9f%e7%bf%92%ef%bc%bd"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://kohka-h.ac.jp/event/2026%e5%b9%b412%e6%9c%8819%e6%97%a5%ef%bc%88%e5%9c%9f%ef%bc%89%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9%ef%bc%bb%e4%bd%93%e9%a8%93%e5%ae%9f%e7%bf%92%ef%bc%bd"
+        ]
+      },
+      "2027-02-06": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://kohka-h.ac.jp/event/2027%e5%b9%b42%e6%9c%886%e6%97%a5%ef%bc%88%e5%9c%9f%ef%bc%89%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9%ef%bc%bb%e4%bd%93%e9%a8%93%e5%ae%9f%e7%bf%92%ef%bc%bd"
+        ]
+      },
+      "2027-02-27": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://kohka-h.ac.jp/event/2027%e5%b9%b42%e6%9c%8827%e6%97%a5%ef%bc%88%e5%9c%9f%ef%bc%89%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9%ef%bc%bb%e4%bd%93%e9%a8%93%e5%ae%9f%e7%bf%92%ef%bc%bd"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H115322400018",
+    "home": "https://www.sadokango.jp/",
+    "pages": [
+      "https://www.sadokango.jp/",
+      "https://www.sadokango.jp/campuslife/schedule.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D111210000334",
+    "home": "https://ohmiya-h.spec.ed.jp/",
+    "pages": [
+      "https://ohmiya-h.spec.ed.jp/page_20230726084657",
+      "https://ohmiya-h.spec.ed.jp/%E7%90%86%E6%95%B0%E7%A7%91-1"
+    ],
+    "dates": {
+      "2027-02-13": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://ohmiya-h.spec.ed.jp/page_20230726084657"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H113310400462",
+    "home": "https://mano.ac.jp/",
+    "pages": [
+      "https://mano.ac.jp/opencampus/",
+      "https://mano.ac.jp/campuslife/event/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://mano.ac.jp/opencampus/"
+        ]
+      },
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://mano.ac.jp/opencampus/"
+        ]
+      },
+      "2027-01-09": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://mano.ac.jp/opencampus/"
+        ]
+      },
+      "2027-01-17": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://mano.ac.jp/opencampus/"
+        ]
+      },
+      "2027-01-24": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://mano.ac.jp/opencampus/"
+        ]
+      },
+      "2027-02-07": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://mano.ac.jp/opencampus/"
+        ]
+      },
+      "2027-02-20": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://mano.ac.jp/opencampus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D104211050036",
+    "home": "https://izumit-h.myswan.ed.jp/",
+    "pages": [
+      "https://izumit-h.myswan.ed.jp/webopen",
+      "https://izumit-h.myswan.ed.jp/schedule",
+      "https://izumit-h.myswan.ed.jp/",
+      "https://izumit-h.myswan.ed.jp/kengaku"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H134310000265",
+    "home": "https://www.biyo.ac.jp/",
+    "pages": [
+      "https://www.biyo.ac.jp/opencampus/real/",
+      "https://www.biyo.ac.jp/hbc_blog/",
+      "https://www.biyo.ac.jp/hbc_blog_article/2665/"
+    ],
+    "dates": {
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.biyo.ac.jp/hbc_blog_article/2665/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D109310000149",
+    "home": "https://happy-science.ac.jp/",
+    "pages": [
+      "https://happy-science.ac.jp/",
+      "https://happy-science.ac.jp/examinfo/"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "14:00"
+        ],
+        "urls": [
+          "https://happy-science.ac.jp/examinfo/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D119210000167",
+    "home": "https://www.tsuru-h.ed.jp/",
+    "pages": [
+      "https://www.tsuru-h.ed.jp/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D111210000879",
+    "home": "https://nameso-h.spec.ed.jp/",
+    "pages": [
+      "https://nameso-h.spec.ed.jp/%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://nameso-h.spec.ed.jp/%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A"
+        ]
+      },
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://nameso-h.spec.ed.jp/%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D130310000053",
+    "home": "https://www.chiben.ac.jp/wakayama/",
+    "pages": [
+      "https://www.chiben.ac.jp/wakayama/news/27375/",
+      "https://www.chiben.ac.jp/wakayama/futures"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://www.chiben.ac.jp/wakayama/futures"
+        ]
+      },
+      "2026-12-25": {
+        "label": "yes",
+        "starts": [
+          "09:30"
+        ],
+        "urls": [
+          "https://www.chiben.ac.jp/wakayama/futures"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D112210000306",
+    "home": "https://cms1.chiba-c.ed.jp/yakuendai-h/",
+    "pages": [
+      "https://cms1.chiba-c.ed.jp/yakuendai-h/%E4%B8%AD%E5%AD%A6%E7%94%9F%E3%81%AE%E3%81%BF%E3%81%AA%E3%81%95%E3%81%BE%E3%81%B8/page_20240208032201"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://cms1.chiba-c.ed.jp/yakuendai-h/%E4%B8%AD%E5%AD%A6%E7%94%9F%E3%81%AE%E3%81%BF%E3%81%AA%E3%81%95%E3%81%BE%E3%81%B8/page_20240208032201"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D112310000046",
+    "home": "https://u-u-a.uekusa.ac.jp/",
+    "pages": [
+      "https://u-u-a.uekusa.ac.jp/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D113310600021",
+    "home": "https://www.uenogakuen.ed.jp/",
+    "pages": [
+      "https://www.uenogakuen.ed.jp/exam/event/event.html",
+      "https://www.uenogakuen.ed.jp/life/schedule.html"
+    ],
+    "dates": {
+      "2026-12-25": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.uenogakuen.ed.jp/exam/event/event.html"
+        ]
+      },
+      "2026-12-26": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.uenogakuen.ed.jp/exam/event/event.html"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D134210000827",
+    "home": "https://www.numata-h.edu.city.hiroshima.jp/",
+    "pages": [
+      "https://www.numata-h.edu.city.hiroshima.jp/",
+      "https://www.numata-h.edu.city.hiroshima.jp/applicant/open-school.html",
+      "https://www.numata-h.edu.city.hiroshima.jp/school-life/career-guidance.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H121320500013",
+    "home": "https://www.cna.ac.jp/",
+    "pages": [
+      "https://www.cna.ac.jp/opencampus/",
+      "https://www.cna.ac.jp/list/7389.html/",
+      "https://www.cna.ac.jp/list/7806.html/",
+      "https://www.cna.ac.jp/list/8051.html/",
+      "https://www.cna.ac.jp/calendar/",
+      "https://www.cna.ac.jp/event/",
+      "https://www.cna.ac.jp/webcampus/",
+      "https://www.cna.ac.jp/schedule/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "12:00"
+        ],
+        "urls": [
+          "https://www.cna.ac.jp/list/7389.html/"
+        ]
+      },
+      "2026-12-15": {
+        "label": "yes",
+        "starts": [
+          "18:00"
+        ],
+        "urls": [
+          "https://www.cna.ac.jp/list/7389.html/"
+        ]
+      },
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.cna.ac.jp/list/7806.html/"
+        ]
+      },
+      "2027-02-28": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.cna.ac.jp/list/7806.html/"
+        ]
+      },
+      "2027-03-24": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.cna.ac.jp/list/8051.html/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "F113310103714",
+    "home": "https://www.icu.ac.jp/",
+    "pages": [
+      "https://www.icu.ac.jp/admissions/undergraduate/event/",
+      "https://www.icu.ac.jp/admissions/gs/event/",
+      "https://www.icu.ac.jp/about/calendar/"
+    ],
+    "dates": {
+      "2027-01-25": {
+        "label": "yes",
+        "starts": [
+          "19:00"
+        ],
+        "urls": [
+          "https://www.icu.ac.jp/admissions/undergraduate/event/"
+        ]
+      },
+      "2027-03-20": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.icu.ac.jp/admissions/undergraduate/event/"
+        ]
+      },
+      "2027-07-03": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.icu.ac.jp/about/calendar/"
+        ]
+      },
+      "2027-07-17": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.icu.ac.jp/about/calendar/"
+        ]
+      },
+      "2027-08-13": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.icu.ac.jp/about/calendar/"
+        ]
+      },
+      "2027-08-14": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.icu.ac.jp/about/calendar/"
+        ]
+      },
+      "2027-11-27": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.icu.ac.jp/about/calendar/"
+        ]
+      },
+      "2028-03-18": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.icu.ac.jp/about/calendar/"
+        ]
+      },
+      "2028-07-15": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2028-08-11": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2028-08-12": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      }
+    }
+  },
+  {
+    "code": "H122310000330",
+    "home": "https://www.siz-saiseikaikango.jp/",
+    "pages": [
+      "https://www.siz-saiseikaikango.jp/",
+      "https://www.siz-saiseikaikango.jp/campuslife/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D113320900054",
+    "home": "https://www.felicia.ed.jp/",
+    "pages": [
+      "https://www.felicia.ed.jp/open_school/",
+      "https://www.felicia.ed.jp/exam/schedule/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "09:30",
+          "10:00",
+          "10:30",
+          "11:00",
+          null
+        ],
+        "urls": [
+          "https://www.felicia.ed.jp/open_school/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "F134310109893",
+    "home": "https://www.h-bunkyo.ac.jp/university/",
+    "pages": [
+      "https://www.h-bunkyo.ac.jp/university/admission/opencampus/",
+      "https://www.h-bunkyo.ac.jp/university/admission/briefing/",
+      "https://www.h-bunkyo.ac.jp/university/campuslife/event/",
+      "https://www.h-bunkyo.ac.jp/university/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D101320300116",
+    "home": "https://www.r-futaba.ed.jp/",
+    "pages": [
+      "https://www.r-futaba.ed.jp/katsudou/newspaper/",
+      "https://www.r-futaba.ed.jp/juken/setsumeikai/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H104391030078",
+    "home": "https://www.sendai-com.ac.jp/",
+    "pages": [
+      "https://www.sendai-com.ac.jp/event/guidance.html",
+      "https://www.sendai-com.ac.jp/campuslife/schedule.html",
+      "https://www.sendai-com.ac.jp/event/",
+      "https://www.sendai-com.ac.jp/event/e-presthumnail04.html",
+      "https://www.sendai-com.ac.jp/event/e-usc_briefing.html",
+      "https://www.sendai-com.ac.jp/career-debut/debut.html",
+      "https://www.sendai-com.ac.jp/event/e-my_music.html",
+      "https://www.sendai-com.ac.jp/event/e-parent.html"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.sendai-com.ac.jp/event/e-presthumnail04.html"
+        ]
+      },
+      "2026-12-13": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.sendai-com.ac.jp/event/e-presthumnail04.html"
+        ]
+      },
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.sendai-com.ac.jp/event/e-presthumnail04.html"
+        ]
+      },
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.sendai-com.ac.jp/event/e-presthumnail04.html"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D111210001164",
+    "home": "https://sayamaseiryo-h.spec.ed.jp/",
+    "pages": [
+      "https://sayamaseiryo-h.spec.ed.jp/ad6688fda9fb77651c50cd911453c5a6"
+    ],
+    "dates": {
+      "2026-12-26": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://sayamaseiryo-h.spec.ed.jp/ad6688fda9fb77651c50cd911453c5a6"
+        ]
+      },
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          "14:00"
+        ],
+        "urls": [
+          "https://sayamaseiryo-h.spec.ed.jp/ad6688fda9fb77651c50cd911453c5a6"
+        ]
+      }
+    }
+  },
+  {
+    "code": "F134310109973",
+    "home": "https://www.hcu.ac.jp/",
+    "pages": [
+      "https://www.hcu.ac.jp/opencampus/",
+      "https://www.hcu.ac.jp/entryForm/oc_entry_ml.php"
+    ],
+    "dates": {
+      "2027-03-27": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-03-28": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.hcu.ac.jp/opencampus/"
+        ]
+      },
+      "2027-06-19": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-06-20": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.hcu.ac.jp/opencampus/"
+        ]
+      },
+      "2027-07-10": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.hcu.ac.jp/opencampus/"
+        ]
+      },
+      "2027-07-11": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-07-31": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-08-01": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.hcu.ac.jp/opencampus/"
+        ]
+      },
+      "2027-08-21": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-08-22": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.hcu.ac.jp/opencampus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D120220900011",
+    "home": "https://inakita.ed.jp/",
+    "pages": [
+      "https://inakita.ed.jp/category/info/junior_high/experience/",
+      "https://inakita.ed.jp/2026/05/25/%e4%bb%a4%e5%92%8c%ef%bc%98%e5%b9%b4%e5%ba%a6%e3%80%80%e4%b8%ad%e5%ad%a6%e7%94%9f%e4%bd%93%e9%a8%93%e5%85%a5%e5%ad%a6%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6/",
+      "https://inakita.ed.jp/category/info/junior_high/open/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H122310000349",
+    "home": "https://www.kohka.ac.jp/",
+    "pages": [
+      "https://www.kohka.ac.jp/event/14640-2-3-2-3-2-2-2-2-2-3-2-2-2-2-2-2-2-3-2-2-2-2-2-2-2-2-2-2-2-2",
+      "https://www.kohka.ac.jp/event"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "09:00",
+          "10:00"
+        ],
+        "urls": [
+          "https://www.kohka.ac.jp/event/14640-2-3-2-3-2-2-2-2-2-3-2-2-2-2-2-2-2-3-2-2-2-2-2-2-2-2-2-2-2-2"
+        ]
+      },
+      "2027-02-13": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.kohka.ac.jp/event"
+        ]
+      },
+      "2027-03-06": {
+        "label": "yes",
+        "starts": [
+          "09:00"
+        ],
+        "urls": [
+          "https://www.kohka.ac.jp/event"
+        ]
+      }
+    }
+  },
+  {
+    "code": "F109310101570",
+    "home": "https://hakuoh.jp/",
+    "pages": [
+      "https://jukensei.hakuoh.jp/opencampus/",
+      "https://jukensei.hakuoh.jp/event/web-opencampus/",
+      "https://jukensei.hakuoh.jp/",
+      "https://jukensei.hakuoh.jp/event/",
+      "https://jukensei.hakuoh.jp/opencampus/may_opencampus/"
+    ],
+    "dates": {
+      "2027-02-27": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://jukensei.hakuoh.jp/event/"
+        ]
+      },
+      "2027-03-27": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://jukensei.hakuoh.jp/event/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D127310000281",
+    "home": "https://www.liberte.ed.jp/",
+    "pages": [
+      "https://liberte.ed.jp/opencampus",
+      "https://liberte.ed.jp/oc/4109.php",
+      "https://liberte.ed.jp/oc/6115.php",
+      "https://liberte.ed.jp/oc/6116.php",
+      "https://liberte.ed.jp/oc/6117.php",
+      "https://liberte.ed.jp/oc/6118.php",
+      "https://liberte.ed.jp/calendar"
+    ],
+    "dates": {
+      "2026-12-14": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://liberte.ed.jp/opencampus"
+        ]
+      },
+      "2026-12-15": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://liberte.ed.jp/opencampus"
+        ]
+      },
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://liberte.ed.jp/opencampus"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H101310100030",
+    "home": "https://www.doreme.ac.jp/",
+    "pages": [
+      "https://www.doreme.ac.jp/fashioncontest2020",
+      "https://www.doreme.ac.jp/",
+      "https://www.doreme.ac.jp/application"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H113311300372",
+    "home": "https://www.tohogakuen.ac.jp/onkyo/",
+    "pages": [
+      "https://www.tohogakuen.ac.jp/onkyo/opencampus/",
+      "https://www.tohogakuen.ac.jp/onkyo/opencampus/briefing/onkyo/",
+      "https://www.tohogakuen.ac.jp/onkyo/opencampus/briefing/",
+      "https://www.tohogakuen.ac.jp/onkyo/opencampus/briefing/schoolbuilding_onkyotour2026/",
+      "https://www.tohogakuen.ac.jp/onkyo/opencampus/experience/",
+      "https://www.tohogakuen.ac.jp/onkyo/opencampus/experience/onkyo_arts_01/",
+      "https://www.tohogakuen.ac.jp/onkyo/opencampus/experience/onkyo_technique_01/",
+      "https://cn.tohogakuen.ac.jp/onkyo/opencampus/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "10:30",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/briefing/schoolbuilding_onkyotour2026/"
+        ]
+      },
+      "2026-12-13": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/experience/onkyo_technique_01/"
+        ]
+      },
+      "2026-12-17": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/"
+        ]
+      },
+      "2027-01-09": {
+        "label": "yes",
+        "starts": [
+          "10:30",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/briefing/schoolbuilding_onkyotour2026/"
+        ]
+      },
+      "2027-01-14": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-01-17": {
+        "label": "yes",
+        "starts": [
+          "11:00",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/briefing/onkyo/",
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/experience/onkyo_technique_01/"
+        ]
+      },
+      "2027-01-24": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/experience/onkyo_technique_01/"
+        ]
+      },
+      "2027-01-28": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2027-02-06": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/briefing/"
+        ]
+      },
+      "2027-02-07": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/experience/onkyo_technique_01/"
+        ]
+      },
+      "2027-02-13": {
+        "label": "yes",
+        "starts": [
+          "10:30",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/briefing/schoolbuilding_onkyotour2026/"
+        ]
+      },
+      "2027-02-21": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/experience/onkyo_technique_01/"
+        ]
+      },
+      "2027-02-27": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/briefing/"
+        ]
+      },
+      "2027-03-06": {
+        "label": "yes",
+        "starts": [
+          "10:30",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/briefing/schoolbuilding_onkyotour2026/"
+        ]
+      },
+      "2027-03-13": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/briefing/"
+        ]
+      },
+      "2027-03-25": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.tohogakuen.ac.jp/onkyo/opencampus/briefing/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H133310000514",
+    "home": "https://www.msmn.ac.jp/",
+    "pages": [
+      "https://www.msmn.ac.jp/",
+      "https://www.msmn.ac.jp/taiken/kou2",
+      "https://www.msmn.ac.jp/campuslife/schedule",
+      "https://www.msmn.ac.jp/taiken",
+      "https://www.msmn.ac.jp/taiken/event_outside",
+      "https://www.msmn.ac.jp/taiken/hei_nightsodan",
+      "https://www.msmn.ac.jp/taiken/seminar_nyushi",
+      "https://www.msmn.ac.jp/taiken/special01"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "14:00"
+        ],
+        "urls": [
+          "https://www.msmn.ac.jp/taiken/kou2"
+        ]
+      },
+      "2026-12-13": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "14:00"
+        ],
+        "urls": [
+          "https://www.msmn.ac.jp/taiken/event_outside"
+        ]
+      },
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          "14:00"
+        ],
+        "urls": [
+          "https://www.msmn.ac.jp/taiken/kou2"
+        ]
+      },
+      "2027-01-17": {
+        "label": "yes",
+        "starts": [
+          "14:00"
+        ],
+        "urls": [
+          "https://www.msmn.ac.jp/taiken/kou2"
+        ]
+      },
+      "2027-01-24": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "14:00"
+        ],
+        "urls": [
+          "https://www.msmn.ac.jp/taiken/event_outside"
+        ]
+      },
+      "2027-01-31": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "14:00"
+        ],
+        "urls": [
+          "https://www.msmn.ac.jp/taiken/kou2"
+        ]
+      },
+      "2027-02-07": {
+        "label": "yes",
+        "starts": [
+          "14:00"
+        ],
+        "urls": [
+          "https://www.msmn.ac.jp/taiken/kou2"
+        ]
+      },
+      "2027-02-21": {
+        "label": "yes",
+        "starts": [
+          "14:00"
+        ],
+        "urls": [
+          "https://www.msmn.ac.jp/taiken/kou2"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D127210000639",
+    "home": "https://teshima-hs.ed.jp/",
+    "pages": [
+      "https://teshima-hs.ed.jp/",
+      "https://teshima-hs.ed.jp/infomation/",
+      "https://teshima-hs.ed.jp/guidance/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://teshima-hs.ed.jp/infomation/"
+        ]
+      },
+      "2027-02-13": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://teshima-hs.ed.jp/infomation/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H145320186230",
+    "home": "https://www.miyazaki-dtc.jp/",
+    "pages": [
+      "https://www.miyazaki-dtc.jp/open-campus/",
+      "https://www.miyazaki-dtc.jp/open-campus/eveving/",
+      "https://www.miyazaki-dtc.jp/open-campus/main/"
+    ],
+    "dates": {
+      "2027-03-17": {
+        "label": "yes",
+        "starts": [
+          "18:00"
+        ],
+        "urls": [
+          "https://www.miyazaki-dtc.jp/open-campus/eveving/"
+        ]
+      },
+      "2027-03-23": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://www.miyazaki-dtc.jp/open-campus/main/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H128310000922",
+    "home": "https://kobe-subarugaoka.com/",
+    "pages": [
+      "https://kobe-subarugaoka.com/contact2/",
+      "https://kobe-subarugaoka.com/openschool/",
+      "https://kobe-subarugaoka.com/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://kobe-subarugaoka.com/contact2/"
+        ]
+      },
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://kobe-subarugaoka.com/contact2/"
+        ]
+      },
+      "2027-02-20": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://kobe-subarugaoka.com/contact2/"
+        ]
+      },
+      "2027-03-27": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://kobe-subarugaoka.com/contact2/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "F226310107796",
+    "home": "https://webetc.koka.ac.jp/kokusai/foreigner_Admission.php",
+    "pages": [
+      "https://webetc.koka.ac.jp/kokusai/foreigner_Admission.php",
+      "https://webetc.koka.ac.jp/kokusai/foreigner_OpenCampusTour.php"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D128210000834",
+    "home": "https://www.hyogo-c.ed.jp/~hikami-hs/",
+    "pages": [
+      "https://www.hyogo-c.ed.jp/~hikami-hs/"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.hyogo-c.ed.jp/~hikami-hs/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "F113310104045",
+    "home": "https://bfgu-bunka.ac.jp/",
+    "pages": [
+      "https://bfgu-bunka.ac.jp/",
+      "https://bfgu-bunka.ac.jp/life/campuslife/",
+      "https://bfgu-bunka.ac.jp/cn/profile/schedule/",
+      "https://bfgu-bunka.ac.jp/en/profile/schedule/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D108221600036",
+    "home": "https://www.it-mirai-h.ibk.ed.jp/",
+    "pages": [
+      "https://www.it-mirai-h.ibk.ed.jp/%E4%B8%AD%E5%AD%A6%E7%94%9F%E3%81%AE%E7%9A%86%E3%81%95%E3%82%93%E3%81%B8/%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A"
+    ],
+    "dates": {
+      "2027-07-30": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.it-mirai-h.ibk.ed.jp/%E4%B8%AD%E5%AD%A6%E7%94%9F%E3%81%AE%E7%9A%86%E3%81%95%E3%82%93%E3%81%B8/%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A"
+        ]
+      },
+      "2027-07-31": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.it-mirai-h.ibk.ed.jp/%E4%B8%AD%E5%AD%A6%E7%94%9F%E3%81%AE%E7%9A%86%E3%81%95%E3%82%93%E3%81%B8/%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A"
+        ]
+      },
+      "2027-09-18": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.it-mirai-h.ibk.ed.jp/%E4%B8%AD%E5%AD%A6%E7%94%9F%E3%81%AE%E7%9A%86%E3%81%95%E3%82%93%E3%81%B8/%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A"
+        ]
+      },
+      "2027-11-13": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.it-mirai-h.ibk.ed.jp/%E4%B8%AD%E5%AD%A6%E7%94%9F%E3%81%AE%E7%9A%86%E3%81%95%E3%82%93%E3%81%B8/%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D142310000219",
+    "home": "https://www.seiun-jh.ed.jp/",
+    "pages": [
+      "https://seiun-jh.ed.jp/guidance/openschool/",
+      "https://seiun-jh.ed.jp/guidance/",
+      "https://seiun-jh.ed.jp/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D108220700019",
+    "home": "https://www.yuki1-h.ibk.ed.jp/",
+    "pages": [
+      "https://www.yuki1-h.ibk.ed.jp/4b55ec4832d9d1fad7d6a4969c198eab",
+      "https://www.yuki1-h.ibk.ed.jp/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H113310400480",
+    "home": "https://www.waseda-dh.net/",
+    "pages": [
+      "https://www.waseda-dh.net/opencampus/"
+    ],
+    "dates": {
+      "2026-12-13": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "10:15"
+        ],
+        "urls": [
+          "https://www.waseda-dh.net/opencampus/"
+        ]
+      },
+      "2026-12-22": {
+        "label": "yes",
+        "starts": [
+          "18:00",
+          "18:15"
+        ],
+        "urls": [
+          "https://www.waseda-dh.net/opencampus/"
+        ]
+      },
+      "2027-02-07": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "10:15"
+        ],
+        "urls": [
+          "https://www.waseda-dh.net/opencampus/"
+        ]
+      },
+      "2027-02-16": {
+        "label": "yes",
+        "starts": [
+          "18:00",
+          "18:15"
+        ],
+        "urls": [
+          "https://www.waseda-dh.net/opencampus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H127310001548",
+    "home": "https://noe.saiseikai.or.jp/index.html",
+    "pages": [
+      "https://noe.saiseikai.or.jp/school/openschool_mailform.html",
+      "https://noe.saiseikai.or.jp/school/campuslife.html",
+      "https://noe.saiseikai.or.jp/school/visit.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D114221710017",
+    "home": "https://www.pen-kanagawa.ed.jp/ashigara-h/",
+    "pages": [
+      "https://www.pen-kanagawa.ed.jp/ashigara-h/nyugaku/2026daisannkaigakkousetumeikai.html",
+      "https://www.pen-kanagawa.ed.jp/ashigara-h/nyugaku/20260724bukatutaiken.html",
+      "https://www.pen-kanagawa.ed.jp/ashigara-h/nyugaku/openschool_r5.html",
+      "https://www.pen-kanagawa.ed.jp/ashigara-h/nyugaku/20250724taikennweek.html",
+      "https://www.pen-kanagawa.ed.jp/ashigara-h/nyugaku/2026dainikaigakkousetumeikai.html",
+      "https://www.pen-kanagawa.ed.jp/ashigara-h/nyugaku/gakkousetumeikai1.html"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.pen-kanagawa.ed.jp/ashigara-h/nyugaku/2026daisannkaigakkousetumeikai.html"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D111210000539",
+    "home": "https://shoyo-h.spec.ed.jp/",
+    "pages": [
+      "https://shoyo-h.spec.ed.jp/%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A",
+      "https://shoyo-h.spec.ed.jp/%E5%A4%9C%E3%81%AE%E3%83%9F%E3%83%8B%E8%AA%AC%E6%98%8E%E4%BC%9A",
+      "https://shoyo-h.spec.ed.jp/%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A/%E7%AC%AC2%E5%9B%9E%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A%EF%BC%8810%E6%9C%8812%E6%97%A5%EF%BC%89",
+      "https://shoyo-h.spec.ed.jp/%E7%AC%AC2%E5%9B%9E%E8%AA%AC%E6%98%8E%E4%BC%9A",
+      "https://shoyo-h.spec.ed.jp/%E7%AC%AC3%E5%9B%9E%E8%AA%AC%E6%98%8E%E4%BC%9A",
+      "https://shoyo-h.spec.ed.jp/page_20250818234737"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://shoyo-h.spec.ed.jp/%E7%AC%AC2%E5%9B%9E%E8%AA%AC%E6%98%8E%E4%BC%9A"
+        ]
+      },
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://shoyo-h.spec.ed.jp/%E7%AC%AC3%E5%9B%9E%E8%AA%AC%E6%98%8E%E4%BC%9A"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D112310000634",
+    "home": "https://www.cis.ac.jp/cish/index.html",
+    "pages": [
+      "https://www.cis.ac.jp/cish/news_detail_20261005.html"
+    ],
+    "dates": {
+      "2026-12-13": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.cis.ac.jp/cish/news_detail_20261005.html"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D104213610017",
+    "home": "https://watari-h.myswan.ed.jp/",
+    "pages": [
+      "https://watari-h.myswan.ed.jp/open_campus",
+      "https://watari-h.myswan.ed.jp/schedule"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D108322700013",
+    "home": "https://ygh.ed.jp/",
+    "pages": [
+      "https://ygh.ed.jp/guidance/",
+      "https://ygh.ed.jp/openschool/",
+      "https://ygh.ed.jp/program/",
+      "https://ygh.ed.jp/info_session/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "18:30"
+        ],
+        "urls": [
+          "https://ygh.ed.jp/guidance/"
+        ]
+      },
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "18:00"
+        ],
+        "urls": [
+          "https://ygh.ed.jp/guidance/"
+        ]
+      },
+      "2026-12-23": {
+        "label": "yes",
+        "starts": [
+          "18:30"
+        ],
+        "urls": [
+          "https://ygh.ed.jp/guidance/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H112210000021",
+    "home": "https://www.city.matsudo.chiba.jp/hospital/school/",
+    "pages": [
+      "https://www.city.matsudo.chiba.jp/hospital/school/",
+      "https://www.city.matsudo.chiba.jp/hospital/renkei/event/index.html",
+      "https://www.city.matsudo.chiba.jp/hospital/school/school_info_session/kengaku.html",
+      "https://www.city.matsudo.chiba.jp/hospital/school/school_info_session/index.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "F235310110157",
+    "home": "https://www.ube-c.ac.jp/",
+    "pages": [
+      "https://www.ube-c.ac.jp/",
+      "https://www.ube-c.ac.jp/page-applicant/open-campus",
+      "https://www.ube-c.ac.jp/page-applicant/schedule",
+      "https://www.ube-c.ac.jp/page-prospective/open-campuslink",
+      "https://www.ube-c.ac.jp/page-life/calendar"
+    ],
+    "dates": {
+      "2027-03-26": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://www.ube-c.ac.jp/page-applicant/open-campus"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H114310000134",
+    "home": "https://yokohama-kaikeihoritsu.ac.jp/",
+    "pages": [
+      "https://yokohama-kaikeihoritsu.ac.jp/event/open_campus/",
+      "https://yokohama-kaikeihoritsu.ac.jp/event/career_consultation/",
+      "https://yokohama-kaikeihoritsu.ac.jp/event/online_shinro_sodan/",
+      "https://yokohama-kaikeihoritsu.ac.jp/event/guidance/",
+      "https://yokohama-kaikeihoritsu.ac.jp/event/parents_meeting/",
+      "https://yokohama-kaikeihoritsu.ac.jp/event/online_shinro_sodan/youtube/",
+      "https://yokohama-kaikeihoritsu.ac.jp/event/online_shinro_sodan/zoom/"
+    ],
+    "dates": {
+      "2026-12-13": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://yokohama-kaikeihoritsu.ac.jp/event/open_campus/"
+        ]
+      },
+      "2026-12-15": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://yokohama-kaikeihoritsu.ac.jp/event/open_campus/"
+        ]
+      },
+      "2026-12-17": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://yokohama-kaikeihoritsu.ac.jp/event/open_campus/"
+        ]
+      },
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://yokohama-kaikeihoritsu.ac.jp/event/open_campus/"
+        ]
+      },
+      "2026-12-22": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://yokohama-kaikeihoritsu.ac.jp/event/open_campus/"
+        ]
+      },
+      "2026-12-24": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://yokohama-kaikeihoritsu.ac.jp/event/open_campus/"
+        ]
+      },
+      "2026-12-25": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://yokohama-kaikeihoritsu.ac.jp/event/open_campus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D113310100062",
+    "home": "https://www.kojimachi.ed.jp/",
+    "pages": [
+      "https://www.kojimachi.ed.jp/",
+      "https://www.kojimachi.ed.jp/enter/briefing_h",
+      "https://www.kojimachi.ed.jp/enter/briefing_j",
+      "https://www.kojimachi.ed.jp/enter/online_school",
+      "https://www.kojimachi.ed.jp/event",
+      "https://www.kojimachi.ed.jp/school/annual_event"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H141320100157",
+    "home": "https://www.edge-ibc.com/",
+    "pages": [
+      "https://www.edge-ibc.com/%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9/",
+      "https://www.edge-ibc.com/%e3%83%8a%e3%82%a4%e3%83%88%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9%e9%96%8b%e5%82%ac/",
+      "https://www.edge-ibc.com/%e3%82%a4%e3%83%99%e3%83%b3%e3%83%88%e6%83%85%e5%a0%b1/"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://www.edge-ibc.com/%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9/"
+        ]
+      },
+      "2027-01-23": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://www.edge-ibc.com/%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9/"
+        ]
+      },
+      "2027-02-20": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://www.edge-ibc.com/%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9/"
+        ]
+      },
+      "2027-03-20": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://www.edge-ibc.com/%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%91%e3%82%b9/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H113311400022",
+    "home": "https://cook.oda.ac.jp/",
+    "pages": [
+      "https://cook.oda.ac.jp/oc/",
+      "https://cook.oda.ac.jp/vlog/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://cook.oda.ac.jp/oc/"
+        ]
+      },
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://cook.oda.ac.jp/oc/"
+        ]
+      },
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://cook.oda.ac.jp/oc/"
+        ]
+      },
+      "2027-02-13": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://cook.oda.ac.jp/oc/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D111210001235",
+    "home": "https://kawagoehatsukari-h.spec.ed.jp/",
+    "pages": [
+      "https://kawagoehatsukari-h.spec.ed.jp/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://kawagoehatsukari-h.spec.ed.jp/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H112310000724",
+    "home": "https://www.tokyowildlife.ac.jp/",
+    "pages": [
+      "https://tokyowildlife.ac.jp/",
+      "https://tokyowildlife.ac.jp/curriculum/schedule/"
+    ],
+    "dates": {
+      "2026-12-13": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://tokyowildlife.ac.jp/"
+        ]
+      },
+      "2027-01-24": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://tokyowildlife.ac.jp/"
+        ]
+      },
+      "2027-02-21": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://tokyowildlife.ac.jp/"
+        ]
+      },
+      "2027-03-21": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://tokyowildlife.ac.jp/"
+        ]
+      },
+      "2027-03-27": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://tokyowildlife.ac.jp/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H113310400453",
+    "home": "https://www.nippku.ac.jp/",
+    "pages": [
+      "https://www.nippku.ac.jp/opencampus/45990/",
+      "https://www.nippku.ac.jp/opencampus/",
+      "https://www.nippku.ac.jp/opencampus/37906/",
+      "https://www.nippku.ac.jp/opencampus/37907/",
+      "https://www.nippku.ac.jp/opencampus/37908/",
+      "https://www.nippku.ac.jp/opencampus/37909/",
+      "https://www.nippku.ac.jp/opencampus/37910/",
+      "https://www.nippku.ac.jp/opencampus/45542/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "10:30",
+          "13:00",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.nippku.ac.jp/opencampus/",
+          "https://www.nippku.ac.jp/opencampus/45990/"
+        ]
+      },
+      "2026-12-14": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      },
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          "10:30",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.nippku.ac.jp/opencampus/"
+        ]
+      },
+      "2027-01-09": {
+        "label": "yes",
+        "starts": [
+          "10:30",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.nippku.ac.jp/opencampus/"
+        ]
+      },
+      "2027-01-15": {
+        "label": "yes",
+        "starts": [
+          "19:00"
+        ],
+        "urls": [
+          "https://www.nippku.ac.jp/opencampus/"
+        ]
+      },
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          "10:30",
+          "13:00",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.nippku.ac.jp/opencampus/"
+        ]
+      },
+      "2027-01-24": {
+        "label": "yes",
+        "starts": [
+          "10:30",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.nippku.ac.jp/opencampus/"
+        ]
+      },
+      "2027-01-29": {
+        "label": "yes",
+        "starts": [
+          "19:00"
+        ],
+        "urls": [
+          "https://www.nippku.ac.jp/opencampus/"
+        ]
+      },
+      "2027-01-31": {
+        "label": "yes",
+        "starts": [
+          "10:30",
+          "13:30"
+        ],
+        "urls": [
+          "https://www.nippku.ac.jp/opencampus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "F134310109866",
+    "home": "https://www.shudo-u.ac.jp/",
+    "pages": [
+      "https://www.shudo-u.ac.jp/admissions/event/setsumeioc.html",
+      "https://www.shudo-u.ac.jp/admissions/exam/schedule.html",
+      "https://www.shudo-u.ac.jp/admissions/event/index.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H143310000326",
+    "home": "https://www.kumamoto-design.ac.jp/",
+    "pages": [
+      "https://kumamoto-design.ac.jp/enter/open"
+    ],
+    "dates": {
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://kumamoto-design.ac.jp/enter/open"
+        ]
+      },
+      "2027-02-13": {
+        "label": "yes",
+        "starts": [
+          "13:00"
+        ],
+        "urls": [
+          "https://kumamoto-design.ac.jp/enter/open"
+        ]
+      },
+      "2027-03-20": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://kumamoto-design.ac.jp/enter/open"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D113311200185",
+    "home": "https://www.chofu.ed.jp/",
+    "pages": [
+      "https://www.chofu.ed.jp/",
+      "https://www.chofu.ed.jp/exam/briefing/",
+      "https://www.chofu.ed.jp/career/guidance/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D228210000012",
+    "home": "https://www.hyogo-c.ed.jp/~ashiyai-ss/index-j.html",
+    "pages": [
+      "https://www.hyogo-c.ed.jp/~ashiyai-ss/aiss_openschool.html",
+      "https://www.hyogo-c.ed.jp/~ashiyai-ss/index-j.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H113311900090",
+    "home": "https://www.med.nihon-u.ac.jp/nunc/",
+    "pages": [
+      "https://www.med.nihon-u.ac.jp/nunc/examinee/open_campus-school_information_session",
+      "https://www.med.nihon-u.ac.jp/nunc/campus_life/annual_schedule"
+    ],
+    "dates": {
+      "2027-03-13": {
+        "label": "gray",
+        "starts": [],
+        "urls": []
+      }
+    }
+  },
+  {
+    "code": "D108221700044",
+    "home": "https://www.fujishiro-h.ibk.ed.jp/",
+    "pages": [
+      "https://www.fujishiro-h.ibk.ed.jp/ac3ac5b223df60ac5610a1bfbdd1a3fa/%E5%AD%A6%E6%A0%A1%E8%AA%AC%E6%98%8E%E4%BC%9A",
+      "https://www.fujishiro-h.ibk.ed.jp/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H140313000145",
+    "home": "https://asojuku.ac.jp/abcc/",
+    "pages": [
+      "https://asojuku.ac.jp/abcc/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H120221400015",
+    "home": "https://www.lcv.ne.jp/~skango/",
+    "pages": [
+      "https://www.lcv.ne.jp/~skango/contents/con4.html",
+      "https://www.lcv.ne.jp/~skango/contents/con3.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H134310000390",
+    "home": "https://kure-kyosai.kkr.or.jp/school/index.html",
+    "pages": [
+      "https://kure-kyosai.kkr.or.jp/school/index.html"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "H122310000651",
+    "home": "https://www.rad.ac.jp/",
+    "pages": [
+      "https://www.rad.ac.jp/open-campus/",
+      "https://www.rad.ac.jp/open-campus/6739/",
+      "https://www.rad.ac.jp/open-campus/6864/",
+      "https://www.rad.ac.jp/admission/schedule/"
+    ],
+    "dates": {
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.rad.ac.jp/open-campus/6739/"
+        ]
+      },
+      "2027-01-23": {
+        "label": "yes",
+        "starts": [
+          "13:30"
+        ],
+        "urls": [
+          "https://www.rad.ac.jp/open-campus/6864/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H124320185094",
+    "home": "https://www.ohara.ac.jp/tolc/",
+    "pages": [
+      "https://www.ohara.ac.jp/tolc/",
+      "https://www.ohara.ac.jp/tolc/news_tolc/oc_support/",
+      "https://www.ohara.ac.jp/tolc/oc-tsu/"
+    ],
+    "dates": {
+      "2026-12-20": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://www.ohara.ac.jp/tolc/oc-tsu/"
+        ]
+      },
+      "2027-01-09": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://www.ohara.ac.jp/tolc/oc-tsu/"
+        ]
+      },
+      "2027-01-31": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://www.ohara.ac.jp/tolc/oc-tsu/"
+        ]
+      },
+      "2027-02-20": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://www.ohara.ac.jp/tolc/oc-tsu/"
+        ]
+      },
+      "2027-03-06": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://www.ohara.ac.jp/tolc/oc-tsu/"
+        ]
+      },
+      "2027-03-20": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "13:00"
+        ],
+        "urls": [
+          "https://www.ohara.ac.jp/tolc/oc-tsu/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H142310000121",
+    "home": "https://kyubun-shika.ac.jp/",
+    "pages": [
+      "https://kyubun-shika.ac.jp/open-campus/"
+    ],
+    "dates": {
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://kyubun-shika.ac.jp/open-campus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D120321700028",
+    "home": "https://www.earth.ac.jp/",
+    "pages": [
+      "https://earth.ac.jp/pages/36/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D228110000014",
+    "home": "https://www.edu.kobe-u.ac.jp/kuss-top/",
+    "pages": [
+      "https://www.edu.kobe-u.ac.jp/kuss-top/guidance/event/information.html",
+      "https://www.edu.kobe-u.ac.jp/kuss-top/guidance/event/os.html",
+      "https://www.edu.kobe-u.ac.jp/kuss-top/guidance/event/application.html",
+      "https://www.edu.kobe-u.ac.jp/kuss-top/guidance/"
+    ],
+    "dates": {
+      "2027-03-27": {
+        "label": "yes",
+        "starts": [
+          null
+        ],
+        "urls": [
+          "https://www.edu.kobe-u.ac.jp/kuss-top/guidance/event/information.html"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D127210000933",
+    "home": "https://www.otsuka.ed.jp/",
+    "pages": [
+      "https://www.otsuka.ed.jp/",
+      "https://www.otsuka.ed.jp/career_guidance/briefing_session_field/",
+      "https://www.otsuka.ed.jp/school_briefing/",
+      "https://www.otsuka.ed.jp/career_guidance/university_tour/",
+      "https://www.otsuka.ed.jp/school_briefing/outline/"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.otsuka.ed.jp/school_briefing/outline/"
+        ]
+      },
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          "10:00"
+        ],
+        "urls": [
+          "https://www.otsuka.ed.jp/school_briefing/outline/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "H113311300185",
+    "home": "https://kokusaibunka.ac.jp/",
+    "pages": [
+      "https://kokusaibunka.ac.jp/opencampus/",
+      "https://kokusaibunka.ac.jp/",
+      "https://kokusaibunka.ac.jp/campus/event.html",
+      "https://kokusaibunka.ac.jp/news/2026/12/20261219.html"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "13:30"
+        ],
+        "urls": [
+          "https://kokusaibunka.ac.jp/opencampus/"
+        ]
+      },
+      "2026-12-19": {
+        "label": "yes",
+        "starts": [
+          "13:30"
+        ],
+        "urls": [
+          "https://kokusaibunka.ac.jp/news/2026/12/20261219.html"
+        ]
+      },
+      "2027-01-16": {
+        "label": "yes",
+        "starts": [
+          "14:00"
+        ],
+        "urls": [
+          "https://kokusaibunka.ac.jp/opencampus/"
+        ]
+      },
+      "2027-02-13": {
+        "label": "yes",
+        "starts": [
+          "13:30"
+        ],
+        "urls": [
+          "https://kokusaibunka.ac.jp/opencampus/"
+        ]
+      },
+      "2027-02-20": {
+        "label": "yes",
+        "starts": [
+          "10:00",
+          "14:00"
+        ],
+        "urls": [
+          "https://kokusaibunka.ac.jp/opencampus/"
+        ]
+      },
+      "2027-03-20": {
+        "label": "yes",
+        "starts": [
+          "13:30"
+        ],
+        "urls": [
+          "https://kokusaibunka.ac.jp/opencampus/"
+        ]
+      },
+      "2027-03-21": {
+        "label": "yes",
+        "starts": [
+          "13:30"
+        ],
+        "urls": [
+          "https://kokusaibunka.ac.jp/opencampus/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "F213310104393",
+    "home": "https://www.tokyorissho.ac.jp/info/important/oc-hojo/",
+    "pages": [
+      "https://www.tokyorissho.ac.jp/info/important/oc-hojo/",
+      "https://www.tokyorissho.ac.jp/info/important/oc202701/",
+      "https://www.tokyorissho.ac.jp/info/important/oc202611/"
+    ],
+    "dates": {
+      "2027-01-09": {
+        "label": "yes",
+        "starts": [
+          "10:30"
+        ],
+        "urls": [
+          "https://www.tokyorissho.ac.jp/info/important/oc202701/"
+        ]
+      },
+      "2027-01-23": {
+        "label": "yes",
+        "starts": [
+          "10:30"
+        ],
+        "urls": [
+          "https://www.tokyorissho.ac.jp/info/important/oc202701/"
+        ]
+      },
+      "2027-01-30": {
+        "label": "yes",
+        "starts": [
+          "10:30",
+          "14:00"
+        ],
+        "urls": [
+          "https://www.tokyorissho.ac.jp/info/important/oc202701/"
+        ]
+      }
+    }
+  },
+  {
+    "code": "D113299903100",
+    "home": "https://www.metro.ed.jp/oizumi-h/",
+    "pages": [
+      "https://www.metro.ed.jp/oizumi-h/guide/meeting.html",
+      "https://www.metro.ed.jp/oizumi-h/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D113311200130",
+    "home": "https://www.shimokitazawa-seitoku.ed.jp/",
+    "pages": [
+      "https://www.shimokitazawa-seitoku.ed.jp/news/examination/86556/",
+      "https://www.shimokitazawa-seitoku.ed.jp/bosyuu/event/"
+    ],
+    "dates": {}
+  },
+  {
+    "code": "D113299906045",
+    "home": "https://www.metro.ed.jp/katsushikano-h/",
+    "pages": [
+      "https://www.metro.ed.jp/katsushikano-h/guide/meeting.html"
+    ],
+    "dates": {
+      "2026-12-12": {
+        "label": "yes",
+        "starts": [
+          "14:00"
+        ],
+        "urls": [
+          "https://www.metro.ed.jp/katsushikano-h/guide/meeting.html"
+        ]
+      },
+      "2026-12-16": {
+        "label": "yes",
+        "starts": [
+          "16:00"
+        ],
+        "urls": [
+          "https://www.metro.ed.jp/katsushikano-h/guide/meeting.html"
+        ]
+      },
+      "2026-12-23": {
+        "label": "yes",
+        "starts": [
+          "16:00"
+        ],
+        "urls": [
+          "https://www.metro.ed.jp/katsushikano-h/guide/meeting.html"
+        ]
+      }
+    }
+  }
+]

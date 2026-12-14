@@ -1,8 +1,5 @@
 {
-  "set": "both",
-  "models": [
-    "gemma-26b",
-    "gemma-e4b"
-  ],
+  "set": ["dev", "test", "test2"],
+  "models": ["gemma-26b"],
   "shards": 3
 }

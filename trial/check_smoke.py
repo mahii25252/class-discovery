@@ -135,8 +135,9 @@ def check(port, snapshots, directory):
     with patch.object(sys, "argv", ["score.py", "--config", str(HERE / "config.json"), "--out", str(scored), str(out)]):
         score.main()
     combined = read(scored)
-    assert set(combined) == {"dev", "test"}
+    assert set(combined) == set(score.selected_sets(read(HERE / "config.json")["set"]))
     assert combined["test"]["gemma-26b"]["schools"]["missing_result"] == 100
+    assert combined["test2"]["gemma-26b"]["schools"]["missing_result"] == 100
     summary = combined["dev"]["gemma-26b"]["methods"]
     assert set(summary) == set(score.METHODS)
     assert all(row["scored_schools"] == 40 for row in summary.values())

@@ -10,6 +10,7 @@ if not __package__:
     sys.path[0] = str(Path(__file__).resolve().parent.parent)
 
 from trial.settings import BASELINE, HERE, LAST_DAY, MODELS, matrix, read, selected_sets, write
+from trial.verification import NEW_RULES
 
 METHODS = ("R", "E_raw", "E", "E_or_R", "E_and_R")
 
@@ -48,8 +49,11 @@ def methods_for(result):
     return ready
 
 
-def verification(schools):
-    methods = [school["methods"].get("E", {}) for school in schools]
+def verification(schools, truth=None):
+    truth = truth or {}
+    school_map = schools if hasattr(schools, "values") else {}
+    school_values = schools.values() if hasattr(schools, "values") else schools
+    methods = [school["methods"].get("E", {}) for school in school_values]
     requests = [row for method in methods for row in method.get("requests", ())]
     decisions = [row for method in methods for row in method.get("decisions", ())]
     reasons = Counter(reason for row in decisions for reason in row.get("reasons", ()))
@@ -57,8 +61,26 @@ def verification(schools):
     time_removed = reasons.pop("start_not_in_excerpt", 0)
     reasons.pop("inference_error", None)
     rejected = sum(row.get("raw_event") is True and not row["event"] for row in decisions)
+    yes_removed = 0
+    for code, labels in truth.items():
+        result = school_map.get(code)
+        if result is None:
+            continue
+        raw = defaultdict(list)
+        final = set()
+        for row in result.get("methods", {}).get("E", {}).get("decisions", ()):
+            if row.get("raw_event"):
+                raw[row["date"]].append(row)
+            if row.get("event"):
+                final.add(row["date"])
+        yes_removed += sum(day not in final and any(
+            set(row.get("reasons", ())) & NEW_RULES for row in rows
+        ) for day, rows in raw.items() if labels.get(day, {}).get("label") == "yes")
     return {"model_null": null, "start_removed": time_removed, "rejected": rejected,
             "reasons": dict(sorted(reasons.items())),
+            "new_rule_rejections": dict(sorted((reason, count) for reason, count in reasons.items()
+                                                if reason in NEW_RULES)),
+            "new_rule_yes_removed": yes_removed,
             "errors": dict(sorted(Counter(row["error"] for row in requests if "error" in row).items()))}
 
 
@@ -164,7 +186,7 @@ def score(truth, results, models, include_errors):
                                                  sum("seconds" in s for s in schools.values())),
             "methods": {method: total.results(len(truth), include_errors) for method, total in totals.items()},
         }
-        output[model]["methods"]["E"]["verification"] = verification(schools.values())
+        output[model]["methods"]["E"]["verification"] = verification(schools, truth)
     return output
 
 

@@ -15,6 +15,7 @@ jobs:
     outputs:
       dev: ${{ steps.plan.outputs.dev }}
       test: ${{ steps.plan.outputs.test }}
+      test2: ${{ steps.plan.outputs.test2 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -148,8 +149,19 @@ jobs:
     env: *trial_env
     steps: *trial_steps
 
-  score:
+  test2:
     needs: [plan, dev, test]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.test2 != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.test2) }}
+    env: *trial_env
+    steps: *trial_steps
+
+  score:
+    needs: [plan, dev, test, test2]
     if: ${{ always() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
