@@ -472,8 +472,9 @@ class WatchReviewedTests(unittest.TestCase):
 
         rows = candidate(15, "学校説明会") + candidate(19, "学校説明会") + candidate(20, "出願期間 学校説明会")
         with patch("collector.reviewed.read_html", return_value=(page("<p>12月12日(土) 学校説明会</p>"), URL)), \
-                patch.object(reviewed, "fetch_candidates", return_value=(None, URL, rows)):
+                patch.object(reviewed, "fetch_candidates", return_value=(None, URL, rows)) as fetch:
             state = reviewed.collect_reviewed(SCHOOL, snapshot(), {}, NOW + timedelta(days=1))
+        self.assertNotIn("parser_factory", fetch.call_args.kwargs)
         self.assertEqual([event["date"] for event in state["additions"]["events"]], ["2026-12-19"])
 
     def test_freshness_and_status_keep_the_same_id(self):

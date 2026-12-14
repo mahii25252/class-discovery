@@ -1,0 +1,156 @@
+name: Judge newly added school dates
+
+on:
+  schedule:
+    - cron: '41 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: model-date-judge
+  cancel-in-progress: false
+
+jobs:
+  judge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Load catalog-data read-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin refs/heads/catalog-data
+          git worktree add --detach "$RUNNER_TEMP/catalog" FETCH_HEAD
+      - name: Load model-decisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin refs/heads/model-decisions >/dev/null; then
+            git fetch --depth=1 origin refs/heads/model-decisions
+            git worktree add --detach "$RUNNER_TEMP/decisions" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/decisions" HEAD
+            git -C "$RUNNER_TEMP/decisions" switch --orphan model-decisions
+            printf '[]\n' > "$RUNNER_TEMP/decisions/decisions.json"
+          fi
+      - name: Download pinned llama.cpp and model
+        shell: bash
+        run: |
+          set -euo pipefail
+          directory="$RUNNER_TEMP/local-model"
+          mkdir -p "$directory/bin"
+          model_size=12728497888
+          required=$((model_size + 1600000000))
+          df -h "$directory"
+          available="$(df --output=avail -B1 "$directory" | tail -n1)"
+          if (( available < required )); then
+            sudo rm -rf -- /usr/share/dotnet /usr/local/lib/android
+            df -h "$directory"
+            available="$(df --output=avail -B1 "$directory" | tail -n1)"
+          fi
+          if (( available < required )); then
+            echo '::error::Not enough runner disk space for the verified model download.'
+            exit 1
+          fi
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/llama.tar.gz" \
+            https://github.com/ggml-org/llama.cpp/releases/download/b13146/llama-b13146-bin-ubuntu-x64.tar.gz
+          echo '804a500dba2cd0096970128fa826a8ba9b60c614ec190407d6ca520183aa9dda  '"$RUNNER_TEMP/llama.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/llama.tar.gz" -C "$directory/bin" --no-same-owner
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/model.gguf" \
+            https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/c099eb48e663fd284577b04978a94ffccb261841/gemma-4-26B-A4B-it-UD-Q3_K_M.gguf
+          echo '811882f6df81c8ea204a5d382f196d6bd601245091786912d4c70df41cdfa052  '"$RUNNER_TEMP/model.gguf" | sha256sum --check
+      - name: Run local model server and judge
+        shell: bash
+        run: |
+          set -euo pipefail
+          directory="$RUNNER_TEMP/local-model"
+          server="$(find "$directory/bin" -type f -name llama-server -print -quit)"
+          test -n "$server"
+          export LD_LIBRARY_PATH="$(dirname "$server")"
+          startup_log="$directory/startup.log"
+          log_pipe="$directory/server-output"
+          ready_file="$directory/ready"
+          mkfifo "$log_pipe"
+          (
+            while IFS= read -r line; do
+              if [[ -e "$ready_file" ]]; then
+                cat >/dev/null
+                break
+              fi
+              printf '%s\n' "$line" >> "$startup_log"
+            done
+          ) < "$log_pipe" &
+          log_pid=$!
+          "$server" --model "$RUNNER_TEMP/model.gguf" --alias gemma-26b \
+            --host 127.0.0.1 --port 8080 --threads "$(nproc)" --threads-batch "$(nproc)" \
+            --parallel 1 --ctx-size 4096 --swa-full --ctx-checkpoints 0 --n-gpu-layers 0 \
+            --cache-prompt --no-context-shift --load-mode mmap --batch-size 512 --ubatch-size 512 \
+            --cache-ram 0 --no-cache-idle-slots --reasoning off --reasoning-budget 0 \
+            --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 > "$log_pipe" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in {1..180}; do
+            if curl --noproxy '*' --fail --silent --max-time 2 http://127.0.0.1:8080/health >/dev/null; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          if [[ "$ready" != 1 ]]; then
+            echo '::error::The pinned llama-server did not become ready.'
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            wait "$log_pid" 2>/dev/null || true
+            if [[ -f "$startup_log" ]]; then tail -n 25 "$startup_log"; fi
+            exit 1
+          fi
+          touch "$ready_file"
+          python3 scripts/build_school_short_names.py --registry "$RUNNER_TEMP/catalog/registry.json" \
+            --output "$RUNNER_TEMP/short-names.json"
+          python3 scripts/judge_school_dates.py --catalog "$RUNNER_TEMP/catalog" \
+            --reviewed-sessions school-reviewed-sessions.json \
+            --short-names "$RUNNER_TEMP/short-names.json" \
+            --output "$RUNNER_TEMP/decisions/decisions.json" --model gemma-26b \
+            --port 8080 --budget-seconds 14400
+      - name: Publish model decisions only
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git -C "$RUNNER_TEMP/decisions" config user.name 'github-actions[bot]'
+          git -C "$RUNNER_TEMP/decisions" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$RUNNER_TEMP/decisions" add decisions.json
+          if git -C "$RUNNER_TEMP/decisions" diff --cached --quiet; then exit 0; fi
+          git -C "$RUNNER_TEMP/decisions" commit -m 'Record school date model decisions'
+          auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          push_args=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth")
+          if ! git "${push_args[@]}" -C "$RUNNER_TEMP/decisions" push origin HEAD:refs/heads/model-decisions; then
+            cp "$RUNNER_TEMP/decisions/decisions.json" "$RUNNER_TEMP/local-decisions.json"
+            git -C "$RUNNER_TEMP/decisions" fetch --depth=1 origin refs/heads/model-decisions
+            git -C "$RUNNER_TEMP/decisions" reset --hard FETCH_HEAD
+            python3 - "$RUNNER_TEMP/decisions/decisions.json" "$RUNNER_TEMP/local-decisions.json" <<'PY'
+import json
+import sys
+
+target, local = sys.argv[1:]
+items = {}
+for path in (target, local):
+    for item in json.load(open(path, encoding="utf-8")):
+        items[(item.get("code"), item.get("url"), item.get("date"))] = item
+with open(target, "w", encoding="utf-8") as stream:
+    json.dump(sorted(items.values(), key=lambda item: (item.get("code", ""), item.get("date", ""), item.get("url", ""))),
+              stream, ensure_ascii=False, separators=(",", ":"))
+    stream.write("\n")
+PY
+            git -C "$RUNNER_TEMP/decisions" add decisions.json
+            git -C "$RUNNER_TEMP/decisions" commit -m 'Merge model date decisions after retry'
+            git "${push_args[@]}" -C "$RUNNER_TEMP/decisions" push origin HEAD:refs/heads/model-decisions
+          fi

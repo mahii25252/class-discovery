@@ -1,6 +1,6 @@
 """Read and refresh the independently reviewed school calendar."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 import hashlib
 from pathlib import Path
@@ -273,6 +273,21 @@ class ReviewedRequests(SchoolRequests):
         return result
 
 
+def cached_reviewed_page(requests, source, parser_factory):
+    """Parse an already fetched response without allowing a second request."""
+    cached = requests.responses.get(source["url"])
+    if cached is None or isinstance(cached, Exception):
+        return None
+
+    def fetch(_url, _hosts):
+        return cached
+
+    try:
+        return read_html(source, fetch=fetch, parser_factory=parser_factory)[0]
+    except (AttributeError, OSError, TypeError, ValueError):
+        return None
+
+
 def status_notice(text):
     closed = False
     for match in STATUS.finditer(text):
@@ -441,21 +456,30 @@ def reviewed_session_records(code, snapshot):
 
 
 def collect_reviewed(school, snapshot, previous, now):
+    from .date_judge.candidates import TrialHTML
+    from .date_judge.queue import add_page_questions, prune_questions
+
     requests = ReviewedRequests(snapshot["home"], snapshot["pages"])
     sessions = reviewed_session_records(school["code"], snapshot)
     current = watch_reviewed(sessions, previous.get("watch", {}), now, requests)
     rows = []
+    questions = prune_questions(snapshot, previous.get("questions", []), now)
+    question_stats = Counter()
     fetched_pages = 0
     checked = datetime.fromisoformat(snapshot["checked_at"])
     for url in snapshot["pages"]:
         if requests.count >= MAX_REQUESTS and url not in requests.responses:
             continue
         try:
-            _, _, discovered = fetch_candidates({"kind": "calendar", "url": url, "weekday_year": True}, now.date(),
-                                               requests, follow_links=False)
+            page, _, discovered = fetch_candidates({"kind": "calendar", "url": url, "weekday_year": True}, now.date(),
+                                                   requests, follow_links=False)
         except (OSError, ValueError):
             continue
         fetched_pages += 1
+        question_page = cached_reviewed_page(requests, {"kind": "calendar", "url": url}, TrialHTML)
+        if question_page is not None:
+            questions, page_stats = add_page_questions(school, snapshot, question_page, url, now, questions)
+            question_stats.update(page_stats)
         if now > checked:
             rows.extend(row for row in discovered if row["url"] in snapshot["pages"]
                         and row["date"] > checked.astimezone(JAPAN).date().isoformat()
@@ -475,7 +499,9 @@ def collect_reviewed(school, snapshot, previous, now):
             row["date"] == event["date"] and row["url"] in event["source_urls"] for row in rows
         ):
             checked_by_id[event["id"]] = timestamp(now)
-    return {**previous, "watch": current, "additions": additions, "attempted_at": timestamp(now),
+    questions = prune_questions(snapshot, questions, now)
+    return {**previous, "watch": current, "questions": questions, "question_stats": dict(question_stats),
+            "additions": additions, "attempted_at": timestamp(now),
             "addition_checks": {event["id"]: checked_by_id[event["id"]] for event in additions.get("events", [])
                                 if event["id"] in checked_by_id}}
 
@@ -485,10 +511,14 @@ def old_and_new_events(previous, updated):
     return list(by_id.values())
 
 
-def publish_reviewed(code, snapshot, saved, previous, now):
+def publish_reviewed(code, snapshot, saved, previous, now, *, model_decisions=(), publish_model_decisions=False):
     sessions = reviewed_session_records(code, snapshot)
     known = [reviewed_event(code, session, key) for key, session in sessions.items()]
     additions = saved.get("additions", {})
+    if publish_model_decisions:
+        from .date_judge.publication import model_additions
+        model_events = model_additions({"code": code}, model_decisions, timestamp(now), enabled=True)
+        additions = {**additions, "events": old_and_new_events(additions, {"events": model_events})}
     reviewed_at = datetime.fromisoformat(snapshot["checked_at"])
     recurring_titles = set(snapshot.get("recurring_titles", []))
     active_additions = [event for event in additions.get("events", [])
@@ -522,5 +552,7 @@ def reviewed_state(state, snapshot):
     saved = state.get("reviewed_collection", {})
     revision = short_hash(snapshot)
     if saved.get("revision") != revision:
-        saved = {"revision": revision, "ids": saved.get("ids", {})}
+        saved = {"revision": revision, "ids": saved.get("ids", {}),
+                 "questions": saved.get("questions", []),
+                 "question_stats": saved.get("question_stats", {})}
     return saved
