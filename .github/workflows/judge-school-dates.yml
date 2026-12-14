@@ -136,20 +136,7 @@ jobs:
             cp "$RUNNER_TEMP/decisions/decisions.json" "$RUNNER_TEMP/local-decisions.json"
             git -C "$RUNNER_TEMP/decisions" fetch --depth=1 origin refs/heads/model-decisions
             git -C "$RUNNER_TEMP/decisions" reset --hard FETCH_HEAD
-            python3 - "$RUNNER_TEMP/decisions/decisions.json" "$RUNNER_TEMP/local-decisions.json" <<'PY'
-import json
-import sys
-
-target, local = sys.argv[1:]
-items = {}
-for path in (target, local):
-    for item in json.load(open(path, encoding="utf-8")):
-        items[(item.get("code"), item.get("url"), item.get("date"))] = item
-with open(target, "w", encoding="utf-8") as stream:
-    json.dump(sorted(items.values(), key=lambda item: (item.get("code", ""), item.get("date", ""), item.get("url", ""))),
-              stream, ensure_ascii=False, separators=(",", ":"))
-    stream.write("\n")
-PY
+            python3 scripts/merge_model_decisions.py "$RUNNER_TEMP/decisions/decisions.json" "$RUNNER_TEMP/local-decisions.json"
             git -C "$RUNNER_TEMP/decisions" add decisions.json
             git -C "$RUNNER_TEMP/decisions" commit -m 'Merge model date decisions after retry'
             git "${push_args[@]}" -C "$RUNNER_TEMP/decisions" push origin HEAD:refs/heads/model-decisions
